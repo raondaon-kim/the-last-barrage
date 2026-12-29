@@ -125,7 +125,7 @@ Kit.add('w36', {
     preload: ['folk', 'tent'],
     setup(S, k) {
       const P = { reed: [8, 5], echo: [6, 7], tally: [11, 5], colt: [11, 7], flint: [6, 5], willow: [8, 7] }, Q = [[5, 6]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      const t = k.spawn(S, 'box', 'none', 'tent', 'n', 9, 6, { hpK: { story: 2, normal: 1.6, hard: 1.5 }[S.diff] }); t.name = '투표소';
+      const t = k.spawn(S, 'box', 'none', 'tent', 'n', 9, 6, { hpK: { story: 2, normal: 1.15, hard: 1.5 }[S.diff] }); t.name = '투표소';
       S.voters = [['v1', '우물 쪽 주민', 0, 6, 1], ['v2', '헛간 쪽 주민', 4, 9, 1], ['v3', '남쪽 밭 주민', 8, 11, 2], ['v4', '돌아온 주민', 0, 6, 3], ['v5', '늦게 온 주민', 7, 11, 5]].map(([id, n, x, y, w]) => { const u = k.mk(S, id, 'none', 'folk', 'n', x, y, { hpK: 1.6 }); u.name = n; u.w = w; if (w === 1) { S.units.push(u); } return u; }); S.votes = 0;
     },
     rules: [

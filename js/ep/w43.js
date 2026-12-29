@@ -1,6 +1,6 @@
 // 물길 43화 「결혼식」: 콜트의 결혼식에 배고픈 도적이 온다. 케이크를 든 기체는 싸울 수 없다. 옆 기체에 건네며 식장까지 나른다
 {
-const TIER = { story: 9, normal: 7, hard: 6 }, ALTAR = { x: 17, y: 5 };
+const TIER = { story: 9, normal: 5, hard: 3 }, ALTAR = { x: 17, y: 5 };
 const who = S => Kit.get(S, S.cake), mark = S => { const u = who(S); if (u) { u.tag = `케이크 ${S.tier}단`; u.tagC = '#F7D9DF'; } };
 const take = (S, u) => { S.cake = u.id; u.w1 = u.weapons; u.weapons = []; u.mv1 = u.mv; u.mv = 2; mark(S); }, free = u => { u.weapons = u.w1; u.mv = u.mv1; u.tag = ''; };
 const HUNGRY = ['아이 도적: 케이크 가져왔어요! 다들 도망가요!', '도적: 됐다, 한 단 뺏었다! 나는 간다!', '도적: 미안합니다! 3일을 굶었어요!', '도적: 결혼 축하합니다! 케이크 잘 먹을게요!'];
@@ -114,6 +114,7 @@ Kit.add('w43', {
     marks: '23', start: '1',
     party: { must: ['reed', 'echo', 'basil', 'flint', 'colt', 'sloane'], pick: ['tally', 'dash', 'joy', 'sunny', 'newt', 'magnus'], n: 7 },
     foes: [['jackal', 'raider', '2', { name: '겨울 도적' }], ['jackal', 'raider', '2', { name: '겨울 도적', ai: 'raid' }], ['badger', 'raider', '3', { name: '겨울 도적' }], ['jackal', 'raider', '3', { name: '겨울 도적', ai: 'raid' }], ['jackal', 'raider', [13, 1], { name: '겨울 도적' }]],
+    norm: [['jackal', 'raider', [11, 9], { name: '겨울 도적', ai: 'raid' }]],
     hard: [['badger', 'raider', [13, 9], { name: '겨울 도적', ai: 'raid' }]],
     props: [{ img: 'longtable', x: 5, y: 2, w: 2, h: 1 }, { img: 'longtable', x: 12, y: 2, w: 2, h: 1 }, { img: 'longtable', x: 5, y: 4, w: 2, h: 1 }, { img: 'longtable', x: 12, y: 4, w: 2, h: 1 }, { img: 'longtable', x: 5, y: 6, w: 2, h: 1 }, { img: 'longtable', x: 12, y: 6, w: 2, h: 1 }, { img: 'longtable', x: 5, y: 8, w: 2, h: 1 }, { img: 'longtable', x: 12, y: 8, w: 2, h: 1 }, { img: 'tent', x: 0, y: 2, w: 2, h: 2 }, { img: 'stage', x: 18, y: 4, w: 2, h: 2, tall: 1 }],
     setup(S, k) {
@@ -131,7 +132,7 @@ Kit.add('w43', {
         check: S => S.flags.served ? { win: 1 } : S.tier <= 0 ? { lose: '도적들이 케이크를 모두 가져갔다' } : S.turn > 10 ? { lose: '너무 늦었다. 결혼식이 케이크 없이 끝났다' } : null },
       Kit.R.waves({
         3: { foes: [['jackal', 'raider', '3', { name: '겨울 도적', ai: 'raid' }], ['jackal', 'raider', '2', { name: '겨울 도적' }]], opt: 1, say: '브램: 도적이 더 오오! 플린트, 뒤는 내가 막겠소!\n플린트: 고마워, 브램! 앞은 내가 막을게!' },
-        5: { foes: [['badger', 'raider', [15, 1], { name: '도적 두목', hpK: 1.5 }], ['jackal', 'raider', [15, 9], { name: '겨울 도적', ai: 'raid' }]], hard: [['jackal', 'raider', '2', { name: '겨울 도적', ai: 'raid' }]], opt: 1 },
+        5: { foes: [['badger', 'raider', [15, 1], { name: '도적 두목', hpK: 1.5 }], ['jackal', 'raider', [15, 9], { name: '겨울 도적', ai: 'raid' }]], norm: [['jackal', 'raider', [14, 3], { name: '겨울 도적', ai: 'raid' }]], hard: [['jackal', 'raider', '2', { name: '겨울 도적', ai: 'raid' }]], opt: 1 },
         7: { foes: [['jackal', 'raider', [12, 1], { name: '겨울 도적', ai: 'raid' }], ['jackal', 'raider', [12, 9], { name: '겨울 도적', ai: 'raid' }]], opt: 1 } }),
     ],
     on: {
@@ -158,7 +159,7 @@ Kit.add('w43', {
 리드: 네! 케이크를 다 뺏기기 전에요. 도적들도 다치게 하지 말아요!
 콜트: 제 결혼식이에요! 다들 잘 부탁해요!`,
     goal: S => S.turn < 6 ? ['5턴이 끝날 때까지 케이크를 지킨다', '케이크를 든 기체는 싸우지 못하고 두 칸만 움직인다. 두 칸 안의 기체에 한 턴에 한 번 건넬 수 있다. 도적에게 맞으면 한 단을 빼앗긴다. 다 빼앗기면 진다'] : ['10턴 안에 케이크를 식장까지 나른다', '오른쪽 끝 무대 옆에서 케이크를 내려놓는다. 두 칸 안의 기체에 한 턴에 한 번 건넬 수 있고, 받은 기체가 이어서 두 칸을 나를 수 있다'],
-    result: S => ({ parts: Math.min(6, S.flags.served || 0), note: `결혼식을 지켰다. 식장에 들어간 케이크 ${S.flags.served}단`, flags: { cake: S.flags.served } }),
+    result: S => ({ parts: Math.min(6, S.flags.served || 0), note: `결혼식을 지켰다. 식장에 들어간 케이크 ${S.flags.served}단`, flags: { cake: S.flags.served, gift: 'candle1' } }), gift2: 'candle1',
     outro: `
 바질: 도착했다! 케이크가 식장에 도착했어!
 브램: 수고했소, 사돈.

@@ -167,7 +167,7 @@ Kit.add('w49', {
     party: { must: ['reed', 'echo', 'quill'], n: 3, only: ['reed', 'echo', 'quill'] },
     foes: [['frigate', 'chase', [14, 4], { id: 'chase', name: '체이스', boss: 1, lock: 'reed', hpK: 2.6, up: { hp: 3, arm: 3, mob: 4, wpn: 3 } }]],
     props: [{ img: 'streetlamp', x: 5, y: 2 }, { img: 'streetlamp', x: 11, y: 2 }, { img: 'streetlamp', x: 17, y: 2 }],
-    setup(S) { S.qs = QS(S.save.flags); S.qi = 0; S.nextAsk = 2; S.heart = 0; S.ask = 0; S.need = 4; S.sea = null; S.letters = 0; S.shot = 0; const c = Kit.get(S, 'echo'); if (c) c.x = 1, c.y = 3; },
+    setup(S) { S.qs = QS(S.save.flags); S.qi = 0; S.nextAsk = 2; S.heart = 0; S.ask = 0; S.need = 4; S.sea = null; S.letters = 0; S.shot = 0; const c = Kit.get(S, 'echo'); if (c) { c.x = c.y = -9; const f = Kit.free(S, 1, 4); c.x = f.x; c.y = f.y; } },
     rules: [
       { // 묻고 대답하기
         turn: S => { const c = Kit.get(S, 'chase'); if (!c || !Core.alive(c)) return []; S.shot = 0; c.tag = `마음 ${S.heart}/${S.need}`; if (S.turn < S.nextAsk || S.qi >= S.qs.length || S.ask) return []; S.ask = 1; S.hint = 0; return [{ t: 'look', id: 'chase' }, ...Kit.talk(S.qs[S.qi].q)]; },
@@ -182,7 +182,7 @@ Kit.add('w49', {
         menu: (S, u) => { const c = Kit.get(S, 'chase'); return u.id === 'quill' && c && Core.dist(u, c) <= 4 && S.letters < 3 ? [{ id: 'letter', label: '체이스의 편지를 읽는다', desc: `남은 편지 ${3 - S.letters}통. 체이스가 한 차례 움직이지 못한다`, ico: 't_paper' }] : []; },
         act: (S, u, id) => { if (id !== 'letter') return null; const c = Kit.get(S, 'chase'); c.stun = 1; c.stunWord = '편지를 듣는다'; return Kit.talk(LET[S.letters++]); } },
       { // 파도: 한 차례 먼저 보인다. 맞으면 빈 땅 쪽으로 밀린다
-        turn: S => { const ev = []; if (S.sea) { ev.push({ t: 'sound', id: 'water' }, { t: 'shake' }); for (const u of S.units) { if (!Core.alive(u) || u.still || !S.sea.includes(u.x)) continue; const from = { x: u.x, y: u.y }; for (let i = 0; i < 2; i++) if (u.y < 6 && !Core.at(S, u.x, u.y + 1)) u.y++; const d = Math.min(u.hp - 1, Math.round(u.mhp * { story: 0.04, normal: 0.07, hard: 0.1 }[S.diff])); u.hp -= d; ev.push({ t: 'shift', id: u.id, from, dmg: d }); } } if (S.turn % 2 === 0) { const t = Kit.get(S, S.turn % 4 ? 'reed' : 'chase'), x = Math.max(1, Math.min(18, t.x + Math.floor(S.r() * 3) - 1)); S.sea = [x - 1, x, x + 1]; if (Kit.once(S, 'sea')) ev.push(...Kit.talk('퀼: 큰 파도가 옵니다! 표시된 칸에서 비키십시오! 맞으면 밀려납니다!')); } else S.sea = null; return ev; },
+        turn: S => { const ev = []; if (S.sea) { ev.push({ t: 'sound', id: 'water' }, { t: 'shake' }); for (const u of S.units) { if (!Core.alive(u) || u.still || !S.sea.includes(u.x)) continue; const from = { x: u.x, y: u.y }; for (let i = 0; i < 2; i++) if (u.y < 6 && !Core.at(S, u.x, u.y + 1)) u.y++; const d = Math.min(u.hp - 1, Core.soak(u, Math.round(u.mhp * { story: 0.04, normal: 0.07, hard: 0.1 }[S.diff]), { late: 1, env: 1 })); u.hp -= d; ev.push({ t: 'shift', id: u.id, from, dmg: d }); } } if (S.turn % 2 === 0) { const t = Kit.get(S, S.turn % 4 ? 'reed' : 'chase'), x = Math.max(1, Math.min(18, t.x + Math.floor(S.r() * 3) - 1)); S.sea = [x - 1, x, x + 1]; if (Kit.once(S, 'sea')) ev.push(...Kit.talk('퀼: 큰 파도가 옵니다! 표시된 칸에서 비키십시오! 맞으면 밀려납니다!')); } else S.sea = null; return ev; },
         marks: S => S.sea ? S.sea.flatMap(x => [2, 3, 4, 5, 6].map(y => ({ kind: 'warn', x, y }))) : [] },
     ],
     on: {

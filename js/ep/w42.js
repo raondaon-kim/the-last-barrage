@@ -1,6 +1,7 @@
 // 물길 42화 「빈 조종석」: 무인기 200대가 운하를 부수러 온다. 말이 통하지 않고 투지도 오르지 않는다. 소금물로 눈을 가리면 저희끼리 쏜다
 {
-const ROWS = 20, foe1 = (o = {}) => ({ name: '무인기 10대', hpK: 1.02, ...o });
+const LIM42 = { story: 15, normal: 9, hard: 9 }; // 운하가 버티는 턴
+const ROWS = 20, foe1 = (o = {}) => ({ name: '무인기 10대', hpK: { story: 0.9, normal: 0.46, hard: 0.36 }, ...o });
 const left = S => Math.max(0, ROWS - S.units.filter(u => u.side === 'e' && (u.hp <= 0 || u.gone)).length);
 const veil = (S, u, n) => { u.blind = Math.max(u.blind || 0, n); u.tag = '눈 가림'; u.tagC = '#DDE7F2'; return { t: 'pop', id: u.id, text: '안 보인다', c: '#CFE3FF' }; };
 const wet = (S, u) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => S.terr[u.y + b] && S.terr[u.y + b][u.x + a] === 'w');
@@ -124,16 +125,16 @@ Kit.add('w42', {
     },
     rules: [
       { // 스캐어크로 열 대가 한 덩어리. 자리가 비면 뒤에서 채운다
-        turn: (S, k) => { const cap = { story: 5, normal: 7, hard: 8 }[S.diff], all = S.units.filter(u => u.side === 'e').length, on = Kit.foes(S).length; let n = S.turn < 2 ? 0 : Math.min(cap - on, ROWS - all, 4); while (n-- > 0) k.foe(S, ['scarecrow', 'auto', n % 2 ? '2' : '3', foe1()]);
+        turn: (S, k) => { const cap = { story: 5, normal: 8, hard: 9 }[S.diff], all = S.units.filter(u => u.side === 'e').length, on = Kit.foes(S).length; let n = S.turn < 2 ? 0 : Math.min(cap - on, ROWS - all, S.diff === 'story' ? 4 : 5); while (n-- > 0) k.foe(S, ['scarecrow', 'auto', n % 2 ? '2' : '3', foe1()]);
           const sk = Kit.get(S, 'skye'); for (const u of Kit.foes(S)) { if (S.turn >= 6 && Core.alive(sk)) u.lock = 'skye'; }
           return S.turn === 6 && Core.alive(sk) ? Kit.talk('스카이: 무인기가 전부 저를 노려요! 눈을 가린 게 저라는 걸 알아챘어요!\n리드: 다들 스카이를 지켜요!') : []; },
         fought: S => { for (const u of Kit.ours(S)) if (u.w0 != null && u.will > u.w0) u.will = u.w0; return []; },
         hud: S => [{ k: '남은 무인기', v: `${left(S) * 10}대` }],
-        check: S => left(S) <= 0 ? { win: 1 } : S.turn > 15 ? { lose: '무인기를 다 멈추지 못해 운하가 무너졌다' } : null },
+        check: S => left(S) <= 0 ? { win: 1 } : S.turn > LIM42[S.diff] ? { lose: '무인기를 다 멈추지 못해 운하가 무너졌다' } : null },
       { // 눈 가리기
         menu: (S, u) => { const L = []; if (u.id === 'skye') { const n = Kit.near(S, u, 3, 'e').length; if (S.tank > 0 && n) L.push({ id: 'spray', label: '소금물을 뿌린다', desc: `세 칸 안의 ${n}무리가 2턴 동안 앞을 못 본다. 두 무리 이상 가리면 모두 투지가 5 오른다. 물통 ${S.tank}/3`, ico: 'water' }); if (S.tank < 3 && wet(S, u)) L.push({ id: 'fill', label: '물통을 채운다', desc: '운하의 물로 물통 3개를 모두 채운다', ico: 'water' }); } else if (wet(S, u) && Kit.near(S, u, 2, 'e').some(v => !v.blind)) L.push({ id: 'kick', label: '물을 끼얹는다', desc: '두 칸 안에서 가장 가까운 무리가 1턴 동안 앞을 못 본다', ico: 'water' }); return L; },
         act: (S, u, id) => { if (id === 'fill') { S.tank = 3; return [{ t: 'sound', id: 'water' }, { t: 'pop', id: u.id, text: '물통 3', c: '#CFE3FF' }]; } if (id === 'kick') { const v = Kit.near(S, u, 2, 'e').filter(v => !v.blind).sort((a, b) => Core.dist(a, u) - Core.dist(b, u))[0]; return [{ t: 'sound', id: 'water' }, veil(S, v, 1)]; } if (id !== 'spray') return null; S.tank--; const l = Kit.near(S, u, 3, 'e'), ev = [{ t: 'sound', id: 'water' }, ...l.map(v => veil(S, v, 2))]; S.flags.veil = (S.flags.veil || 0) + l.length; if (l.length > 1) for (const p of Kit.ours(S)) { Core.addWill(p, 5); p.w0 = p.will; } if (Kit.once(S, 'sp1')) ev.push(...Kit.talk('스카이: 됐어요! 눈에 소금이 하얗게 굳어서 앞을 못 봐요!\n에코: 이제 제일 가까운 걸 쏠 거야. 우리는 떨어져 있자!')); return ev; },
-        enemy: (S, u) => { if (!u.blind) return null; u.blind--; if (!u.blind) u.tag = ''; const near = S.units.filter(v => v !== u && Core.alive(v) && !v.still && Core.dist(v, u) <= 5).sort((a, b) => Core.dist(a, u) - Core.dist(b, u) || (a.side === 'e' ? -1 : 1))[0]; if (!near) return [{ t: 'pop', id: u.id, text: '허공을 쏜다', c: '#CFE3FF' }]; if (near.side === 'p' && S.r() < 0.5) return [{ t: 'snipe', from: { x: u.x, y: u.y }, id: near.id, dmg: 0 }]; const d = Math.min(near.hp - (near.side === 'p' ? 1 : 0), Math.round(near.mhp * (near.side === 'e' ? 0.4 : 0.1))); near.hp -= d; const ev = [{ t: 'snipe', from: { x: u.x, y: u.y }, id: near.id, dmg: d }]; if (near.side === 'e') S.flags.self = (S.flags.self || 0) + 1; if (near.hp <= 0) ev.push({ t: 'leave', id: near.id }); return ev; },
+        enemy: (S, u) => { if (!u.blind) return null; u.blind--; if (!u.blind) u.tag = ''; const near = S.units.filter(v => v !== u && Core.alive(v) && !v.still && Core.dist(v, u) <= 5).sort((a, b) => Core.dist(a, u) - Core.dist(b, u) || (a.side === 'e' ? -1 : 1))[0]; if (!near) return [{ t: 'pop', id: u.id, text: '허공을 쏜다', c: '#CFE3FF' }]; if (near.side === 'p' && S.r() < 0.5) return [{ t: 'snipe', from: { x: u.x, y: u.y }, id: near.id, dmg: 0 }]; const d = Math.min(near.hp - (near.side === 'p' ? 1 : 0), Core.soak(near, Math.round(near.mhp * (near.side === 'e' ? 0.4 : 0.1)))); near.hp -= d; const ev = [{ t: 'snipe', from: { x: u.x, y: u.y }, id: near.id, dmg: d }]; if (near.side === 'e') S.flags.self = (S.flags.self || 0) + 1; if (near.hp <= 0) ev.push({ t: 'leave', id: near.id }); return ev; },
         hud: S => [{ k: '물통', v: `${S.tank}/3` }] },
     ],
     on: {
@@ -152,13 +153,13 @@ Kit.add('w42', {
 *서니: 39번째 눌렀어요! 그래도 안 멈춰요!
 *서니: 죄송해요! 저는 못 멈추겠어요. 전부 부숴 주세요!`,
     },
-    intro: `
-에코: 한 덩어리가 10대야. 모두 20덩어리. 15턴 안에 다 멈춰야 해.
+    intro: S => `
+에코: 한 덩어리가 10대야. 모두 20덩어리. ${LIM42[S.diff]}턴 안에 다 멈춰야 해.
 페이지: 겁을 먹지 않으니 물러나지도 않습니다. 끝까지 싸워야 합니다.
 스카이: 제가 소금물로 눈을 가릴게요! 웰스프링에서 세 칸까지 닿아요!
 스카이: 물통은 세 번 쓰면 비어요. 운하 옆에서 다시 채울 수 있어요.
 리드: 눈이 가려진 무인기는 제일 가까운 걸 쏴요. 우리는 떨어져 있어요!`,
-    goal: ['15턴 안에 무인기 200대를 모두 멈춘다', '스카이의 웰스프링이 소금물을 뿌리면 무인기는 앞을 못 보고 가장 가까운 것을 쏜다. 한 번에 두 무리 이상 가리면 투지가 오른다. 쓰러뜨릴 때는 투지가 오르지 않는다. 운하 옆에 선 다른 기체도 물을 끼얹을 수 있다'],
+    goal: S => [LIM42[S.diff] + '턴 안에 무인기 200대를 모두 멈춘다', '스카이의 웰스프링이 소금물을 뿌리면 무인기는 앞을 못 보고 가장 가까운 것을 쏜다. 한 번에 두 무리 이상 가리면 투지가 오른다. 쓰러뜨릴 때는 투지가 오르지 않는다. 운하 옆에 선 다른 기체도 물을 끼얹을 수 있다'],
     result: S => ({ parts: 2 + Math.min(4, Math.floor((S.flags.self || 0) / 2)), note: `무인기 200대를 모두 멈췄다. 무인기끼리 쏜 횟수 ${S.flags.self || 0}` }),
     outro: `
 에코: 다 멈췄어. 200대 전부.

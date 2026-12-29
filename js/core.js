@@ -42,7 +42,7 @@
     dash: { name: '가속', sp: 5, desc: '이번 턴 이동 +3' },
     grit: { name: '근성', sp: 20, desc: 'HP를 30% 되찾는다' },
     vow: { name: '기합', sp: 25, desc: '투지 +10' },
-    luck: { name: '행운', sp: 30, desc: '다음에 물리친 적에게서 부품을 두 배로 얻는다' },
+    luck: { name: '행운', sp: 30, desc: '다음에 물리친 적에게서 부품을 3개 더 얻는다' },
     again: { name: '재행동', sp: 45, desc: '이번 턴에 한 번 더 움직인다. 전투마다 한 번' },
     mend: { name: '수리', sp: 20, desc: '바로 옆 동료의 HP를 25% 되돌린다', side: 1 },
     cheer: { name: '격려', sp: 25, desc: '두 칸 안 동료의 투지 +5', side: 1 },
@@ -168,7 +168,7 @@
     delete a.buff.might; d.focus++; spend(a, w); st.to = d.hp; st.kill = d.hp <= 0;
     if (st.kill) {
       if (S.flags.mock) { d.hp = 1; st.kill = false; st.to = 1; st.down = true; }
-      else { st.soft = !!(S.flags.soft || d.soft); S.kills[a.id] = (S.kills[a.id] || 0) + 1; count(S, a, st.soft ? 'spare' : 'finish'); if (hv(a, 'finish') && a.rt === 'd') addWill(a, 3); addWill(a, 5); S.units.forEach(v => { if (alive(v) && v.side === a.side && v !== a) addWill(v, 1); }); if (d.side === 'e') { let n = (d.boss ? 6 : 2) + (a.fx.parts || 0) + (st.soft && hv(a, 'spare') >= 2 ? 1 : 0); if (a.buff.luck) { n *= 2; delete a.buff.luck; } S.parts += n; } }
+      else { st.soft = !!(S.flags.soft || d.soft); S.kills[a.id] = (S.kills[a.id] || 0) + 1; count(S, a, st.soft ? 'spare' : 'finish'); if (hv(a, 'finish') && a.rt === 'd') addWill(a, 3); addWill(a, 5); S.units.forEach(v => { if (alive(v) && v.side === a.side && v !== a) addWill(v, 1); }); if (d.side === 'e') { let n = (d.boss ? 3 : 0.5) + (a.fx.parts || 0) / 2 + (st.soft && hv(a, 'spare') >= 2 ? 0.5 : 0); if (a.buff.luck) { n += 3; delete a.buff.luck; } /* 적 둘마다 부품 하나, 이름 있는 적은 셋 */ S.parts += n; } }
     }
     // 버릇은 싸우는 방식에서 자란다
     if (hit) { if (o.kind === 'counter') count(S, a, 'counter'); if (o.kind === 'support') count(S, a, 'support', 2); if (w.type === 'melee') count(S, a, 'close'); if (w.type === 'shoot' && dist(a, d) >= 4) count(S, a, 'far'); }
@@ -193,6 +193,8 @@
   }
 
   // 한 번의 교전. resp: 'counter' | 'guard' | 'evade'
+  // 약한 상대에게서는 적게 배우고 강한 상대에게서는 많이 배운다. 한 사람만 앞서 크지 않게 한다
+  const learn = (u, v) => Math.max(0.2, Math.min(2, 1 + 0.16 * ((v.lv || 1) - u.lv)));
   function resolve(S, a, d, w, resp, noSup) {
     const out = [], cw = resp === 'counter' ? counterWeapon(S, d, a) : null;
     const s = !noSup && !w.joint && supporter(S, a, d); if (s) bond(S, a, s.u, 2); if (w.joint) bond(S, a, w.mate, 1); if (a.side === 'p') near(S, a, 1).forEach(v => bond(S, a, v, 1));
@@ -201,29 +203,38 @@
     if (alive(d) && cw && !w.joint && alive(a) && !(S.flags.mock && d.hp <= 1)) out.push(strike(S, d, a, cw, { kind: 'counter' }));
     const gain = [];
     for (const u of [a, s && s.u, d]) if (u && u.side === 'p' && !u.foot) {
-      let e = 0; out.forEach(t => { if (t.a === u.id) { e += t.hit ? 12 : 4; if (t.kill) e += 34; } });
+      let e = 0; out.forEach(t => { if (t.a === u.id) { e += t.hit ? 12 : 4; if (t.kill) e += 34; } }); e = Math.round(e * learn(u, u === d ? a : d));
       if (e) { u.exp += e; if (u.exp >= 100) { u.exp -= 100; u.lv++; for (const k of ['melee', 'shoot', 'def', 'hit', 'eva', 'skill']) u[k]++; u.msp += 2; u.sp += 2; if (u.fx.learn) u.exp += u.fx.learn; gain.push({ id: u.id, lv: u.lv }); } }
     }
     return { steps: out, a: a.id, d: d.id, w: w.id, gain };
   }
 
-  function castable(u, id) {
-    const s = SPIRITS[id]; if (!s || u.sp < s.sp) return false; if (id === 'again') return !u.used.again; if (id === 'mend' || id === 'cheer') return true;
-    if (id === 'grit') return u.hp < u.mhp; if (id === 'vow') return u.will < 150; if (id === 'dash') return !u.moved && !u.buff.dash;
+  // S를 주면 도울 동료가 있는지도 본다
+  function castable(u, id, S) {
+    const s = SPIRITS[id]; if (!s || u.sp < s.sp) return false; if (id === 'again') return !u.used.again; const top = v => 150 + (v.fx && v.fx.maxWill || 0);
+    if (id === 'mend') return !S || near(S, u, 1).some(v => v.hp < v.mhp); if (id === 'cheer') return !S || near(S, u, 2).some(v => !v.still && v.will < top(v));
+    if (id === 'grit') return u.hp < u.mhp; if (id === 'vow') return u.will < top(u); if (id === 'dash') return !u.moved && !u.buff.dash;
     return !u.buff[id];
   }
   function cast(u, id, S) {
-    if (!castable(u, id)) return false; u.sp -= SPIRITS[id].sp;
+    if (!castable(u, id, S)) return false; u.sp -= SPIRITS[id].sp;
     if (id === 'again') { u.used.again = 1; u.more = 1; return true; } if (id === 'mend') { near(S, u, 1).forEach(v => { v.hp = Math.min(v.mhp, v.hp + Math.round(v.mhp * 0.25)); }); return true; } if (id === 'cheer') { near(S, u, 2).forEach(v => addWill(v, 5)); return true; }
     if (id === 'grit') u.hp = Math.min(u.mhp, u.hp + Math.round(u.mhp * 0.3)); else if (id === 'vow') addWill(u, 10); else u.buff[id] = 1;
     return true;
+  }
+
+  // 화의 사건이 주는 피해(포탄, 저격, 물살). 철벽은 절반으로 줄이고, 섬광은 노리고 쏜 것을 한 번 피한다.
+  // late: 내 턴이 시작될 때 떨어진 것이라 지난 턴에 쓴 철벽이 듣는다. env: 물살이나 바람처럼 피할 수 없는 것
+  function soak(u, d, o) {
+    o = o || {}; if (!o.env && u.buff && u.buff.wit) { delete u.buff.wit; return 0; }
+    return ((o.late ? u.last : u.buff) || {}).guard ? Math.round(d / 2) : d;
   }
 
   function startPhase(S, side) {
     S.side = side;
     S.units.forEach(u => {
       if (u.side !== side) return;
-      u.acted = false; u.moved = 0; u.more = 0; u.cov = 0; u.sup = 1 + (u.fx.sup || 0) + (hv(u, 'support') && u.rt === 'w' ? 1 : 0); u.focus = 0; u.buff = { ...(u.buff.wit ? { wit: 1 } : {}), ...(u.buff.luck ? { luck: 1 } : {}) }; u.en = Math.min(u.men, u.en + 5 + (u.fx.enRegen || 0)); if (u.fx.regen && S.turn > 1) u.hp = Math.min(u.mhp, u.hp + Math.round(u.mhp * u.fx.regen / 100)); if (u.fx.spRegen && S.turn > 1) u.sp = Math.min(u.msp, u.sp + u.fx.spRegen); if (hv(u, 'alone') && u.rt === 'w' && S.turn > 1) near(S, u, 2).forEach(v => addWill(v, 1));
+      u.acted = false; u.moved = 0; u.more = 0; u.cov = 0; u.sup = 1 + (u.fx.sup || 0) + (hv(u, 'support') && u.rt === 'w' ? 1 : 0); u.focus = 0; u.last = u.buff; u.buff = {}; for (const k of ['wit', 'luck', 'might']) if (u.last[k]) u.buff[k] = 1; /* "다음에" 듣는 정신은 쓰일 때까지 남는다 */ u.en = Math.min(u.men, u.en + 5 + (u.fx.enRegen || 0)); if (u.fx.regen && S.turn > 1) u.hp = Math.min(u.mhp, u.hp + Math.round(u.mhp * u.fx.regen / 100)); if (u.fx.spRegen && S.turn > 1) u.sp = Math.min(u.msp, u.sp + u.fx.spRegen); if (hv(u, 'alone') && u.rt === 'w' && S.turn > 1) near(S, u, 2).forEach(v => addWill(v, 1));
     });
     S.units.forEach(u => { if (u.side !== side) u.focus = 0; });
   }
@@ -261,6 +272,6 @@
     return c ? { path: pathTo(c) } : null;
   }
 
-  const api = { merge, near, hv, bond, count, TERR, SIZE, SPIRITS, clamp, dist, alive, rng, mkUnit, mkState, at, terr, foes, reach, pathTo, blocked, inRange, usable, hitRate, trueRate, damage, critRate, strike, counterWeapon, supporter, resolve, castable, cast, startPhase, aiPlan, addWill };
+  const api = { merge, near, hv, bond, count, TERR, SIZE, SPIRITS, clamp, dist, alive, rng, mkUnit, mkState, at, terr, foes, reach, pathTo, blocked, inRange, usable, hitRate, trueRate, damage, critRate, strike, counterWeapon, supporter, resolve, castable, cast, soak, startPhase, aiPlan, addWill };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -156,8 +156,8 @@ Kit.add('d47', {
     props: [{ img: 'boat', x: 9, y: 2 }, { img: 'table', x: 17, y: 8 }, { img: 'bench', x: 16, y: 8 }, { img: 'cart_bread', x: 19, y: 8 }],
     preload: ['folk'],
     setup(S, k) {
-      const q = (id, name, o) => ({ id, name, boss: 1, key: 1, will: 125, friend: 1, got: 0, lv: Math.max(1, k.D.expect('d47') + { story: -4, normal: -2, hard: 1 }[S.diff]), ...o });
-      for (const f of [['beacon', 'tally', [15, 7], q('tally', '탤리', { hpK: 3 })], ['lynx', 'iris', [17, 2], q('iris', '아이리스', { hpK: 2.8 })], ['stray', 'flint', [12, 6], q('flint', '플린트', { hpK: 3.4 })], ['skimmer', 'cash', [13, 1], q('cash', '캐시', { hpK: 2.8 })], ['plover', 'skye', [12, 8], q('skye', '스카이', { hpK: 3 })]]) k.foe(S, f);
+      const F47 = { story: 2.4, normal: 1.9, hard: 1.7 }[S.diff], q = (id, name, o) => ({ id, name, boss: 1, key: 1, will: 125, friend: 1, got: 0, lv: Math.max(1, k.D.expect('d47') + { story: -4, normal: -2, hard: 1 }[S.diff]), ...o });
+      for (const f of [['beacon', 'tally', [15, 7], q('tally', '탤리', { hpK: F47 })], ['lynx', 'iris', [17, 2], q('iris', '아이리스', { hpK: F47 })], ['stray', 'flint', [12, 6], q('flint', '플린트', { hpK: { story: 2.8, normal: 2.2, hard: 2 }[S.diff] })], ['skimmer', 'cash', [13, 1], q('cash', '캐시', { hpK: F47 })], ['plover', 'skye', [12, 8], q('skye', '스카이', { hpK: F47 })]]) k.foe(S, f);
       const s = k.spawn(S, 'sen', 'watch', 'sentry', 'n', 9, 1, {}); s.name = '센트리'; s.calm = 1; s.tag = '겨누는 중'; s.tagC = '#FF9C86'; S.cover = 0; S.shot = 0; S.fall = [];
     },
     rules: [

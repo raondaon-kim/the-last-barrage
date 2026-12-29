@@ -150,7 +150,7 @@ Kit.add('d31', {
     setup(S) { S.on = [0, 0, 0]; S.hot = [0, 0, 0]; },
     rules: [
       Kit.R.exit(DOOR, { must: ['reed'], only: ['reed'], k: '9층 도착', label: '참모총장실로 들어간다', desc: '리드가 들어가면 이긴다', when: S => { const f = Kit.get(S, 'foster'); return !f || f.calm || f.hp <= 0; } }),
-      Kit.R.limit({ story: 21, normal: 20, hard: 20 }, '날이 밝아 헌병 사단이 도착했다. 리드 일행은 체포되었다', { k: '해 뜰 때까지' }),
+      Kit.R.limit({ story: 28, normal: 26, hard: 24 }, '날이 밝아 헌병 사단이 도착했다. 리드 일행은 체포되었다', { k: '해 뜰 때까지' }),
       { // 귀
         turn: S => { const ev = []; for (let t = 0; t < 3; t++) if (S.on[t]) ev.push(...hear(S, t)); for (const u of S.units) if (u.ear != null && u.side === 'e') show(u); return ev; },
         menu: (S, u) => { const o = []; if (u.id === 'echo') { const i = SP.findIndex(c => Core.dist(u, { x: c[0], y: c[1] }) <= 1); if (i >= 0 && !S.on[i]) o.push({ id: 'tape', label: '녹음을 튼다', desc: '이 층의 경비병이 턴마다 녹음을 듣는다. 한 번 틀면 계속 나온다', ico: 'mic' }); } for (const v of Kit.near(S, u, 1, 'e')) if (KNOW[v.id] && KNOW[v.id][0] === u.id) o.push({ id: 'know:' + v.id, label: '아는 사람이다. 말을 건다', desc: v.name, ico: 'candle' }); return o; },

@@ -118,8 +118,8 @@ Kit.add('w45', {
     props: [{ img: 'bunker', x: 0, y: 4, w: 2, h: 3 }, { img: 'howitzer', x: 3, y: 0, w: 2, h: 2, tall: 1 }, { img: 'howitzer', x: 3, y: 8, w: 2, h: 2, tall: 1 }, { img: 'cart_water', x: 5, y: 10 }, { img: 'speaker', x: 9, y: 5 }, { img: 'speaker', x: 9, y: 7 }],
     preload: ['tent'],
     setup(S, k) {
-      S.units.splice(0, S.units.length, k.mk(S, 'kit', 'kit', 'redfox', 'p', 7, 6, { up: { hp: 5, arm: 4, mob: 4, wpn: 4 }, hpK: { story: 1.5, normal: 1.5, hard: 2.7 }[S.diff] })); const t = k.spawn(S, 'calc', 'none', 'tent', 'n', 3, 5, { hpK: { story: 1.6, normal: 2.3, hard: 3 }[S.diff] }); t.name = '계산 천막'; S.noise = []; S.hx = 0; S.nx = [];
-      for (const [id, name, pilot, mech, x, y, ear] of [['halvor', '노병 할보르', 'vet', 'wolverine', 9, 4, 1], ['inga', '포수 잉가', 'gunner', 'boar', 6, 3, 3], ['olav', '물 당번 올라브', 'scout', 'jackal', 8, 8, 2], ['erik', '막내 에릭', 'scout', 'badger', 10, 6, 4], ['torv', '정비병 토르브', 'vet', 'ibex', 6, 9, 5]]) { const v = k.spawn(S, id, pilot, mech, 'p', x, y, { hpK: S.diff === 'hard' ? 1.7 : 1.35, up: { hp: 2, arm: 2, mob: 2, wpn: 2 } }); v.name = name; v.guest = 1; v.ear = ear; }
+      S.units.splice(0, S.units.length, k.mk(S, 'kit', 'kit', 'redfox', 'p', 7, 6, { up: { hp: 5, arm: 5, mob: 5, wpn: 5 }, hpK: { story: 1.5, normal: 2.3, hard: 4.8 }[S.diff] })); const t = k.spawn(S, 'calc', 'none', 'tent', 'n', 3, 5, { hpK: { story: 1.6, normal: 3, hard: 4.2 }[S.diff] }); t.name = '계산 천막'; S.noise = []; S.hx = 0; S.nx = [];
+      for (const [id, name, pilot, mech, x, y, ear] of [['halvor', '노병 할보르', 'vet', 'wolverine', 9, 4, 1], ['inga', '포수 잉가', 'gunner', 'boar', 6, 3, 3], ['olav', '물 당번 올라브', 'scout', 'jackal', 8, 8, 2], ['erik', '막내 에릭', 'scout', 'badger', 10, 6, 4], ['torv', '정비병 토르브', 'vet', 'ibex', 6, 9, 5]]) { const v = k.spawn(S, id, pilot, mech, 'p', x, y, { hpK: S.diff === 'hard' ? 1.7 : 1.35, up: { hp: 5, arm: 5, mob: 5, wpn: 5 } }); v.name = name; v.guest = 1; v.ear = ear; }
     },
     rules: [
       Kit.R.keep('calc', '계산 천막이 무너졌다', { hud: '계산 천막' }), Kit.R.clock(5, 53, 1),

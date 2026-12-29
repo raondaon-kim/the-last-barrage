@@ -137,7 +137,7 @@ Kit.add('w33', {
     preload: ['sled'],
     setup(S, k) {
       const P = { reed: [4, 4], echo: [3, 5], cash: [4, 6], flint: [5, 5] }, Q = [[4, 3], [4, 7]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      S.ships = [['s1', '밀가루 배 1', 2, 3], ['s2', '밀가루 배 2', 2, 4], ['s3', '밀가루 배 3', 2, 5], ['s4', '코럴의 배', 2, 6], ['s5', '밀가루 배 5', 2, 7]].map(([id, n, x, y]) => { const u = k.spawn(S, id, 'none', 'sled', 'n', x, y, { hpK: { story: 1.5, normal: 1.2, hard: 1.15 }[S.diff] }); u.name = n; u.arm0 = u.arm; return u; }); S.flags.in = 0;
+      S.ships = [['s1', '밀가루 배 1', 2, 3], ['s2', '밀가루 배 2', 2, 4], ['s3', '밀가루 배 3', 2, 5], ['s4', '코럴의 배', 2, 6], ['s5', '밀가루 배 5', 2, 7]].map(([id, n, x, y]) => { const u = k.spawn(S, id, 'none', 'sled', 'n', x, y, { hpK: { story: 1.5, normal: 0.95, hard: 1.15 }[S.diff] }); u.name = n; u.arm0 = u.arm; return u; }); S.flags.in = 0;
     },
     rules: [
       { // 바람: 강하면 여섯 칸, 약하면 세 칸, 멎으면 모여서 벽이 된다

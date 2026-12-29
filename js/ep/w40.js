@@ -1,8 +1,9 @@
 // 물길 40화 「이길 수 있는데」: 힘으로 전쟁을 끝내겠다며 거대 대포를 빼앗은 동료들을 말린다. 서로 버릇을 알아서 다음에 노릴 자리가 보인다
 {
+const LATE = S => ({ story: 14, normal: 6, hard: 6 }[S.diff]); // 두 나라 군대가 오기까지
 const got = S => S.units.filter(u => u.side === 'e' && u.id !== 'hunt' && (u.hp <= 0 || u.gone)).length, goalN = S => ({ story: 4, normal: 7, hard: 9 }[S.diff]);
 const plan = S => { S.plan = {}; for (const u of Kit.foes(S)) { u.lock = null; if (u.stun) continue; const p = Core.aiPlan(S, u); if (!p) continue; if (p.target) { const t = Kit.get(S, p.target); S.plan[u.id] = { id: t.id, tx: t.x, ty: t.y, path: p.path, w: p.w }; } else S.plan[u.id] = 0; } };
-const HP = 1.5;
+const HP = { story: 1.1, normal: 1.4, hard: 1.4 };
 Kit.add('w40', {
   title: '이길 수 있는데', en: 'We Could Win', when: '조약 98년 5월', where: '빅타이드 포대', thumb: 'bigtide_gun',
   mood: { before: 'route_w', after: 'elegy', prep: 'route_w' },
@@ -117,7 +118,8 @@ Kit.add('w40', {
     marks: '123', start: '1',
     party: { must: ['reed', 'echo', 'flint', 'lefty', 'newt'], pick: ['colt', 'tally', 'ember', 'joy', 'dash'], not: ['hunter'], n: 6 },
     foes: [['sandpiper', 'haven', '2', { name: '왼손잡이 도일', hpK: HP }], ['jackal', 'gunner', '2', { name: '수다쟁이 베크', hpK: HP }], ['sandpiper', 'haven', '2', { name: '늦잠꾸러기 핀', hpK: HP }], ['jackal', 'scout', '3', { name: '무릎 아픈 오슬로', hpK: HP }], ['badger', 'vet', '3', { name: '많이 먹는 라르스', hpK: HP }]],
-    hard: [['cormorant', 'haven', '2', { name: '내기 좋아하는 그레그', hpK: HP }], ['boar', 'gunner', '3', { name: '목소리 큰 모나', hpK: HP }]],
+    norm: [['cormorant', 'haven', '2', { name: '내기 좋아하는 그레그', hpK: HP }], ['boar', 'gunner', '3', { name: '목소리 큰 모나', hpK: HP }]],
+    hard: [['sandpiper', 'haven', '3', { name: '잠 많은 로리', hpK: HP }], ['jackal', 'gunner', '2', { name: '손 큰 마르코', hpK: HP }]],
     props: [{ img: 'bigtide', x: 7, y: 0, w: 4, h: 3, tall: 1 }, { img: 'barracks', x: 1, y: 0, w: 2, h: 2 }, { img: 'barracks', x: 15, y: 0, w: 2, h: 2 }, { img: 'sandbags', x: 6, y: 3 }, { img: 'sandbags', x: 11, y: 3 }],
     setup(S, k) {
       const P = { reed: [9, 9], echo: [8, 10], flint: [10, 9], lefty: [9, 10], newt: [8, 9] }, Q = [[10, 10]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
@@ -125,13 +127,13 @@ Kit.add('w40', {
     },
     rules: [
       { // 저쪽의 다음 할 일이 보인다. 노린 자리를 비우면 허를 찔려 다음 턴에 잘 맞는다
-        turn: S => { for (const u of Kit.foes(S)) { u.arm0 = u.arm0 || u.arm; u.arm = Math.round(u.arm0 * (u.open === S.turn ? 0.75 : 1.55)); if (u.open === S.turn) u.focus = 5; } plan(S); for (const u of Kit.ours(S)) { const l = S.last[u.id]; for (const w of u.weapons) { if (w.acc0 == null) w.acc0 = w.acc || 0; w.acc = w.acc0 - (l && l.w === w.id && l.t >= S.turn - 1 ? 35 : 0); } } return []; },
+        turn: S => { for (const u of Kit.foes(S)) { u.arm0 = u.arm0 || u.arm; u.arm = Math.round(u.arm0 * (u.open === S.turn ? 0.75 : { story: 1.55, normal: 1.7, hard: 1.8 }[S.diff])); if (u.open === S.turn) u.focus = 5; } plan(S); for (const u of Kit.ours(S)) { const l = S.last[u.id]; for (const w of u.weapons) { if (w.acc0 == null) w.acc0 = w.acc || 0; w.acc = w.acc0 - (l && l.w === w.id && l.t >= S.turn - 1 ? { story: 35, normal: 45, hard: 55 }[S.diff] : 0); } } return []; },
         enemy: (S, u) => { const p = S.plan[u.id]; if (p === 0) return null; if (!p) return []; const t = Kit.get(S, p.id); if (t && Core.alive(t) && t.x === p.tx && t.y === p.ty) { u.lock = p.id; return null; } const ev = [], c = p.path && p.path[p.path.length - 1]; if (c && !Core.at(S, c.x, c.y) && p.path.length > 1) { u.x = c.x; u.y = c.y; ev.push({ t: 'move', id: u.id, path: p.path }); } u.open = S.turn + 1; S.foil++; ev.push({ t: 'pop', id: u.id, text: '헛쐈다', c: '#CFE3FF' }); if (Kit.once(S, 'foil1')) ev.push(...Kit.talk('*왼손잡이 도일: 어? 방금까지 거기 있었는데 어디 갔어?\n뉴트: 형이 어디를 쏠지 다 알거든요!\n리드: 헛쏜 기체는 다음 턴에 약해져요. 그때 공격해요!')); return ev; },
         fought: (S, res) => { const s = res.steps[0], a = Kit.get(S, s.a); if (a && a.side === 'p') S.last[a.id] = { w: s.w, t: S.turn }; return []; },
         marks: S => Kit.foes(S).filter(u => S.plan[u.id]).map(u => ({ kind: 'intent', x: u.x, y: u.y, tx: S.plan[u.id].tx, ty: S.plan[u.id].ty })),
         hud: S => [{ k: '멈춘 동료 기체', v: `${got(S)}/${goalN(S)}` }, { k: '헛쏘게 한 횟수', v: S.foil }] },
       Kit.R.parley({ hunt: { who: ['flint', 'reed'], label: '헌터를 설득한다', when: S => got(S) >= goalN(S), say: '플린트: 헌터, 그만하자. 아직 아무도 안 죽었어. 지금 멈추면 돼.\n헌터: …대포로 겁만 주면 아무도 안 죽이고 끝낼 수 있다고 들었습니다.\n플린트: 대포를 쏘면 사람이 죽어. 그건 네가 잘 알잖아.\n헌터: …맞습니다. 전원 사격 중지! 저부터 총을 내리겠습니다.', then: S => { S.flags.lay = 1; return Kit.foes(S).filter(u => u.id !== 'hunt').map(u => { u.calm = 1; return { t: 'pop', id: u.id, text: '총을 내렸다', c: '#F0BE3C' }; }); } } }),
-      { check: S => S.flags.lay ? { win: 1 } : S.turn > 14 ? { lose: '설득하기 전에 두 나라 군대가 도착했다' } : null, marks: S => got(S) >= goalN(S) && !S.flags.lay ? [{ kind: 'near', x: Kit.get(S, 'hunt').x, y: Kit.get(S, 'hunt').y }] : [] },
+      { check: S => S.flags.lay ? { win: 1 } : S.turn > LATE(S) ? { lose: '설득하기 전에 두 나라 군대가 도착했다' } : null, marks: S => got(S) >= goalN(S) && !S.flags.lay ? [{ kind: 'near', x: Kit.get(S, 'hunt').x, y: Kit.get(S, 'hunt').y }] : [] },
       Kit.R.waves({
         3: { foes: [['sandpiper', 'haven', [3, 2], { name: '코 고는 테드', hpK: HP }], ['jackal', 'gunner', [15, 2], { name: '노래 잘하는 유리', hpK: HP }]], opt: 1, say: '*수다쟁이 베크: 뉴트 형! 왜 막아요? 한 달이면 전쟁이 끝난다니까요!\n뉴트: 나도 그 말을 믿었어! 그런데 몇 년을 싸워도 안 끝났어!' },
         5: { foes: [['cormorant', 'haven', [6, 2], { name: '페리의 분대장', hpK: HP }], ['badger', 'vet', [12, 2], { name: '장기 잘 두는 비요른', hpK: HP }]], opt: 1 } }),
@@ -144,13 +146,13 @@ Kit.add('w40', {
 *늦잠꾸러기 핀: 플린트 선생님! 저는 선생님이랑 싸우기 싫어요!
 플린트: 나도 싫어! 그러니까 빨리 기체에서 내려!`,
     },
-    intro: `
+    intro: S => `
 에코: 화살표는 저쪽이 다음에 노리는 자리야. 같이 훈련해서 버릇을 다 알아.
 리드: 그 자리를 비우면 헛쏘겠네요. 헛쏜 기체는 다음 턴에 약해져요.
 플린트: 다치게 하지 마. 기체만 멈춰. 내일이면 같이 밥 먹을 사람들이야.
 뉴트: 여러 대를 멈추면 헌터 씨도 말을 들어 줄 거예요. 대포 앞에 있어요!
-리드: 14턴이 지나면 두 나라 군대가 도착해요. 그 전에 끝내요!`,
-    goal: S => got(S) >= goalN(S) ? ['플린트나 리드가 헌터를 설득한다', '헌터의 옆 칸에 서서 "헌터를 설득한다"를 고른다'] : [`동료 기체 ${goalN(S)}대를 멈춘다`, '화살표는 상대가 다음에 노리는 자리다. 상대는 평소에 단단하지만, 노린 자리를 비워 헛쏘게 하면 다음 턴에 약해진다. 우리도 같은 무기를 두 번 이어 쓰면 잘 안 맞는다. 14턴 안에 끝낸다'],
+리드: ${LATE(S)}턴이 지나면 두 나라 군대가 도착해요. 그 전에 끝내요!`,
+    goal: S => got(S) >= goalN(S) ? ['플린트나 리드가 헌터를 설득한다', '헌터의 옆 칸에 서서 "헌터를 설득한다"를 고른다'] : [`동료 기체 ${goalN(S)}대를 멈춘다`, '화살표는 상대가 다음에 노리는 자리다. 상대는 평소에 단단하지만, 노린 자리를 비워 헛쏘게 하면 다음 턴에 약해진다. 우리도 같은 무기를 두 번 이어 쓰면 잘 안 맞는다. ' + LATE(S) + '턴 안에 끝낸다'],
     result: S => ({ parts: Math.min(6, 1 + Math.floor(S.foil / 2)), note: `동료들이 총을 내려놓았다. 헛쏘게 한 횟수 ${S.foil}` }),
     outro: `
 헌터: 모두 총을 내렸습니다. 제가 틀렸습니다.

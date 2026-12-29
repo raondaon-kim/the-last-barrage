@@ -12,7 +12,7 @@
     const S = C.mkState({ ep: 3, map: MAP, diff: save.diff, seed, units: [
       u('reed', 'reed', 'plover', 'p', 7, 6), u('echo', 'echo', 'plover_radio', 'p', 7, 4), u('grant', 'grant', 'heron', 'p', 4, 6), u('granary', 'none', 'granary', 'n', 1, 6)] });
     S.units.push(...[[14, 7], [15, 7], [13, 11]].map(([x, y], i) => u('j' + (i + 1), 'scout', 'jackal', 'e', x, y, { ai: i === 2 ? 'raid' : 'seek' })));
-    if (S.diff === 'hard') S.units.push(u('j9', 'scout', 'jackal', 'e', 17, 6, { ai: 'raid' }));
+    if (S.diff !== 'story') S.units.push(u('j9', 'scout', 'jackal', 'e', 17, 6, { ai: 'raid' }));
     S.save = save; S.flags = { barley: S.terr.flat().filter(t => t === 'b').length, trampled: 0, crushed: [] }; S.flags.total = S.flags.barley;
     return S;
   }
@@ -30,7 +30,7 @@
     if (S.turn === 3) {
       for (const [x, y] of [[4, 9], [5, 9], [4, 10], [5, 10]]) S.terr[y][x] = '_'; f.barn = 1;
       spawn(S, 'gus', 'gus', 'piledriver', 'p', BARN.x, BARN.y - 1, { will: 108 });
-      const n = S.diff === 'hard' ? 2 : 1; for (let i = 0; i < n; i++) spawn(S, 'b' + i, 'gunner', 'boar', 'e', 17 - i, 7);
+      const n = S.diff === 'story' ? 1 : 2; for (let i = 0; i < n; i++) spawn(S, 'b' + i, 'gunner', 'boar', 'e', 17 - i, 7);
       ev.push({ t: 'scene', id: 'barn' }, say('gus', '늦어서 미안하네! 나는 거스야. 둑 쌓던 로봇 파일드라이버로 도와주지!'), say('colt', '저도 탔어요! 거스 할아버지 옆자리예요!'), say('reed', '위험해요! 아이가 왜 타고 있어요!', 'shout'), say('gus', '내리라고 해도 말을 안 들어. 내가 잘 지킬 테니 걱정 말게!'), { t: 'join', id: 'gus' });
     }
     if (S.turn === 4) {
@@ -40,7 +40,7 @@
     if (S.turn === 5) {
       for (const [x, y] of [[9, 4], [10, 4], [9, 5], [10, 5]]) S.terr[y][x] = '_'; f.risen = 1;
       spawn(S, 'tally', 'tally', 'beacon', 'p', LIGHT.x, LIGHT.y, { will: 115 });
-      const more = S.diff === 'story' ? 3 : S.diff === 'hard' ? 5 : 4;
+      const more = S.diff === 'story' ? 3 : 5;
       for (let i = 0; i < more; i++) spawn(S, 'k' + i, i === 3 ? 'gunner' : 'scout', i === 3 ? 'boar' : 'jackal', 'e', i % 2 ? 13 : 17, i % 2 ? 11 : 7, { ai: i % 2 ? 'raid' : 'seek' });
       ev.push(say('amos', '탤리! 안 된다! 등대에서 내려와라!'), { t: 'scene', id: 'rise' }, say('tally', '할아버지, 죄송해요! 하지만 마을이 위험하잖아요!'), say('reed', '등대가 일어섰어! 등대가 로봇이었어?!', 'shout'), say('echo', '적도 놀라서 멈췄어. 지금이 기회야!'), say('tally', '제가 도울게요! 남은 적을 모두 몰아내요!'), { t: 'join', id: 'tally' });
     }
@@ -67,12 +67,12 @@
   const goal = S => ({ main: '징발대를 모두 물리친다', sub: '창고를 빼앗기면 진다. 보리밭을 덜 밟으면 부품을 더 얻는다', hud: [{ k: '남은 적', v: left(S) + (S.turn < 4 ? '+' : '') }, { k: '성한 밭', v: `${S.flags.barley}/${S.flags.total}` }] });
   function result(S) {
     const f = S.flags, keep = f.barley / f.total;
-    return { parts: 4 + S.parts + (keep >= 0.75 ? 4 : keep >= 0.6 ? 2 : 0), note: `곡식 창고를 지켰다. 보리밭 ${f.total}칸 중 ${f.barley}칸이 무사하다.`, flags: { barley: f.barley, barleyTotal: f.total, trampled: f.trampled, ours: f.ours || 0 } };
+    return { parts: 4 + Math.ceil(S.parts) + (keep >= 0.75 ? 4 : keep >= 0.6 ? 2 : 0), note: `곡식 창고를 지켰다. 보리밭 ${f.total}칸 중 ${f.barley}칸이 무사하다.`, flags: { barley: f.barley, barleyTotal: f.total, trampled: f.trampled, ours: f.ours || 0, gift: 'shell' }, item: 'receipt' };
   }
   const props = S => [
     { img: 'house_red', x: 1, y: 2, w: 2, h: 2 }, { img: 'granary', x: 1, y: 5, w: 1, h: 2, big: 1 }, { img: 'house_grey', x: 1, y: 9, w: 1, h: 2, big: 1 },
     { img: S.flags.barn ? 'hull_wreck' : 'hull_barn', x: 4, y: 9, w: 2, h: 2, flat: S.flags.barn },
     S.flags.risen ? { img: 'pit', x: 9, y: 4, w: 2, h: 2, flat: 1 } : { img: 'lighthouse', x: 9, y: 4, w: 2, h: 2, tall: 1 }];
-  const api = { id: 3, look: 'barley', music: 'field', MAP, props, create, intro, turn, moved, fought, check, goal, marks: () => [], result, left };
+  const api = { id: 3, gift: 'receipt', gift2: 'shell', look: 'barley', music: 'field', MAP, props, create, intro, turn, moved, fought, check, goal, marks: () => [], result, left };
   if (node) module.exports = api; else (root.Battles = root.Battles || {})[3] = api;
 })(typeof window !== 'undefined' ? window : globalThis);

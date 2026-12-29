@@ -134,12 +134,13 @@ Kit.add(13, {
       ['베이커', '로리', '샘'].forEach((n, i) => { const u = k.spawn(S, 'rec' + i, 'haven', 'sandpiper', 'p', 4, 5 + i, { hpK: 0.75 }); u.name = n; u.guest = 1; u.real = ['로리', '샘', '베이커'][i]; }); },
     rules: [
       Kit.R.survive(7),
-      Kit.R.waves({ 2: { foes: [['badger', 'scout', '4'], ['badger', 'scout', '4']], say: `뉴트: 적은 왜 진흙에 안 빠져요? 우리만 느려요!\n그랜트: 적은 땅을 파고 다니는 기체입니다. 우리는 판자를 깔아야 합니다.` }, 4: { foes: [['wolverine', 'nighter', '4'], ['badger', 'scout', '4'], ['badger', 'scout', '4']], hard: [['wolverine', 'nighter', '4']], say: `*에코: 비가 더 세졌어. 진흙이 더 깊어져서 움직이기 힘들어.\n리드: 적이 더 온다! 판자 위로 다녀. 판자가 없으면 먼저 깔아!` }, 6: { foes: [['badger', 'scout', '4'], ['wolverine', 'nighter', '4']], say: `뉴트: 또 와요! 중위님, 이번이 마지막이죠?\n리드: 그래! 두 턴만 더 버티면 교대다!` } }),
+      Kit.R.waves({ 2: { foes: [['badger', 'scout', '4'], ['badger', 'scout', '4']], norm: [['wolverine', 'nighter', '4']], say: `뉴트: 적은 왜 진흙에 안 빠져요? 우리만 느려요!\n그랜트: 적은 땅을 파고 다니는 기체입니다. 우리는 판자를 깔아야 합니다.` }, 4: { foes: [['wolverine', 'nighter', '4'], ['badger', 'scout', '4'], ['badger', 'scout', '4']], norm: [['badger', 'scout', '4']], hard: [['wolverine', 'nighter', '4']], say: `*에코: 비가 더 세졌어. 진흙이 더 깊어져서 움직이기 힘들어.\n리드: 적이 더 온다! 판자 위로 다녀. 판자가 없으면 먼저 깔아!` }, 6: { foes: [['badger', 'scout', '4'], ['wolverine', 'nighter', '4']], norm: [['wolverine', 'nighter', '4'], ['badger', 'scout', '4']], say: `뉴트: 또 와요! 중위님, 이번이 마지막이죠?\n리드: 그래! 두 턴만 더 버티면 교대다!` } }),
       { // 판자: 서 있는 자리와 앞뒤 두 칸에 깐다. 판자 위에서는 빠지지 않는다
         menu: (S, u) => 'mo'.includes(S.terr[u.y][u.x]) ? [{ id: 'plank', label: '판자를 깐다', desc: '서 있는 칸과 왼쪽 한 칸, 오른쪽 두 칸에 깐다. 그 위에서는 빠지지 않는다', ico: 'ladder' }] : [],
         act: (S, u, id) => { if (id !== 'plank') return null; const c = []; for (let i = -1; i <= 2; i++) if (Kit.inside(S, u.x + i, u.y) && 'mo'.includes(S.terr[u.y][u.x + i])) { S.terr[u.y][u.x + i] = '='; c.push({ x: u.x + i, y: u.y }); } S.flags.planks = (S.flags.planks || 0) + c.length; return [{ t: 'terr', cells: c, sound: 'heavy' }, ...(Kit.once(S, 'pk') ? Kit.talk('엠버: 잘했어! 판자 위로 다니면 안 빠져.') : [])]; },
         fought: (S, res) => { const ev = []; for (const s of res.steps) if (s.kill && String(s.d).startsWith('rec')) { const d = Kit.get(S, s.d); S.flags.fell = (S.flags.fell || 0) + 1; ev.push(...Kit.talk([`${d.name}: 기체가 멈췄어요! 저는 괜찮아요! 그런데 제 진짜 이름은 ${d.real}!`, `*에코: 방금 누구야? 인식표하고 이름이 달라.\n${d.name}: 바꿔 달았어요! 참호로 뛰어갈게요!`, `엠버: 기체는 버리고 참호로 뛰어! 몸만 오면 돼!`][(S.flags.fell - 1) % 3])); } return ev; },
-        hud: S => [{ k: '진흙', v: ['발목', '발목', '정강이', '정강이', '무릎', '무릎', '허리', '허리'][Math.min(7, S.turn - 1)] }] },
+        check: S => (S.flags.fell || 0) >= 3 ? { lose: '신병 세 명의 기체가 모두 멈췄다' } : null,
+        hud: S => [{ k: '남은 신병 기체', v: `${3 - (S.flags.fell || 0)}/3` }, { k: '진흙', v: ['발목', '발목', '정강이', '정강이', '무릎', '무릎', '허리', '허리'][Math.min(7, S.turn - 1)] }] },
     ],
     on: { 3: `로리: 중위님, 저는 베이커가 아니라 로리예요!\n리드: 인식표에는 베이커라고 적혀 있는데?\n로리: 바꿔 달았거든요! 그러면 안 죽는대요!`, 5: `엠버: 뉴트, 단추 떨어졌다! 싸움이 끝나면 나한테 와. 달아 줄게.\n그랜트: 끝나면 따뜻한 국이 있습니다. 조금만 더 버티십시오!` },
     intro: `
@@ -148,7 +149,7 @@ Kit.add(13, {
 그랜트: 적은 동쪽에서 옵니다. 참호 앞에서 막으십시오.
 뉴트: 금방 끝난대요! 우리 다 같이 이겨요!
 리드: 일곱 턴만 버티면 교대 부대가 온다. 신병은 앞으로 나가지 마!`,
-    goal: ['일곱 턴을 버틴다', '진흙이 점점 깊어져 움직이기 힘들다. 판자를 깔면 그 위에서는 빠지지 않는다'],
+    goal: ['일곱 턴을 버틴다', '진흙이 점점 깊어져 움직이기 힘들다. 판자를 깔면 그 위에서는 빠지지 않는다. 신병의 기체 3대가 모두 멈추면 진다'],
     result: S => ({ parts: S.flags.fell ? 0 : 4, note: '신병 8명이 모두 살아서 참호로 돌아왔다' }),
     outro: `
 *에코: 적이 물러났어. 신병 8명도 모두 무사해.

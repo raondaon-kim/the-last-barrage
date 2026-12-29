@@ -118,7 +118,7 @@ Kit.add('w37', {
     preload: ['belltower'],
     setup(S, k) {
       const P = { reed: [9, 8], echo: [10, 8], tally: [9, 7], paige: [10, 7] }, Q = [[8, 7], [11, 7]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      S.sleep = [['ice', '아이스브레이커', 'lexi', 'icebreaker', 3, 1], ['cru', '크루서블', 'lefty', 'crucible', 10, 1], ['g7', '콜로서스 7호', 'robot', 'colossus', 16, 1], ['g9', '콜로서스 9호', 'robot', 'colossus', 3, 8], ['g12', '콜로서스 12호', 'robot', 'colossus', 16, 8]].map(([id, n, pilot, mech, x, y]) => { const u = k.spawn(S, id, pilot, mech, 'n', x, y, { lv: k.D.expect('w37'), hpK: { story: 1.2, normal: 0.95, hard: 1.35 }[S.diff] }); u.name = n; u.asleep = 1; u.n = 0; u.mv0 = u.mv; u.mv = 0; u.still = 1; return u; }); S.awake = 0;
+      S.sleep = [['ice', '아이스브레이커', 'lexi', 'icebreaker', 3, 1], ['cru', '크루서블', 'lefty', 'crucible', 10, 1], ['g7', '콜로서스 7호', 'robot', 'colossus', 16, 1], ['g9', '콜로서스 9호', 'robot', 'colossus', 3, 8], ['g12', '콜로서스 12호', 'robot', 'colossus', 16, 8]].map(([id, n, pilot, mech, x, y]) => { const u = k.spawn(S, id, pilot, mech, 'n', x, y, { lv: k.D.expect('w37'), hpK: { story: 1.2, normal: 0.52, hard: 0.76 }[S.diff] }); u.name = n; u.asleep = 1; u.n = 0; u.mv0 = u.mv; u.mv = 0; u.still = 1; return u; }); S.awake = 0;
     },
     rules: [
       { menu: (S, u) => { const g = S.sleep.find(g => g.asleep && g.hp > 0 && Core.dist(g, u) <= 1); if (!g || u.pilot === 'robot') return []; const n = by(u, g); return [{ id: 'wake', label: `${g.name}의 시동을 건다`, desc: `네 번 걸면 깨어난다. ${Math.min(4, g.n + n)} / 4${n > 1 ? ' (두 번 몫)' : ''}`, ico: 'flare' }]; },

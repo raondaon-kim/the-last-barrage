@@ -21,24 +21,24 @@
   const MECHS = {
     // 1화 모의전용: 물감탄이라 위력이 고르다
     plover_paint: { id: 'plover_paint', name: '플로버', hp: 3600, arm: 900, mob: 20, en: 100, mv: 5, size: 'M', img: 'plover_plain', weapons: [
-      W('kick', '정강이 차기', 'melee', 2200, 1, 1, { acc: 15, fx: 'hit' }), W('paint', '물감탄', 'shoot', 2000, 1, 4, { acc: 5, ammo: 14, fx: 'paint' }), W('aimpaint', '조준 물감탄', 'shoot', 2700, 2, 5, { acc: 0, ammo: 4, heavy: 1, fx: 'paint' })] },
+      W('kick', '로우 킥', 'melee', 2200, 1, 1, { acc: 15, fx: 'hit' }), W('paint', '페인트 샷', 'shoot', 2000, 1, 4, { acc: 5, ammo: 14, fx: 'paint' }), W('aimpaint', '페인트 스나이프', 'shoot', 2700, 2, 5, { acc: 0, ammo: 4, heavy: 1, fx: 'paint' })] },
     plover: { id: 'plover', name: '플로버', hp: 4300, arm: 980, mob: 20, en: 100, mv: 5, size: 'M', img: 'plover_reed', weapons: [
-      W('kick', '정강이 차기', 'melee', 2300, 1, 1, { acc: 15, fx: 'hit' }), W('gun', '훈련용 기관총', 'shoot', 2100, 1, 4, { acc: 5, ammo: 14, fx: 'gun' }), W('aimed', '조준 사격', 'shoot', 2900, 2, 5, { acc: 0, ammo: 4, heavy: 1, fx: 'gun' }),
-      W('fin', '노란 선', 'melee', 4300, 1, 2, { acc: 15, will: 110, en: 35, fin: 'fin_plover', fx: 'line' })] },
+      W('kick', '로우 킥', 'melee', 2300, 1, 1, { acc: 15, fx: 'hit' }), W('gun', '머신건', 'shoot', 2100, 1, 4, { acc: 5, ammo: 14, fx: 'gun' }), W('aimed', '에임 샷', 'shoot', 2900, 2, 5, { acc: 0, ammo: 4, heavy: 1, fx: 'gun' }),
+      W('fin', '라인 브레이커', 'melee', 4300, 1, 2, { acc: 15, will: 110, en: 35, fin: 'fin_plover', fx: 'line' })] },
     plover_radio: { id: 'plover_radio', name: '플로버 통신형', hp: 4000, arm: 950, mob: 20, en: 110, mv: 5, size: 'M', img: 'plover_echo', weapons: [
-      W('kick', '정강이 차기', 'melee', 2200, 1, 1, { acc: 15, fx: 'hit' }), W('gun', '훈련용 기관총', 'shoot', 2100, 1, 4, { acc: 5, ammo: 14, fx: 'gun' }), W('guide', '소리 유도 사격', 'shoot', 2700, 2, 6, { acc: 25, ammo: 5, heavy: 1, fx: 'gun' })] },
+      W('kick', '로우 킥', 'melee', 2200, 1, 1, { acc: 15, fx: 'hit' }), W('gun', '머신건', 'shoot', 2100, 1, 4, { acc: 5, ammo: 14, fx: 'gun' }), W('guide', '소나 샷', 'shoot', 2700, 2, 6, { acc: 25, ammo: 5, heavy: 1, fx: 'gun' })] },
     heron: { id: 'heron', name: '헤론', hp: 4100, arm: 1000, mob: 14, en: 100, mv: 4, size: 'M', img: 'heron', weapons: [
-      W('beak', '부리 찍기', 'melee', 2300, 1, 1, { acc: 10, fx: 'hit' }), W('rifle', '긴 대포', 'shoot', 3000, 3, 7, { acc: 10, ammo: 8, heavy: 1, fx: 'cannon' }), W('short', '속사포', 'shoot', 2100, 2, 5, { acc: 5, ammo: 8, fx: 'cannon' })] },
+      W('beak', '비크 스트라이크', 'melee', 2300, 1, 1, { acc: 10, fx: 'hit' }), W('rifle', '롱 캐논', 'shoot', 3000, 3, 7, { acc: 10, ammo: 8, heavy: 1, fx: 'cannon' }), W('short', '래피드 캐논', 'shoot', 2100, 2, 5, { acc: 5, ammo: 8, fx: 'cannon' })] },
     piledriver: { id: 'piledriver', name: '파일드라이버', hp: 7200, arm: 1500, mob: -5, en: 100, mv: 4, size: 'L', img: 'piledriver', weapons: [
-      W('fist', '강철 주먹', 'melee', 2700, 1, 1, { acc: 10, fx: 'hit' }), W('log', '통나무 던지기', 'shoot', 2400, 2, 4, { acc: 5, ammo: 5, fx: 'log' }), W('fin', '말뚝 내려치기', 'melee', 5000, 1, 1, { acc: 10, will: 110, en: 40, fin: 'fin_pile', fx: 'pile' })] },
+      W('fist', '아이언 피스트', 'melee', 2700, 1, 1, { acc: 10, fx: 'hit' }), W('log', '팀버 스로우', 'shoot', 2400, 2, 4, { acc: 5, ammo: 5, fx: 'log' }), W('fin', '파일 벙커', 'melee', 5000, 1, 1, { acc: 10, will: 110, en: 40, fin: 'fin_pile', fx: 'pile' })] },
     beacon: { id: 'beacon', name: '비컨', hp: 7800, arm: 1550, mob: -10, en: 120, mv: 4, size: 'L', img: 'beacon', weapons: [
-      W('palm', '손바닥 치기', 'melee', 2800, 1, 1, { acc: 10, fx: 'hit' }), W('lamp', '등대 불빛', 'shoot', 2300, 2, 5, { acc: 20, en: 10, fx: 'light' }), W('fin', '등대 점등', 'shoot', 4800, 1, 5, { acc: 20, will: 115, en: 50, fin: 'fin_beacon', fx: 'light' })] },
+      W('palm', '팜 스트라이크', 'melee', 2800, 1, 1, { acc: 10, fx: 'hit' }), W('lamp', '서치 빔', 'shoot', 2300, 2, 5, { acc: 20, en: 10, fx: 'light' }), W('fin', '비컨 버스트', 'shoot', 4800, 1, 5, { acc: 20, will: 115, en: 50, fin: 'fin_beacon', fx: 'light' })] },
     jackal: { id: 'jackal', name: '자칼', hp: 3300, arm: 850, mob: 15, en: 100, mv: 5, size: 'M', img: 'jackal', weapons: [
-      W('bite', '물어뜯기', 'melee', 2200, 1, 1, { acc: 10, fx: 'hit' }), W('gun', '기관총', 'shoot', 1900, 1, 4, { acc: 5, ammo: 12, fx: 'gun' })] },
+      W('bite', '파워 바이트', 'melee', 2200, 1, 1, { acc: 10, fx: 'hit' }), W('gun', '머신건', 'shoot', 1900, 1, 4, { acc: 5, ammo: 12, fx: 'gun' })] },
     boar: { id: 'boar', name: '보어', hp: 5400, arm: 1200, mob: -5, en: 100, mv: 4, size: 'L', img: 'boar', weapons: [
-      W('tusk', '엄니 돌격', 'melee', 2900, 1, 1, { acc: 10, fx: 'hit' }), W('mortar', '박격포', 'shoot', 2600, 3, 6, { acc: -5, ammo: 6, heavy: 1, fx: 'cannon' })] },
+      W('tusk', '터스크 차지', 'melee', 2900, 1, 1, { acc: 10, fx: 'hit' }), W('mortar', '봄 런처', 'shoot', 2600, 3, 6, { acc: -5, ammo: 6, heavy: 1, fx: 'cannon' })] },
     boar_boss: { id: 'boar_boss', name: '보어 징발형', hp: 11000, arm: 1300, mob: 0, en: 120, mv: 4, size: 'L', img: 'boar', weapons: [
-      W('tusk', '엄니 돌격', 'melee', 3200, 1, 1, { acc: 15, fx: 'hit' }), W('mortar', '박격포', 'shoot', 2900, 2, 6, { acc: 5, ammo: 8, fx: 'cannon' })] },
+      W('tusk', '터스크 차지', 'melee', 3200, 1, 1, { acc: 15, fx: 'hit' }), W('mortar', '봄 런처', 'shoot', 2900, 2, 6, { acc: 5, ammo: 8, fx: 'cannon' })] },
     house: { id: 'house', name: '소금 창고', hp: 6000, arm: 700, mob: 0, en: 0, mv: 0, size: 'L', still: 1, weapons: [] },
     granary: { id: 'granary', name: '곡식 창고', hp: 8000, arm: 800, mob: 0, en: 0, mv: 0, size: 'L', still: 1, weapons: [] },
     foot: { id: 'foot', name: '', hp: 100, arm: 0, mob: 0, en: 0, mv: 4, size: 'S', foot: 1, weapons: [] },

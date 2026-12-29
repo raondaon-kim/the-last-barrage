@@ -17,7 +17,7 @@ Kit.add(26, {
 [메이슨 l, 리드 r]
 메이슨: 콜록. 리드 씨, 오랜만입니다. 뼈대와 다리를 전부 새것으로 바꿨습니다.
 메이슨: 동력로만 그대로 썼습니다. 더 튼튼하고 빨라져서 그레이트 이그렛이라고 부릅니다.
-메이슨: 무기는 긴 부리 창과 연발총입니다. 정밀 사격으로 아주 먼 적도 맞힙니다.
+메이슨: 무기는 롱 랜스와 버스트 건입니다. 프리시전 샷을 쓰면 아주 먼 적도 맞힙니다.
 리드: 이런 부품은 군대에도 없어요. 어디서 구하셨어요?
 메이슨(down): …제가 예전에 일하던 곳에 남아 있던 겁니다. 어디인지는 나중에 말하겠습니다.
 [콜트 l, 리드 r]
@@ -148,7 +148,7 @@ Kit.add(26, {
     preload: ['cart_water', 'folk'],
     setup(S, k) {
       for (const [x, y] of [[3, 3], [13, 3], [3, 6], [13, 8], [6, 9]]) S.terr[y][x] = '#'; const P = { reed: [8, 3], echo: [6, 7], joy: [5, 5], newt: [9, 8] }; for (const u of S.units) if (P[u.id]) [u.x, u.y] = P[u.id];
-      const t = k.spawn(S, 'tank', 'none', 'watercart', 'n', 6, 5, { hpK: 5 }); t.name = '물차'; t.calm = 1; t.still = 1; S.flags.cup = { story: 58, normal: 46, hard: 44 }[S.diff]; S.flags.need = 4; S.flags.fed = 0; S.flags.stolen = 0; S.flags.guest = 0;
+      const t = k.spawn(S, 'tank', 'none', 'watercart', 'n', 6, 5, { hpK: 5 }); t.name = '물차'; t.calm = 1; t.still = 1; S.flags.cup = { story: 58, normal: 45, hard: 48 }[S.diff]; S.flags.need = 4; S.flags.fed = 0; S.flags.stolen = 0; S.flags.guest = 0;
       const N = ['제빵사네', '학교 아이들', '광부들', '양치기네', '젖먹이 어머니들', '노인회', '석공네', '아이리스']; S.line = N.map((n, i) => { const u = k.spawn(S, 'q' + i, 'none', 'folk', 'n', 7 + i, 5, { hpK: 3 }); u.name = n; u.calm = 1; return u; });
       S.cell = i => i < 12 ? [7 + i, 5] : [18 - (i - 12), 6];
     },

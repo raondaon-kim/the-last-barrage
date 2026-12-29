@@ -127,12 +127,13 @@ Kit.add(11, {
       '##ffffffffffffff##'],
     party: { must: ['reed', 'echo', 'grant', 'chase', 'basil'], pick: ['tally', 'iris'], n: 5 },
     foes: [['jackal', 'scout', [16, 2]], ['jackal', 'scout', [16, 9]], ['jackal', 'scout', [14, 5]], ['badger', 'scout', [17, 6]]],
+    norm: [['badger', 'scout', [15, 4], { ai: 'raid' }], ['jackal', 'scout', [14, 8]]],
     hard: [['jackal', 'scout', [15, 7]]],
     props: [{ img: 'streetlamp', x: 7, y: 1, w: 1, h: 1 }, { img: 'streetlamp', x: 13, y: 1, w: 1, h: 1 }, { img: 'streetlamp', x: 7, y: 10, w: 1, h: 1 }, { img: 'streetlamp', x: 13, y: 10, w: 1, h: 1 }],
     preload: ['stage', 'barrel', 'column', 'stall'],
     setup: (S, k) => { // 의장용: 총은 멋으로 달려 있다. 리드는 흰 칠을 한 훈련기를 탄다
       const r = k.get(S, 'reed'); k.C && Kit.ride(S, r, 'plover_paint'); for (const u of S.units) if (u.side === 'p' && u.id !== 'basil') for (const w of u.weapons) if (w.type === 'shoot') { w.left = 0; w.ammo = w.ammo || 1; }
-      const s = k.spawn(S, 'stand', 'none', 'hall', 'n', 1, 4, { hpK: 0.8 }); s.name = '귀빈석'; s.prop = 'stage';
+      const s = k.spawn(S, 'stand', 'none', 'hall', 'n', 1, 4, { hpK: { story: 0.8, normal: 0.3, hard: 0.5 } }); s.name = '귀빈석'; s.prop = 'stage';
     },
     rules: [
       Kit.R.keep('stand', '귀빈석이 무너졌다. 의장과 참모총장을 지키지 못했다', { hud: '귀빈석' }),
@@ -140,7 +141,7 @@ Kit.add(11, {
       Kit.R.tool([[9, 4, '깃대'], [9, 7, '깃대'], [13, 6, '깃대']], { id: 'pole', label: '깃대를 넘어뜨린다', desc: '동쪽 네 칸 안의 적이 깔려서 크게 다친다', ico: 'hatch', use: (S, h) => { const v = S.units.filter(e => e.side === 'e' && Core.alive(e) && Math.abs(e.y - h.y) <= 1 && e.x > h.x && e.x <= h.x + 4); return [{ t: 'shake', ms: 420 }, { t: 'sound', id: 'heavy' }, ...v.flatMap(e => Kit.hurt(S, e, e.boss ? 0.2 : 0.55)), ...Kit.talk(v.length ? ['체이스: 깃대에 적이 깔렸어! 잘했어, 위트록!\n리드: 국기는 나중에 다시 세우자!', '그랜트: 또 맞혔습니다. 크게 부서졌습니다.', '에코: 맞았어. 이제 남은 깃대는 없어.'][(S.flags.use_pole - 1) % 3] : '리드: 앗, 동쪽 네 칸 안에 적이 없었어!')]; } }),
       { // 넷째 턴: 덮개 밑의 새 기체
         turn: S => { const r = Kit.get(S, 'reed'); if (S.turn === 4 && Kit.once(S, 'egret')) { Kit.ride(S, r, 'egret'); r.hp = r.mhp; S.flags.egret = 1; for (const u of S.units) if (u.side === 'p') for (const w of u.weapons) if (w.ammo > 1) w.left = w.ammo; return [...Kit.talk(`메이슨: 위트록 중위님! 덮개 밑에 새 기체 이그렛이 있습니다. 총알도 들어 있습니다!\n리드: 제가 타도 됩니까?\n메이슨: 오늘 중위님께 드리려던 기체입니다. 어서 타십시오!\n리드: 좋아, 이그렛! 이제 제대로 싸울 수 있다!`), { t: 'sound', id: 'heavy' }, { t: 'join', id: 'reed' }, { t: 'banner', text: '이그렛', sub: '리드의 새 기체. 총알도 도착해서 모두 총을 쏠 수 있다' }]; } return []; } },
-      Kit.R.waves({ 3: { foes: [['jackal', 'scout', '4'], ['badger', 'scout', '4']], say: `*퀼: 빵 배달차가 한 대 더 들어왔습니다! 적이 두 대 더 내립니다!\n바질: 오늘 빵은 내가 다 받았어. 저것도 가짜야!` }, 5: { foes: [['boar_boss', 'commander', [17, 5], { id: 'cap', boss: 1, name: '습격대장' }], ['jackal', 'scout', [17, 3]], ['jackal', 'scout', [17, 8]]], hard: [['badger', 'scout', [17, 6]]], say: `습격대장: 목표는 귀빈석이다! 의장과 참모총장을 잡아라!\n*몬트로즈: 시민 여러분, 놀라지 마십시오! 이것도… 행사 순서입니다!\n에코: 적의 대장이 나왔어. 더 올 적은 없어. 남은 적만 잡으면 끝이야.` } }),
+      Kit.R.waves({ 3: { foes: [['jackal', 'scout', '4', { ai: 'raid' }], ['badger', 'scout', '4', { ai: 'raid' }]], say: `*퀼: 빵 배달차가 한 대 더 들어왔습니다! 적이 두 대 더 내립니다!\n바질: 오늘 빵은 내가 다 받았어. 저것도 가짜야!` }, 5: { foes: [['boar_boss', 'commander', [17, 5], { id: 'cap', boss: 1, name: '습격대장' }], ['jackal', 'scout', [17, 3], { ai: 'raid' }], ['jackal', 'scout', [17, 8], { ai: 'raid' }]], norm: [['badger', 'scout', [16, 4], { ai: 'raid' }]], hard: [['badger', 'scout', [17, 6]]], say: `습격대장: 목표는 귀빈석이다! 의장과 참모총장을 잡아라!\n*몬트로즈: 시민 여러분, 놀라지 마십시오! 이것도… 행사 순서입니다!\n에코: 적의 대장이 나왔어. 더 올 적은 없어. 남은 적만 잡으면 끝이야.` } }),
       Kit.R.rout({ after: 5 }),
       { hud: S => S.flags.egret ? [] : [{ k: '총알', v: '없음' }] },
     ],

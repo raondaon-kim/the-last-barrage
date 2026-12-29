@@ -125,7 +125,8 @@ Kit.add(5, {
     foes: [
       ['watercart', 'elder', [16, 3], { id: 'w0', side: 'e', name: '물수레', ai: 'run', tk: 0 }], ['watercart', 'elder', [16, 7], { id: 'w1', name: '물수레', ai: 'run' }], ['watercart', 'elder', [16, 10], { id: 'w2', name: '물수레', ai: 'run' }],
       ['jackal', 'elder', [14, 4], { id: 'j0', name: '고물 기체' }], ['jackal', 'elder', [14, 6], { id: 'j1', name: '고물 기체' }], ['jackal', 'elder', [14, 9], { id: 'j2', name: '고물 기체' }]],
-    hard: [['jackal', 'elder', [15, 5], { name: '고물 기체' }]],
+    norm: [['watercart', 'elder', [15, 1], { name: '물수레', ai: 'run' }]],
+    hard: [['watercart', 'elder', [16, 8], { name: '물수레', ai: 'run' }], ['jackal', 'elder', [15, 5], { name: '고물 기체' }]],
     props: [{ img: 'pumphouse', x: 2, y: 3, w: 2, h: 2 }],
     preload: ['cart_water', 'pumphouse'],
     rules: [
@@ -144,6 +145,7 @@ Kit.add(5, {
       Kit.R.waves({ 3: { foes: [['watercart', 'elder', [15, 2], { id: 'w3', name: '물수레', ai: 'run' }], ['watercart', 'elder', [15, 9], { id: 'w4', name: '물수레', ai: 'run' }]], say: `*에코(down): 물수레 두 대가 더 와. 이것도 아이들이 끌고 있어.\n그랜트: 물수레는 쏘지 마십시오! 옆에 가서 말로 세우면 됩니다!` },
         5: { foes: [['watercart', 'elder', [12, 0], { id: 'w5', name: '물수레' }], ['jackal', 'elder', [15, 6], { name: '고물 기체' }], ['jackal', 'elder', [11, 1], { name: '고물 기체' }]], hard: [['watercart', 'elder', [9, 11], { id: 'w6', name: '물수레' }]], say: `탤리: 북쪽에서 물수레가 또 와요! 이게 마지막 같아요!\n거스: 고물 기체도 더 왔구먼. 수레부터 막게!` } }),
     ],
+    turn(S) { if (S.diff !== 'story') for (const u of S.units) if (u.mech === 'watercart' && !u.fast) { u.fast = 1; u.mv += S.diff === 'hard' ? 2 : 1; } return []; },
     on: { 2: `*에코: 고물 기체 안에서 노랫소리가 들려. 아이 목소리야.\n리드: 아이가 타고 있다고? 그럼 기체도 되도록 쏘지 마!\n*에코: 응. 무서워서 노래하는 거야. 수레만 막자.` },
     intro: `
 탤리: 물수레가 펌프장으로 가고 있어요! 세 대가 물을 채워 가면 마을 물이 모자라요!

@@ -133,7 +133,7 @@ Kit.add('d45', {
     props: [{ img: 'streetlamp', x: 5, y: 5, tall: 1 }, { img: 'streetlamp', x: 14, y: 5, tall: 1 }, { img: 'bench', x: 2, y: 9 }, { img: 'bench', x: 17, y: 9 }, { img: 'parliament', x: 0, y: 0, w: 5, h: 2 }],
     preload: ['folk'],
     setup(S, k) {
-      const d = k.foe(S, ['kingfisher', 'dash', [8, 1], { id: 'dash2', name: '대시', boss: 1, key: 1, ai: 'hold', hpK: { story: 1.9, normal: 2.7, hard: 3 }[S.diff] }]); d.x = 8; d.y = 1; S.ans = 0; S.gone = 0;
+      const d = k.foe(S, ['kingfisher', 'dash', [8, 1], { id: 'dash2', name: '대시', boss: 1, key: 1, ai: 'hold', hpK: { story: 1.9, normal: 2.5, hard: 2.4 }[S.diff] }]); d.x = 8; d.y = 1; S.ans = 0; S.gone = 0;
       S.sit = [[6, 4], [10, 4], [8, 6], [5, 7], [11, 7]].map(([x, y], i) => { const u = k.spawn(S, 'sit' + i, 'none', 'folk', 'n', x, y, {}); u.name = '앉아 있는 시민들'; u.calm = 1; u.tag = '비키지 않는다'; u.tagC = '#F4EBD3'; return u; });
       const e = Kit.get(S, 'echo'); e.weapons = []; e.bare = 1;
     },
@@ -155,7 +155,7 @@ Kit.add('d45', {
         fought: (S, res) => { const ev = []; for (const s of res.steps) { const d = Kit.get(S, s.d); if (d && d.id === 'dash2' && d.hp > 0 && d.hp <= d.mhp / 2 && Kit.once(S, 'dhalf')) ev.push(...Kit.talk('*대시: 평소라면 벌써 도망갔을 겁니다. 하지만 오늘은 안 갑니다.\n체이스: 비켜, 대시. 너랑 싸우기 싫어.\n*대시: 안 비킵니다. 군대가 의회를 닫으면 안 됩니다!')); if (s.kill && d && d.id === 'dash2') { S.dash = 1; ev.push(...Kit.talk('*대시: 킹피셔가 멈췄습니다. 하지만 저는 계단에서 안 비킵니다!\n에코(down): 리드, 대시잖아. 정말 끝까지 할 거야?\n체이스: 길이 열렸습니다! 사령관님, 의사당 문으로 가십시오!')); } } return ev; },
         hud: S => [{ k: '떠난 부하', v: S.gone + '명' }, { k: '대답에 드는 힘', v: 'SP ' + cost(S) }], },
       Kit.R.exit([[7, 0], [8, 0], [9, 0], [10, 0]], { only: ['reed'], need: 1, when: S => S.dash, label: '의사당 문을 닫는다', desc: '투표를 막는다. 이 싸움이 끝난다', k: '의사당 문' }),
-      Kit.R.limit(12, '정오가 되었다. 의회가 투표로 군대를 해산했다', { k: '정오까지 남은 턴' }),
+      Kit.R.limit({ story: 12, normal: 12, hard: 10 }, '정오가 되었다. 의회가 투표로 군대를 해산했다', { k: '정오까지 남은 턴' }),
       Kit.R.waves({
         3: { foes: [['sandpiper', 'guardman', '3', { name: '의회 경비대' }], ['cormorant', 'guardman', '3', { name: '의회 경비대' }]], say: '*의회 경비대: 의회를 지켜라! 사령관이라도 들여보내면 안 된다!\n체이스: 광장 양쪽에서 경비대가 더 옵니다! 둘러싸이기 전에 대시부터 멈춥시다!' },
         5: { foes: [['sandpiper', 'haven', '3', { name: '제3대대' }], ['sandpiper', 'haven', '3', { name: '제3대대' }]], hard: [['cormorant', 'haven', '3', { name: '제3대대' }]], say: '*제3대대: 제3대대는 의회 편에 서겠습니다. 죄송합니다, 사령관님.\n체이스: 우리 부대까지 저쪽으로 갔습니다! 더 늦기 전에 문으로 가야 합니다!' },
@@ -167,7 +167,7 @@ Kit.add('d45', {
 체이스: 대시가 안 도망갑니다. 이번에는 진심인 것 같습니다.
 에코: 나는 안 싸워. 많이 다친 경비대는 내가 말해서 물러나게 할게.
 리드: 이유를 묻는 사람에게는 내가 대답한다. 전원, 앞으로!`,
-    goal: ['대시의 기체를 멈춘 뒤, 리드가 맨 위의 의사당 문으로 가서 닫는다', '12턴이 지나면 정오가 되어 진다. 둘째 턴부터 부하가 한 명씩 이유를 묻는다. 리드가 SP를 써서 대답하면 다시 움직이고, 대답하지 않으면 떠난다. 에코는 공격하지 않는다'],
+    goal: S => ['대시의 기체를 멈춘 뒤, 리드가 맨 위의 의사당 문으로 가서 닫는다', (S.diff === 'hard' ? '10' : '12') + '턴이 지나면 정오가 되어 진다. 둘째 턴부터 부하가 한 명씩 이유를 묻는다. 리드가 SP를 써서 대답하면 다시 움직이고, 대답하지 않으면 떠난다. 에코는 공격하지 않는다'],
     result: S => ({ parts: S.gone ? 2 : 5, note: `대답한 횟수 ${S.ans}번 · 떠난 부하 ${S.gone}명`, flags: { squareGone: S.gone, squareAns: S.ans } }),
     outro: `
 체이스: 문을 닫았습니다! 투표는 못 합니다. 우리가 이겼습니다!

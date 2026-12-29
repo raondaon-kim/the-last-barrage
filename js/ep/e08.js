@@ -116,7 +116,8 @@ Kit.add(8, {
     start: '5',
     party: { must: ['reed', 'echo', 'paige'], pick: ['tally', 'grant', 'gus'], n: 5 },
     foes: [['jackal', 'scout', [18, 6]], ['jackal', 'scout', [17, 8]], ['boar', 'gunner', [19, 7]]],
-    hard: [['jackal', 'scout', [16, 4]]],
+    norm: [['jackal', 'scout', [15, 5]], ['boar', 'gunner', [14, 3], { ai: 'hold' }], ['boar', 'gunner', [18, 5], { ai: 'hold' }]],
+    hard: [['jackal', 'scout', [16, 4]], ['jackal', 'scout', [13, 4]]],
     props: [{ img: 'gate', x: 2, y: 0, w: 1, h: 3 }, { img: 'gate', x: 8, y: 0, w: 1, h: 3 }, { img: 'gate', x: 14, y: 0, w: 1, h: 3 }],
     preload: ['gate'],
     setup(S) { S.flags.level = 0; S.flags.force = 0; S.sl = [[2, 3], [8, 3], [14, 3], [18, 5]].map(([x, y], i) => ({ x, y, n: 0, i })); },
@@ -126,7 +127,7 @@ Kit.add(8, {
         menu: (S, u) => { const g = S.sl.find(g => !g.done && g.x === u.x && g.y === u.y); if (!g) return []; const first = S.sl.find(q => !q.done); if (g !== first) return [{ id: 'no8', label: '아직 닫을 수 없다', desc: `${first.i + 1}번 수문부터 닫아야 한다`, ico: 'stool' }]; return [{ id: 'gate', label: g.n ? '마저 닫는다' : '절반만 닫는다', desc: g.n ? '수문이 상하지 않고 다 닫힌다' : '다음에 한 번 더 닫아야 한다. 문이 상하지 않는다', ico: 'wrench' }, ...(g.n ? [] : [{ id: 'force', label: '한 번에 닫는다', desc: '바로 다 닫히지만 문이 상한다', ico: 'fist' }])]; },
         act: (S, u, id) => { const g = S.sl.find(g => !g.done && g.x === u.x && g.y === u.y); if (id === 'no8') { u.acted = false; return [{ t: 'note', text: '번호가 앞선 수문부터 닫아야 한다' }]; } if (id === 'gate') { g.n++; if (g.n >= 2) { g.done = 1; return [{ t: 'done', x: g.x, y: g.y }, ...shut8(S, g)]; } return [{ t: 'note', text: `${g.i + 1}번 수문을 절반 닫았다. 한 번 더 닫아야 한다` }]; } if (id === 'force') { g.done = 1; S.flags.force++; return [{ t: 'shake', ms: 400 }, { t: 'done', x: g.x, y: g.y }, ...(Kit.once(S, 'fc') ? Kit.talk('페이지: 한 번에 닫으면 수문이 상합니다! 규정집 9쪽입니다!\n리드(shout): 급해서 어쩔 수 없어요! 나중에 고칠게요!') : []), ...shut8(S, g)]; } return null; },
         turn: S => { // 닫지 못한 문에서 물이 한 줄씩 내려온다
-          const open = S.sl.filter(g => !g.done).length, ev = []; if (S.turn < 2 || !open) return ev; S.flags.level += open >= 3 ? 1 : open >= 1 && S.turn % 2 === 0 ? 1 : 0; const y = 2 + S.flags.level; if (S.flags.level === S.lv0) return ev; S.lv0 = S.flags.level; const cells = []; for (const g of S.sl.slice(0, 3)) if (!g.done) for (let j = 3; j <= Math.min(y, 9); j++) for (let i = g.x - 2; i <= g.x + 2; i++) if (Kit.inside(S, i, j) && ',g'.includes(S.terr[j][i])) { S.terr[j][i] = 'w'; cells.push({ x: i, y: j }); } if (cells.length) ev.push({ t: 'terr', cells, sound: 'water' }); if (S.flags.level === 3) ev.push(...Kit.talk('*탤리: 물이 들어오고 있어요! 밭까지 네 줄 남았어요! 서둘러 주세요!')); return ev; },
+          const open = S.sl.filter(g => !g.done).length, ev = []; if (S.turn < 2 || !open) return ev; if (S.turn === 3 && SURGE8[S.diff]) ev.push(...Kit.talk(`*탤리: 상류에 비가 더 왔대요! ${SURGE8[S.diff]}턴이 되면 물이 한꺼번에 두 줄 들어와요!\n페이지: 그 전에 앞쪽 수문을 닫아야 합니다!`)); S.flags.level += S.turn === SURGE8[S.diff] ? 2 : open >= (S.diff === 'story' ? 3 : 1) || S.turn % 2 === 0 ? 1 : 0; const y = 2 + S.flags.level; if (S.flags.level === S.lv0) return ev; S.lv0 = S.flags.level; const cells = []; for (const g of S.sl.slice(0, 3)) if (!g.done) for (let j = 3; j <= Math.min(y, 9); j++) for (let i = g.x - 2; i <= g.x + 2; i++) if (Kit.inside(S, i, j) && ',g'.includes(S.terr[j][i])) { S.terr[j][i] = 'w'; cells.push({ x: i, y: j }); } if (cells.length) ev.push({ t: 'terr', cells, sound: 'water' }); if (S.flags.level === 3) ev.push(...Kit.talk('*탤리: 물이 들어오고 있어요! 밭까지 네 줄 남았어요! 서둘러 주세요!')); return ev; },
         hud: S => [{ k: '닫은 수문', v: `${S.sl.filter(g => g.done).length}/4` }, { k: '밭까지 남은 거리', v: `${Math.max(0, 7 - S.flags.level)}줄` }],
         check: S => S.flags.level >= 7 ? { lose: '마을 밭이 물에 잠겼다' } : S.sl.every(g => g.done) ? { win: 1 } : null },
       Kit.R.waves({ 3: { foes: [['jackal', 'scout', [19, 4]], ['jackal', 'scout', [19, 9]]], hard: [['boar', 'gunner', [19, 8]]], say: `*카르덴 공병: 수문을 닫게 두지 마라! 저게 닫히면 물이 우리 밭으로 넘친다!\n리드: 저 사람들도 밭 때문에 싸우는 거야.\n*에코: 응. 그래서 쉽게 안 물러나. 수문을 닫는 사람을 지켜 줘!`, opt: 1 }, 5: { foes: [['boar', 'gunner', [19, 6]], ['jackal', 'scout', [18, 9]]], say: '*에코: 카르덴 공병대 두 대가 더 와! 4번 수문 쪽이야!', opt: 1 } }),
@@ -141,4 +142,5 @@ Kit.add(8, {
     result: S => ({ parts: 4 - S.flags.force, flags: { force: S.flags.force }, note: S.flags.force ? `수문을 모두 닫았다. ${Data.hangul(S.flags.force)} 개는 문이 상했다` : '수문 네 개를 상한 곳 없이 모두 닫았다' }),
   },
 });
+const SURGE8 = { normal: 6, hard: 5 }; // 물이 한꺼번에 두 줄 들어오는 턴
 function shut8(S, g) { return Kit.talk(['페이지: 1번 수문이 닫혔습니다. 다음은 2번입니다!', '페이지: 2번 수문도 닫혔습니다. 3번으로 가십시오!', '페이지: 3번까지 닫혔습니다. 이제 하나 남았습니다!', '페이지: 4번 수문까지 모두 닫혔습니다!\n오리: 꽥!\n페이지: 물이 멈췄습니다. 오리도 무사합니다.'][g.i]); }

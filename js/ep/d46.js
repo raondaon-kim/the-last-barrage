@@ -150,7 +150,7 @@ Kit.add('d46', {
     props: [{ img: 'rock', x: 5, y: 2 }, { img: 'deadtree', x: 9, y: 1, tall: 1 }, { img: 'deadtree', x: 13, y: 8, tall: 1 }],
     preload: ['folk'],
     setup(S, k) {
-      const c = k.spawn(S, 'colt', 'colt', 'piledriver', 'n', 17, 4, { ...k.D.gear(S.save, 'colt', 'd46'), hpK: { story: 1.8, normal: 1.25, hard: 1.05 }[S.diff] }); c.x = 17; c.y = 4; c.guest = 1; c.tag = '말뚝 박는 중'; c.tagC = '#F0BE3C'; S.stk = 0; S.left0 = 0;
+      const c = k.spawn(S, 'colt', 'colt', 'piledriver', 'n', 17, 4, { ...k.D.gear(S.save, 'colt', 'd46'), hpK: { story: 1.8, normal: 2.4, hard: 4.6 }[S.diff] }); c.x = 17; c.y = 4; c.guest = 1; c.tag = '말뚝 박는 중'; c.tagC = '#F0BE3C'; S.stk = 0; S.left0 = 0;
       [['k1', '주노 분대', 16, 3], ['k2', '토마 분대', 16, 5], ['k3', '릴라 분대', 15, 4]].forEach(([id, n, x, y], i) => { const u = k.spawn(S, id, 'none', 'folk', 'n', x, y, { hpK: { story: 5, normal: 4, hard: 3.4 }[S.diff] }); u.name = n; u.go = [2, 4, 6][i]; u.tag = '대기'; u.tagC = '#CFE6D6'; });
       const e = Kit.get(S, 'ember'); e.mv0 = e.mv; e.mv += 3;
     },

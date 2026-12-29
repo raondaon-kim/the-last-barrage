@@ -121,7 +121,7 @@ Kit.add(16, {
     foes: [['badger', 'scout', '4'], ['badger', 'scout', '4'], ['jackal', 'scout', '4'], ['wolverine', 'nighter', '4']],
     hard: [['badger', 'scout', '4']],
     props: [{ img: 'bigtide', x: 9, y: 4, w: 3, h: 5, flat: 1 }],
-    setup(S, k) { S.flags.heat = S.diff === 'hard' ? 22 : S.diff === 'story' ? 16 : 19; S.flags.asked = 0; const g = k.spawn(S, 'gun', 'none', 'gun_big', 'n', 10, 9, { hpK: 0.55 }); g.x = 10; g.y = 8; g.name = '빅타이드'; g.prop = 'cablebox'; },
+    setup(S, k) { S.flags.heat = S.diff === 'hard' ? 21 : S.diff === 'story' ? 16 : 19; S.flags.asked = 0; const g = k.spawn(S, 'gun', 'none', 'gun_big', 'n', 10, 9, { hpK: { story: 0.55, normal: 0.25, hard: 0.55 } }); g.x = 10; g.y = 8; g.name = '빅타이드'; g.prop = 'cablebox'; },
     rules: [
       Kit.R.keep('gun', '빅타이드가 부서졌다', { hud: '대포' }),
       { // 포신은 턴마다 1씩 식는다. 물 펌프에 붙으면 한 턴에 1씩 더 식는다

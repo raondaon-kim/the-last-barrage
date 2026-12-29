@@ -55,7 +55,7 @@
   // 정찰대의 턴. 들키지 않은 정찰병은 순찰로를 따라 걷다가 새는 곳을 느끼면 다가온다
   function enemyUnit(S, u) {
     if (!u.quiet) return null;
-    const ev = [], sp = S.diff === 'hard' ? 4 : 3;
+    const ev = [], sp = S.diff === 'hard' && S.turn > 1 ? 4 : 3;
     let goal = u.heard && S.src.find(s => s.id === u.heard && !s.covered);
     if (u.heard && !goal) { ev.push(radio('정찰병', '잘못 봤나. 순찰을 계속한다.')); u.heard = null; }
     if (!goal) { const h = hears(S, u); if (h) { goal = h; u.heard = h.id; } }
@@ -129,9 +129,9 @@
   const marks = S => S.src.map(s => ({ x: s.x, y: s.y, r: s.r - (S.diff === 'story' ? 1 : 0), kind: s.kind, covered: s.covered, rider: s.rider, id: s.id, mech: s.mech }));
   function result(S) {
     const lost = S.units.filter(u => u.side === 'e' && u.hp <= 0).length, f = S.flags.found;
-    return { parts: f ? 2 : 5, note: f ? `적 정찰병 ${f}명에게 들켰지만 창고를 지켰다.` : '한 번도 들키지 않았다!', flags: { ep2found: f, ep2lost: lost } };
+    return { parts: f ? 2 : 5, note: f ? `적 정찰병 ${f}명에게 들켰지만 창고를 지켰다.` : '한 번도 들키지 않았다!', flags: { ep2found: f, ep2lost: lost, gift: 'door' }, item: 'blanket' };
   }
   const props = [{ img: 'warehouse', x: 5, y: 3, w: 5, h: 3 }, { img: 'truck', x: 11, y: 4, w: 2, h: 2, soft: 1 }];
-  const api = { id: 2, look: 'night', music: 'night', MAP, props, create, intro, turn, enemyUnit, menu, act, moved, fought, check, goal, marks, result, hostile, open, shade };
+  const api = { id: 2, gift: 'blanket', gift2: 'door', look: 'night', music: 'night', MAP, props, create, intro, turn, enemyUnit, menu, act, moved, fought, check, goal, marks, result, hostile, open, shade };
   if (node) module.exports = api; else (root.Battles = root.Battles || {})[2] = api;
 })(typeof window !== 'undefined' ? window : globalThis);

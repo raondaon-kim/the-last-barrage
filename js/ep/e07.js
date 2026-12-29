@@ -121,16 +121,16 @@ Kit.add(7, {
     hard: [['jackal', 'scout', [11, 1], { ai: 'raid' }]],
     preload: ['sled'],
     rules: [
-      Kit.R.convoy([['s0', 'sled', '약 실은 돛수레', [[23, 3], [0, 3]]], ['s1', 'sled', '약 실은 돛수레', [[23, 5], [0, 5]]], ['s2', 'sled', '약 실은 돛수레', [[23, 7], [0, 7]]]], { need: 2, why: '돛수레를 두 대나 잃어 약이 모자란다', k: '도착한 약', arrive: (S, u) => `캐시: 돛수레가 도착했어! ${['한 상자 들어왔어! 다음 수레도 빨리!', '두 상자째야! 이제 세 마을에 나눠 줄 수 있어!', '세 상자 다 왔어!'][S.flags.home - 1]}`, lost: () => '캐시: 돛수레가 부서졌어! 저기 40명을 살릴 약이 있었는데!' }),
+      Kit.R.convoy([['s0', 'sled', '약 실은 돛수레', [[23, 3], [0, 3]], { hpK: { story: 1, normal: 0.55, hard: 0.9 } }], ['s1', 'sled', '약 실은 돛수레', [[23, 5], [0, 5]], { hpK: { story: 1, normal: 0.55, hard: 0.9 } }], ['s2', 'sled', '약 실은 돛수레', [[23, 7], [0, 7]], { hpK: { story: 1, normal: 0.55, hard: 0.9 } }]], { need: 2, why: '돛수레를 두 대나 잃어 약이 모자란다', k: '도착한 약', arrive: (S, u) => `캐시: 돛수레가 도착했어! ${['한 상자 들어왔어! 다음 수레도 빨리!', '두 상자째야! 이제 세 마을에 나눠 줄 수 있어!', '세 상자 다 왔어!'][S.flags.home - 1]}`, lost: () => '캐시: 돛수레가 부서졌어! 저기 40명을 살릴 약이 있었는데!' }),
       { // 바람: 바람을 등지면 두 칸 더, 맞바람이면 두 칸 덜 간다. 폭풍 턴에는 총이 안 맞는다
         turn: S => { const [dx, dy, n] = WIND7[S.turn] || WIND7[1], ev = []; S.wind = [dx, dy]; for (const u of S.convoy || []) u.mv = dx < 0 ? (n === '폭풍' ? 7 : 5) : dx > 0 ? 2 : 3; for (const u of S.units) if (!u.mover) u.slow = dx > 0 && u.side === 'p' ? 1 : 0; S.storm = n === '폭풍'; if (S.turn > 1) ev.push({ t: 'note', text: n === '폭풍' ? '폭풍! 이번 턴에는 총이 옆 칸까지만 닿는다. 돛수레는 가장 빨리 달린다' : dx > 0 ? '맞바람! 돛수레와 우리 기체가 느려진다' : dx < 0 ? '뒷바람! 돛수레가 빨라진다' : '옆바람. 돛수레가 조금 느려진다' }); if (S.storm) { for (const u of S.units) { u.stormOff = u.weapons.map(w => w.max); for (const w of u.weapons) if (w.type === 'shoot') w.max = Math.min(w.max, 1), w.min0 = w.min, w.min = 1; } S.stormed = S.turn; } else if (S.stormed) { for (const u of S.units) if (u.stormOff) { u.weapons.forEach((w, i) => { w.max = u.stormOff[i]; if (w.min0 != null) w.min = w.min0; }); u.stormOff = null; } S.stormed = 0; } return ev; },
         hud: S => { const n = (WIND7[S.turn] || WIND7[1])[2], m = (WIND7[S.turn + 1] || WIND7[1])[2]; return [{ k: '지금 바람', v: n }, { k: '다음 바람', v: m }]; } },
-      Kit.R.waves({ 3: { foes: [['jackal', 'scout', [6, 0], { ai: 'raid' }], ['jackal', 'scout', [5, 10], { ai: 'raid' }]], hard: [['boar', 'gunner', [3, 5]]], say: `*에코: 앞쪽에 적이 두 대 더 있어! 북쪽에 한 대, 남쪽에 한 대야!\n아이리스: 둘 다 돛수레를 노린다. 옆바람이라 수레가 느리니 가까이서 지켜라.` }, 5: { foes: [['boar', 'gunner', [2, 4]]], hard: [['jackal', 'scout', [1, 8], { ai: 'raid' }]], say: `*카르덴 포병: 잠깐, 저 수레에 우리 고향 마을로 가는 약이라고 적혀 있다!\n*카르덴 정찰병: 이 길을 지나는 것은 다 막으라는 명령이다. 쏴라!\n캐시: 너희 고향 사람들이 먹을 약이라고! 비켜!` } }),
+      Kit.R.waves({ 3: { foes: [['jackal', 'scout', [6, 0], { ai: 'raid' }], ['jackal', 'scout', [5, 10], { ai: 'raid' }]], hard: [['boar', 'gunner', [3, 5]]], say: S => `*에코: 앞쪽에 적이 더 있어! 북쪽에 한 대, 남쪽에 한 대${S.diff === 'hard' ? ', 가운데에 보어가 한 대' : ''}야!\n아이리스: 모두 돛수레를 노린다. 옆바람이라 수레가 느리니 가까이서 지켜라.` }, 5: { foes: [['boar', 'gunner', [2, 4]]], hard: [['jackal', 'scout', [1, 8], { ai: 'raid' }]], say: `*카르덴 포병: 잠깐, 저 수레에 우리 고향 마을로 가는 약이라고 적혀 있다!\n*카르덴 정찰병: 이 길을 지나는 것은 다 막으라는 명령이다. 쏴라!\n캐시: 너희 고향 사람들이 먹을 약이라고! 비켜!` } }),
     ],
     on: { 6: `캐시: 폭풍이 왔어! 총은 바로 옆까지만 닿아! 지금 달려!\n리드(shout): 앞이 하나도 안 보여요!\n캐시: 괜찮아! 바람이 뒤에서 밀어 주니까 서쪽으로 똑바로 가면 돼!`, 4: `캐시: 바람이 앞에서 불어! 이번에는 돛수레도 우리 기체도 느려져!\n아이리스: 적은 느려지지 않는다. 돛수레 곁을 떠나지 마라.` },
     intro: `
 캐시: 돛수레 세 대를 서쪽 끝까지 보내야 해! 두 대를 잃으면 끝이야!
-에코: 앞에 카르덴 정찰대 세 대가 있어. 먼저 가서 길을 열자.
+에코: 앞에 카르덴 정찰대가 있어. 먼저 가서 길을 열자.
 리드: 바람이 바뀌면 돛수레 빠르기도 달라진다고 했죠?
 캐시: 응. 뒤에서 불면 빨라지고, 앞에서 불면 느려져. 바람을 잘 봐!
 아이리스: 폭풍이 오면 총이 바로 옆까지만 닿는다. 그때가 달릴 기회다.`,

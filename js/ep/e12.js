@@ -1,4 +1,5 @@
 // 12화 「다리 위의 두 노인」: 다리는 한 번에 두 대의 무게만 견딘다. 체이스와 함께 건너거나, 누가 먼저 폭파 상자를 끄는지 겨룬다
+const FUSE12 = { story: 9, normal: 6, hard: 6 }; // 폭파까지 남은 턴
 Kit.add(12, {
   title: '다리 위의 두 노인', en: 'Two Old Men on a Bridge', when: '조약 89년 6월', where: '트리티 브리지', thumb: 'bridge_broken',
   mood: { before: 'field', after: 'wind', prep: 'mock' },
@@ -125,7 +126,8 @@ Kit.add(12, {
       'tt.^^..WWWWWWWW..^^tt'],
     party: f => f.bridge === 'first' ? { must: ['reed', 'echo', 'dash'], pick: ['grant', 'iris', 'basil', 'cash'], not: ['chase'], n: 5 } : { must: ['reed', 'echo', 'chase', 'dash'], pick: ['grant', 'iris', 'basil', 'cash'], n: 5 },
     foes: [['cutter', 'scout', [13, 5]], ['cutter', 'scout', [14, 6]], ['jackal', 'scout', [16, 4]], ['jackal', 'scout', [16, 8]], ['boar', 'gunner', [18, 6], { ai: 'hold' }]],
-    hard: [['jackal', 'scout', [18, 3]]],
+    norm: [['cutter', 'scout', [12, 5]], ['jackal', 'scout', [11, 6]], ['boar', 'gunner', [16, 2], { ai: 'hold', hpK: 0.75 }], ['boar', 'gunner', [16, 9], { ai: 'hold', hpK: 0.75 }]],
+    hard: [['jackal', 'scout', [18, 4]], ['cutter', 'scout', [15, 6]]],
     props: [{ img: 'pier', x: 7, y: 7, w: 1, h: 2, flat: 1 }, { img: 'pier', x: 14, y: 7, w: 1, h: 2, flat: 1 }],
     setup(S, k) { S.flags.cap = S.save.flags.bridge === 'first' ? 2 : 3; const on = u => S.terr[u.y][u.x] === '='; S.sink = (u, x, y) => S.terr[y][x] === '=' && !on(u) && S.units.filter(v => Core.alive(v) && v !== u && on(v)).length >= S.flags.cap ? 99 : 0;
       if (S.save.flags.bridge === 'first') { const c = k.spawn(S, 'chaseN', 'chase', k.D.mechOf('chase', 12), 'n', 3, 7, {}); c.name = '체이스'; c.wpn0 = 1; } },
@@ -135,7 +137,8 @@ Kit.add(12, {
         fought: (S, res) => { const c = Kit.get(S, 'chaseN'); return c && c.hp <= 0 && Kit.once(S, 'cd') ? Kit.talk('체이스(down): 기체가 멈췄어! 나는 안 다쳤어. 위트록, 네가 가서 상자를 꺼!') : []; },
         hud: S => [{ k: '다리 위', v: `${S.units.filter(v => Core.alive(v) && S.terr[v.y][v.x] === '=').length}/${S.flags.cap}대` }] },
       Kit.R.hold([[16, 2, '위쪽 상자'], [16, 9, '아래쪽 상자']], { total: 2, k: '끈 상자', label: '도화선을 끊는다', ico: 'hatch', say: (S, h, u) => { if (u.id !== 'chaseN' && Kit.once(S, 'race')) S.flags.race = 'us'; return S.flags.held.length === 1 ? (S.save.flags.bridge === 'first' && S.flags.race === 'us' ? '리드(shout): 상자 하나 껐다! 우리가 먼저야!\n*체이스: 으, 졌다! 남은 상자는 내가 끈다!' : `${u.name}: 폭파 상자 하나 껐다!\n대시: 하나 남았습니다! 시간이 없습니다, 서두르세요!`) : ''; } }),
-      Kit.R.limit(9, '시간이 다 되어 다리가 폭발했다', { k: '폭파까지' }),
+      Kit.R.waves({ 3: { foes: [], norm: [['jackal', 'scout', [19, 1], { ai: 'raid' }], ['jackal', 'scout', [19, 10], { ai: 'raid' }]], say: S => S.diff === 'story' ? '' : '에코: 상자 쪽으로 적 두 대가 더 와! 위쪽에 한 대, 아래쪽에 한 대야!', opt: 1 } }),
+      Kit.R.limit(FUSE12, '시간이 다 되어 다리가 폭발했다', { k: '폭파까지' }),
     ],
     on: { 2: `대시: 다리가 꽉 차면 더 못 올라갑니다. 앞에 있는 기체부터 내려가야 합니다!`, 4: `*에코: 적이 다리 위에 있으면 우리가 못 올라가. 다리 위의 적부터 쓰러뜨려.\n리드: 알았어! 다리부터 비우자!` },
     intro: S => S.save.flags.bridge === 'first' ? `
@@ -143,14 +146,14 @@ Kit.add(12, {
 리드: 좋아! 하나, 둘, 셋, 출발!
 대시: 다리에는 한 번에 두 대만 올라갈 수 있습니다! 적도 같이 셉니다!
 에코: 상자는 건너편 위쪽과 아래쪽에 있어. 그 칸에 서서 도화선을 끊어.
-에코: 9턴이 지나면 폭발해. 서둘러.` : `
+에코: ${FUSE12[S.diff]}턴이 지나면 폭발해. 서둘러.` : `
 대시: 다리에는 한 번에 세 대까지 올라갈 수 있습니다! 적도 같이 셉니다!
 체이스: 적이 올라오면 우리 자리가 없어지겠네. 보이는 대로 치우자!
 에코: 상자는 건너편 위쪽과 아래쪽에 있어. 그 칸에 서서 도화선을 끊어.
-에코: 9턴이 지나면 폭발해. 서둘러.
+에코: ${FUSE12[S.diff]}턴이 지나면 폭발해. 서둘러.
 리드: 좋아. 두 개 다 끄고 다리를 지키자!`,
-    goal: ['9턴 안에 폭파 상자 두 개를 끈다', '다리 위에는 정해진 수만 올라갈 수 있다. 적도 함께 센다'],
-    result: S => ({ parts: S.turn <= 6 ? 4 : 0, flags: { race: S.flags.race || 'us' }, note: `폭발 ${Math.max(0, 9 - S.turn + 1)}턴 전에 상자 두 개를 모두 껐다` }),
+    goal: S => [`${FUSE12[S.diff]}턴 안에 폭파 상자 두 개를 끈다`, '다리 위에는 정해진 수만 올라갈 수 있다. 적도 함께 센다'],
+    result: S => ({ parts: S.turn <= (S.diff === 'story' ? 6 : 5) ? 4 : 0, flags: { race: S.flags.race || 'us' }, note: `폭발 ${Math.max(0, FUSE12[S.diff] - S.turn + 1)}턴 전에 상자 두 개를 모두 껐다` }),
     outro: `
 에코: 상자 두 개가 다 꺼졌어. 성공이야.
 대시: 이제 배도 안 아픕니다! 빨리 돌아가시죠.

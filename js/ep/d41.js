@@ -136,7 +136,7 @@ Kit.add('d41', {
       const mix = PARK.map(p => [p, S.r()]).sort((a, b) => a[1] - b[1]).map(p => p[0]);
       crew.forEach((u, i) => { const mech = u.mech, [x, y] = mix[i % mix.length]; const m = k.mk(S, 'pk' + i, 'none', mech, 'n', x, y, {}); m.name = `서 있는 ${(k.D.MECHS[mech] || {}).name || '기체'}`; m.calm = 1; m.own = u.id; m.parked = mech; m.mv = 0; S.units.push(m); S.park.push(m); });
       crew.forEach((u, i) => { const [x, y] = SEAT[i % SEAT.length]; Kit.ride(S, u, 'foot'); u.foot = 1; u.mv = 5; u.x = x; u.y = y; u.pick = 1; });
-      const c = k.spawn(S, 'wheat', 'none', 'cart', 'n', 10, 5, { hpK: { story: 6, normal: 4.6, hard: 3.8 }[S.diff] }); c.name = '밀 수레'; c.mv = 0;
+      const c = k.spawn(S, 'wheat', 'none', 'cart', 'n', 10, 5, { hpK: { story: 6, normal: 2.1, hard: 3.6 }[S.diff] }); c.name = '밀 수레'; c.mv = 0;
     },
     rules: [
       Kit.R.keep('wheat', '밀 수레를 빼앗겼다', { hud: '밀 수레' }),

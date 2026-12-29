@@ -2,8 +2,8 @@
 {
 const CAMP = [['제1공구', 2, 1], ['제2공구', 17, 1], ['제3공구', 2, 9], ['제4공구', 17, 9]], EACH = 1000, T = { x: 9, y: 5 };
 const go = (S, i, n) => { const m = Math.min(n, S.camp[i]); S.camp[i] -= m; S.flags.saved = (S.flags.saved || 0) + m; return m; };
-const CRANK = { story: 300, normal: 350, hard: 360 };
-const goal = S => ({ story: 3200, normal: 4000, hard: 4000 }[S.diff]);
+const CRANK = { story: 300, normal: 330, hard: 330 };
+const goal = S => ({ story: 3200, normal: 4000, hard: 4000 }[S.diff]), AGAIN = { story: 50, normal: 60, hard: 60 };
 Kit.add('w44', {
   title: '4분', en: 'Four Minutes', when: '조약 99년 4월', where: '헤이븐포트, 운하', thumb: 'soup_shop',
   mood: { before: 'mock', after: 'elegy', prep: 'barrage' },
@@ -135,20 +135,20 @@ Kit.add('w44', {
     preload: ['tower'],
     setup(S, k) {
       const P = { reed: [8, 6], echo: [10, 5] }, Q = [[7, 4], [12, 4], [7, 6], [12, 6], [9, 3], [10, 7]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      const t = k.spawn(S, 'mast', 'none', 'tower', 'n', T.x, T.y, { hpK: { story: 3, normal: 4, hard: 5 }[S.diff] }); t.name = '송신소'; S.camp = CAMP.map(() => EACH);
+      const t = k.spawn(S, 'mast', 'none', 'tower', 'n', T.x, T.y, { hpK: { story: 3, normal: 2.3, hard: 3.5 }[S.diff] }); t.name = '송신소'; S.camp = CAMP.map(() => EACH);
     },
     rules: [
       Kit.R.keep('mast', '송신소가 부서져 방송이 끊겼다', { hud: '송신소' }),
       { // 목소리는 송신소 두 칸 안에 적이 없을 때 가장 멀리 간다. 사이렌은 사람이 손으로 돌린다
-        menu: (S, u) => { const i = CAMP.findIndex((c, i) => S.camp[i] > 0 && Core.dist(u, { x: c[1], y: c[2] }) <= 1), L = []; if (i >= 0) L.push({ id: 'siren' + i, label: `${CAMP[i][0]}의 사이렌을 돌린다`, desc: `천막에 남은 사람 ${S.camp[i]}명. 한 번 돌리면 ${CRANK[S.diff]}명이 대피한다`, ico: 'flare' }); if (u.id === 'echo' && !(S.used.rep === S.turn)) L.push({ id: 'repeat', label: '방송을 한 번 더 한다', desc: '에코의 무전으로 방송한다. 공구 네 곳에서 50명씩 더 대피한다', ico: 'mic' }); return L; },
-        act: (S, u, id) => { if (id === 'repeat') { S.used.rep = S.turn; let n = 0; CAMP.forEach((c, i) => { n += go(S, i, 50); }); return [{ t: 'sound', id: 'radio' }, { t: 'pop', id: u.id, text: `${n}명 대피`, c: '#F0BE3C' }]; } if (!id.startsWith('siren')) return null; const i = +id.slice(5), n = go(S, i, CRANK[S.diff]); return [{ t: 'sound', id: 'siren' }, { t: 'pop', id: u.id, text: `${n}명 대피`, c: '#F0BE3C' }, ...(S.camp[i] <= 0 ? [{ t: 'done', x: CAMP[i][1], y: CAMP[i][2] }, ...Kit.talk(`*${CAMP[i][0]} 반장: ${CAMP[i][0]}는 모두 대피했습니다! 천막이 다 비었습니다!`)] : [])]; },
+        menu: (S, u) => { const i = CAMP.findIndex((c, i) => S.camp[i] > 0 && Core.dist(u, { x: c[1], y: c[2] }) <= 1), L = []; if (i >= 0) L.push({ id: 'siren' + i, label: `${CAMP[i][0]}의 사이렌을 돌린다`, desc: `천막에 남은 사람 ${S.camp[i]}명. 한 번 돌리면 ${CRANK[S.diff]}명이 대피한다`, ico: 'flare' }); if (u.id === 'echo' && !(S.used.rep === S.turn)) L.push({ id: 'repeat', label: '방송을 한 번 더 한다', desc: `에코의 무전으로 방송한다. 공구 네 곳에서 ${AGAIN[S.diff]}명씩 더 대피한다`, ico: 'mic' }); return L; },
+        act: (S, u, id) => { if (id === 'repeat') { S.used.rep = S.turn; let n = 0; CAMP.forEach((c, i) => { n += go(S, i, AGAIN[S.diff]); }); return [{ t: 'sound', id: 'radio' }, { t: 'pop', id: u.id, text: `${n}명 대피`, c: '#F0BE3C' }]; } if (!id.startsWith('siren')) return null; const i = +id.slice(5), n = go(S, i, CRANK[S.diff]); return [{ t: 'sound', id: 'siren' }, { t: 'pop', id: u.id, text: `${n}명 대피`, c: '#F0BE3C' }, ...(S.camp[i] <= 0 ? [{ t: 'done', x: CAMP[i][1], y: CAMP[i][2] }, ...Kit.talk(`*${CAMP[i][0]} 반장: ${CAMP[i][0]}는 모두 대피했습니다! 천막이 다 비었습니다!`)] : [])]; },
         before: S => { const n2 = Kit.near(S, T, 2, 'e').length, n1 = Kit.near(S, T, 1, 'e').length, k = n1 ? 0 : n2 ? 40 : 100; let n = 0; if (k) CAMP.forEach((c, i) => { n += go(S, i, k); }); S.flags.read = (S.flags.read || 0) + (k === 100 ? 1 : 0); return k ? [{ t: 'sound', id: 'radio' }, { t: 'pop', id: 'mast', text: `방송 듣고 ${n}명 대피`, c: '#F0BE3C' }] : [{ t: 'sound', id: 'static' }, { t: 'pop', id: 'mast', text: '방송이 안 들린다', c: '#FF9C86' }]; },
         marks: S => CAMP.map((c, i) => ({ kind: 'spot', x: c[1], y: c[2], n: S.camp[i] ? `${S.camp[i]}명` : '비었다', done: S.camp[i] <= 0, near: 1 })),
         hud: S => [{ k: '대피한 사람', v: `${S.flags.saved || 0}/${goal(S)}` }, { k: '시각', v: S.turn > 4 ? '06:00' : `05:5${5 + S.turn}` }],
         check: S => (S.flags.saved || 0) >= goal(S) ? { win: 1 } : S.turn > 4 ? { lose: `06시에 포격이 시작됐다. 아직 ${goal(S) - (S.flags.saved || 0)}명이 대피하지 못했다` } : null },
       Kit.R.waves({
-        2: { foes: [['jackal', 'nighter', '2', {}], ['wolverine', 'nighter', '4', { ai: 'raid' }]], opt: 1 },
-        3: { foes: [['wolverine', 'nighter', '5', { ai: 'raid' }], ['jackal', 'nighter', '3', { ai: 'raid' }]], hard: [['wolverine', 'nighter', '2', { ai: 'raid' }]], opt: 1 } }),
+        2: { foes: [['jackal', 'nighter', '2', {}], ['wolverine', 'nighter', '4', { ai: 'raid' }]], norm: [['jackal', 'nighter', [8, 0], { ai: 'raid' }]], opt: 1 },
+        3: { foes: [['wolverine', 'nighter', '5', { ai: 'raid' }], ['jackal', 'nighter', '3', { ai: 'raid' }]], norm: [['jackal', 'nighter', [12, 10], { ai: 'raid' }]], hard: [['wolverine', 'nighter', '2', { ai: 'raid' }]], opt: 1 } }),
     ],
     on: {
       1: `

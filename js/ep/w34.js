@@ -128,6 +128,7 @@ Kit.add('w34', {
     marks: '1', start: '1',
     party: { must: ['reed', 'echo', 'dash'], pick: ['newt', 'hunter', 'ember', 'colt', 'joy', 'flint'], n: 6 },
     foes: [['jackal', 'vet', [6, 6], { name: '처형장 경비' }], ['jackal', 'vet', [12, 6], { name: '처형장 경비' }], ['badger', 'vet', [9, 6], { name: '처형장 경비' }], ['jackal', 'commander', [4, 2], { name: '처형장 경비', ai: 'hold' }], ['jackal', 'commander', [13, 2], { name: '처형장 경비', ai: 'hold' }], ['boar', 'gunner', [15, 1], { name: '처형장 포병', ai: 'hold' }]],
+    norm: [['badger', 'vet', [11, 7], { name: '처형장 경비' }], ['jackal', 'vet', [9, 8], { name: '처형장 경비' }]],
     hard: [['wolverine', 'nighter', [9, 7], { name: '처형장 경비' }], ['lynx_foe', 'ranger', [2, 1], { name: '성벽 저격병', ai: 'hold' }]],
     props: [{ img: 'stage', x: 8, y: 0, w: 3, h: 2 }, { img: 'streetlamp', x: 5, y: 1 }, { img: 'streetlamp', x: 12, y: 1 }, { img: 'streetlamp', x: 5, y: 9 }, { img: 'streetlamp', x: 13, y: 9 }, { img: 'cart_bread', x: 15, y: 10 }],
     preload: ['gate', 'truck'],
@@ -152,7 +153,7 @@ Kit.add('w34', {
         check: S => { const m = Kit.get(S, 'magnus'); if (m.hp <= 0) return { lose: '매그너스가 쓰러졌다' }; if (m.held && S.turn > 8) return { lose: '06시 10분이 되어 매그너스가 처형되었다' }; return m.gone ? { win: 1 } : null; } },
       Kit.R.exit([[0, 6], [0, 9]], { when: S => !Kit.get(S, 'magnus').held, only: ['magnus'], must: ['magnus'], need: 1, label: '트럭에 탄다', k: '트럭에 탄 사람' }),
       { // 슬론: 두 번째 면담 시각에 길을 연다. 지붕 위의 조준선은 끝까지 움직이기만 한다
-        turn: S => { const b = Kit.get(S, 'sloane'); if (S.turn === 6 && b.side === 'e') { b.side = 'p'; b.guest = 1; b.boss = 0; b.ai = ''; b.hp = b.mhp; for (const v of Kit.foes(S)) if (v.ai === 'hold') v.stun = 2, v.stunWord = '명령을 기다린다'; S.fresh.push(b); return [{ t: 'join', id: 'sloane' }, { t: 'banner', text: '05시 55분. 두 번째 면담', sub: '슬론이 우리 편이 되어 가운데 안문을 연다' }, ...Kit.talk(`
+        turn: S => { const b = Kit.get(S, 'sloane'); if (S.turn === 6 && b.side === 'e') { if (!Core.alive(b)) Kit.bump(S, b.x, b.y); b.side = 'p'; b.guest = 1; b.boss = 0; b.ai = ''; b.hp = b.mhp; for (const v of Kit.foes(S)) if (v.ai === 'hold') v.stun = 2, v.stunWord = '명령을 기다린다'; S.fresh.push(b); return [{ t: 'join', id: 'sloane' }, { t: 'banner', text: '05시 55분. 두 번째 면담', sub: '슬론이 우리 편이 되어 가운데 안문을 연다' }, ...Kit.talk(`
 슬론: 05시 55분입니다. 종교인 면담 시간입니다. 가운데 안문을 여십시오.
 *처형장 경비: 부관님, 면담은 아까 끝났는데요?
 슬론: 순서표에 적힌 대로 하십시오. 위트록 씨, 지금 들어가십시오! 저도 돕겠습니다!

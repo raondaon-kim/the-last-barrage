@@ -131,8 +131,8 @@ Kit.add('d48', {
     preload: ['shellbox'],
     setup(S, k) {
       Object.assign(S, { aim: [], shorts: 0 });
-      S.sec = SEC.map(([id, n, y]) => { const u = k.spawn(S, id, 'none', 'gate', 'n', COL, y, { hpK: { story: 2.2, normal: 1.8, hard: 1.5 }[S.diff] }); u.name = n; u.prop = 'scaffold'; u.x = COL; u.y = y; return u; });
-      for (const [m, p, at, q] of C12) { const u = k.foe(S, [m, p, at, { name: '케인의 병사', hpK: { story: 2.8, normal: 3.8, hard: 3.8 }[S.diff] * (p === 'cain' ? 1.2 : 1), ...q }]); u.cup = 1; if (u.calm) { u.tag = '아직 움직이지 않는다'; u.tagC = '#F4EBD3'; } }
+      S.sec = SEC.map(([id, n, y]) => { const u = k.spawn(S, id, 'none', 'gate', 'n', COL, y, { hpK: { story: 2.2, normal: 2.3, hard: 2.4 }[S.diff] }); u.name = n; u.prop = 'scaffold'; u.x = COL; u.y = y; return u; });
+      for (const [m, p, at, q] of C12) { const u = k.foe(S, [m, p, at, { name: '케인의 병사', hpK: { story: 2.8, normal: 3.2, hard: 3 }[S.diff] * (p === 'cain' ? 1.2 : 1), ...q }]); u.cup = 1; if (u.calm) { u.tag = '아직 움직이지 않는다'; u.tagC = '#F4EBD3'; } }
       S.gun = [[18, 2], [18, 8], [19, 5]].map(([x, y], i) => { const u = k.spawn(S, 'gun' + i, 'none', 'depot', 'e', x, y, { hpK: 0.55 }); u.name = '케인의 대포'; u.prop = 'shellbox'; u.weapons = []; u.x = x; u.y = y; u.cup = 1; return u; });
     },
     rules: [
@@ -145,7 +145,7 @@ Kit.add('d48', {
         before: S => {
           const ev = []; for (const id of S.aim) { const c = Kit.get(S, id); if (!c || c.hp <= 0) continue; if (S.turn >= 7) { S.shorts++; ev.push({ t: 'sound', id: 'cannon' }, { t: 'wait', ms: 200 }, { t: 'sound', id: 'boom' }, { t: 'pop', id, text: '못 미쳤다', c: '#CFE6D6' }); continue; }
             const b = S.units.filter(u => u.side === 'p' && Core.alive(u) && Core.dist(u, c) <= 1).sort((a, b) => (b.wall || 0) - (a.wall || 0) || b.hp - a.hp)[0]; ev.push({ t: 'sound', id: 'cannon' }, { t: 'wait', ms: 240 }, { t: 'shake', ms: 420 }, { t: 'sound', id: 'boom' });
-            if (b) { const d = Math.min(b.hp - 1, Math.round(b.mhp * (b.wall ? 0.12 : 0.2))); b.hp -= d; ev.push({ t: 'pop', id: b.id, text: '막았다 ' + d, c: '#F0BE3C' }); } else { const d = Math.min(c.hp, Math.round(c.mhp * { story: 0.2, normal: 0.26, hard: 0.3 }[S.diff])); c.hp -= d; ev.push({ t: 'pop', id, text: String(d), c: '#FF9C86' }); } }
+            if (b) { const d = Math.min(b.hp - 1, Math.round(b.mhp * (b.wall ? 0.12 : 0.2))); b.hp -= d; ev.push({ t: 'pop', id: b.id, text: '막았다 ' + d, c: '#F0BE3C' }); } else { const d = Math.min(c.hp, Math.round(c.mhp * { story: 0.2, normal: 0.25, hard: 0.29 }[S.diff])); c.hp -= d; ev.push({ t: 'pop', id, text: String(d), c: '#FF9C86' }); } }
           for (const u of S.units) u.wall = 0; return ev; },
         menu: (S, u) => { const c = nearSec(S, u); if (!c) return []; const out = [], f = FIX[u.id] || [0.12, '금을 메운다']; if (c.hp < c.mhp) out.push({ id: 'fix', label: f[1], desc: `${c.name} +${Math.round(f[0] * 100)}%`, ico: 'mend' }); if (S.aim.includes(c.id)) out.push({ id: 'wall', label: '몸으로 막는다', desc: '포탄을 대신 맞는다. 그냥 서 있을 때보다 덜 다친다', ico: 'hatch' }); return out; },
         act: (S, u, id) => { const c = nearSec(S, u); if (id === 'fix') { const f = FIX[u.id] || [0.12], n = Math.min(c.mhp - c.hp, Math.round(c.mhp * f[0])); c.hp += n; return [{ t: 'sound', id: 'hammer' }, { t: 'pop', id: c.id, text: '+' + n, c: '#CFE6D6' }, ...(f[2] && Kit.once(S, 'fx' + u.id) ? Kit.talk(f[2]) : [])]; } if (id === 'wall') { u.wall = 1; return [{ t: 'sound', id: 'clank' }, { t: 'pop', id: u.id, text: '막을 준비를 했다', c: '#F0BE3C' }]; } return null; },

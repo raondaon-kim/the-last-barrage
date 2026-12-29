@@ -1,4 +1,5 @@
 // 28화 「지하 4층」: 등이 비추는 칸만 보이고, 비추인 사람만 맞는다. 적은 두 나라라서 서로 비추면 서로 쏜다
+const HP28 = { story: 1, normal: 0.6, hard: 0.6 };
 Kit.add(28, {
   title: '지하 4층', en: 'Basement Four', when: '조약 95년 8월', where: '솔트필드 폐허', thumb: 'elevator',
   mood: { before: 'night', after: 'title', prep: 'field' },
@@ -123,8 +124,8 @@ Kit.add(28, {
       'kkkkkkkkkkkkkkkkkkkkkk'],
     marks: '1', start: '1',
     party: { must: ['reed', 'echo', 'chase', 'ember'], pick: ['newt', 'joy'], n: 5 },
-    foes: [['sandpiper', 'guardman', [11, 0], { nat: 'H', name: '참모본부 수색대' }], ['sandpiper', 'guardman', [12, 1], { nat: 'H', name: '참모본부 수색대' }], ['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병' }], ['wolverine', 'nighter', [21, 9], { nat: 'C', name: '카르덴 야간병' }], ['badger', 'nighter', [19, 10], { nat: 'C', name: '카르덴 야간병' }]],
-    hard: [['sandpiper', 'guardman', [12, 0], { nat: 'H', name: '참모본부 수색대' }], ['wolverine', 'nighter', [20, 10], { nat: 'C', name: '카르덴 야간병' }]],
+    foes: [['sandpiper', 'guardman', [11, 0], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['sandpiper', 'guardman', [12, 1], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }], ['wolverine', 'nighter', [21, 9], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }], ['badger', 'nighter', [19, 10], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }]],
+    hard: [['sandpiper', 'guardman', [12, 0], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['wolverine', 'nighter', [20, 10], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }]],
     props: [{ img: 'lift', x: 1, y: 9, w: 2, h: 2 }, { img: 'crane', x: 11, y: 5, w: 2, h: 2 }, { img: 'cablebox', x: 17, y: 5 }, { img: 'shed', x: 18, y: 1, w: 2, h: 1 }],
     preload: ['stretcher'],
     setup(S, k) {
@@ -158,7 +159,7 @@ Kit.add(28, {
         marks: S => [...(!S.flags.box ? [{ kind: 'spot', x: 2, y: 1, n: '철제 상자', near: 2 }] : S.terr[4][3] === 'k' ? [2, 3, 4].map(x => ({ kind: 'near', x, y: 3 })) : []), ...(S.turn >= 2 && !S.flags.box && Core.alive(Kit.get(S, 'chase') || { hp: 0 }) ? [{ kind: 'path', path: [[5, 8], [10, 8], [10, 2], [3, 2]] }] : [])],
         check: S => { const m = Kit.get(S, 'mason'); return m && m.hp <= 0 ? { lose: '메이슨이 쓰러졌다' } : null; } },
       Kit.R.exit([[3, 9], [3, 10], [4, 9], [4, 10], [3, 8]], { must: ['reed', 'mason'], when: S => S.flags.box, k: '승강기에 탄 사람', label: '승강기에 탄다', desc: '이 기체는 전장을 떠난다' }),
-      Kit.R.waves({ 4: { foes: [['sandpiper', 'guardman', [11, 0], { nat: 'H', name: '참모본부 수색대' }], ['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병' }]], opt: 1 }, 6: { foes: [['sandpiper', 'guardman', [12, 0], { nat: 'H', name: '참모본부 수색대' }], ['wolverine', 'nighter', [21, 9], { nat: 'C', name: '카르덴 야간병' }]], hard: [['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병' }]], opt: 1 }, 8: { foes: [['sandpiper', 'guardman', [11, 0], { nat: 'H', name: '참모본부 수색대' }], ['sandpiper', 'guardman', [12, 0], { nat: 'H', name: '참모본부 수색대' }], ['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병' }]], opt: 1 } }),
+      Kit.R.waves({ 4: { foes: [['sandpiper', 'guardman', [11, 0], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }]], opt: 1 }, 6: { foes: [['sandpiper', 'guardman', [12, 0], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['wolverine', 'nighter', [21, 9], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }]], hard: [['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }]], opt: 1 }, 8: { foes: [['sandpiper', 'guardman', [11, 0], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['sandpiper', 'guardman', [12, 0], { nat: 'H', name: '참모본부 수색대', hpK: HP28 }], ['wolverine', 'nighter', [21, 8], { nat: 'C', name: '카르덴 야간병', hpK: HP28 }]], opt: 1 } }),
     ],
     on: { 2: `체이스: 조립장을 지나서 계단 밑에서 왼쪽으로 꺾으면 통신실이야.\n에코: 표지판도 없는데 어떻게 알아?\n체이스: …그냥 그럴 것 같아서. 빨리 가자.`, 5: `*참모본부 수색대: 참모본부 명령이다! 종이든 테이프든 보이는 건 모두 태워라!\n리드(down): 우리 군이 증거를 없애러 온 거야.\n에코: 그만큼 들키면 안 되는 일이 있었다는 뜻이야.` },
     intro: `

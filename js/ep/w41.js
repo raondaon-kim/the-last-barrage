@@ -127,7 +127,7 @@ Kit.add('w41', {
     preload: ['folk'],
     setup(S, k) {
       const P = { reed: [14, 6], echo: [15, 7], colt: [16, 5], paige: [14, 4], skye: [16, 7] }, Q = [[14, 8], [13, 7]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      S.dig = 0; S.load = 0; S.marksDig = () => front(S); S.gang = [['공사 일꾼들', 17, 5], ['캐시가 데려온 일꾼들', 17, 7]].map(([n, x, y], j) => { const u = k.spawn(S, 'gang' + j, 'none', 'folk', 'n', x, y, { hpK: { story: 4, normal: 3.4, hard: 3.4 }[S.diff] }); u.name = n; u.mv = 3; u.mover = 1; return u; });
+      S.dig = 0; S.load = 0; S.marksDig = () => front(S); S.gang = [['공사 일꾼들', 17, 5], ['캐시가 데려온 일꾼들', 17, 7]].map(([n, x, y], j) => { const u = k.spawn(S, 'gang' + j, 'none', 'folk', 'n', x, y, { hpK: { story: 4, normal: 3, hard: 4.4 }[S.diff] }); u.name = n; u.mv = 3; u.mover = 1; return u; });
     },
     rules: [
       { menu: (S, u) => { const f = front(S), L = []; if (f && Core.dist(u, f) <= 1) L.push({ id: 'dig', label: '땅을 판다', desc: `이 기체는 한 번에 ${pow(u)}만큼 판다. ${NEED[S.diff]}이 모이면 한 칸 나아간다. 지금 ${S.load}`, ico: 't_spade' }); if (S.turn === 5) L.push({ id: 'lunch', label: '점심을 먹는다', desc: 'HP 35%, EN 40, SP 20을 되찾는다. 적도 이번 턴에는 공격하지 않는다', ico: 'ladle' }); return L; },

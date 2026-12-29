@@ -138,8 +138,8 @@ Kit.add('w31', {
     rules: [
       { // 중계기: 옆에 서서 켠다. 부서지면 다시 잇는다. 한 대가 턴마다 두 이름을 나른다
         menu: (S, u) => { const i = S.relayAt.findIndex((c, j) => !live(S, j) && Core.dist({ x: c[0], y: c[1] }, u) <= 1); return i < 0 ? [] : [{ id: 'relay' + i, label: S.used['on' + i] ? '전선을 다시 잇는다' : '중계기를 켠다', desc: '켜 두면 턴마다 이름 2개가 방송된다', ico: 'flare' }]; },
-        act: (S, u, id, k) => { if (!id.startsWith('relay')) return null; const i = +id[5], [x, y] = S.relayAt[i], again = S.used['on' + i]; S.used['on' + i] = 1; const old = Kit.get(S, S.relay[i]); if (old) old.gone = 1;
-          const c = k.mk(S, 'rl' + i + '_' + S.turn, 'none', 'cable', 'n', x, y, { hpK: { story: 1.5, normal: 1.05, hard: 0.95 }[S.diff] }); c.name = '중계기'; c.prop = 'cablebox'; c.size = 'M'; S.units.push(c); S.relay[i] = c.id; const n = S.relayAt.filter((_, j) => live(S, j)).length; const ev = [{ t: 'join', id: c.id, quiet: 1 }, { t: 'sound', id: 'click' }];
+        act: (S, u, id, k) => { if (!id.startsWith('relay')) return null; const i = +id[5], [x, y] = S.relayAt[i], again = S.used['on' + i]; S.used['on' + i] = 1; const old = Kit.get(S, S.relay[i]); if (old) old.gone = 1; const off = Kit.bump(S, x, y);
+          const c = k.mk(S, 'rl' + i + '_' + S.turn, 'none', 'cable', 'n', x, y, { hpK: { story: 1.5, normal: 1.05, hard: 0.95 }[S.diff] }); c.name = '중계기'; c.prop = 'cablebox'; c.size = 'M'; S.units.push(c); S.relay[i] = c.id; const n = S.relayAt.filter((_, j) => live(S, j)).length; const ev = [...off, { t: 'join', id: c.id, quiet: 1 }, { t: 'sound', id: 'click' }];
           if (!again && !S.flags.air) { S.flags.air = S.turn; ev.push({ t: 'music', id: 'elegy' }, { t: 'banner', text: '방송이 나간다', sub: '켜진 중계기 한 대가 턴마다 이름 2개를 내보낸다' }, ...Kit.talk(`
 ^ w31c | 저녁 6시
 *스텔라: 청취자 여러분, 오늘은 대본에 없는 방송을 하겠습니다.
@@ -153,7 +153,7 @@ Kit.add('w31', {
       Kit.R.waves({
         3: { foes: [['sandpiper', 'guardman', '2', { name: '추격 헌병', ai: 'raid' }], ['sandpiper', 'guardman', '2', { name: '추격 헌병' }]], opt: 1 },
         5: { foes: [['cormorant', 'guardman', '3', { name: '추격 헌병', ai: 'raid' }], ['sandpiper', 'guardman', '4', { name: '추격 헌병', ai: 'raid' }]], hard: [['sandpiper', 'guardman', '2', { name: '추격 헌병', ai: 'raid' }]], opt: 1, say: '*헌병: 사람 말고 중계기를 부숴라! 방송만 끊으면 된다!\n대시: 적이 중계기를 노립니다! 앞을 막아 주십시오!' },
-        7: { foes: [['cormorant', 'stern', '2', { name: '경비대장', ai: 'raid', hpK: 1.2 }], ['sandpiper', 'guardman', '4', { name: '추격 헌병' }]], opt: 1 },
+        7: { foes: [['cormorant', 'stern', '2', { name: '경비대장', ai: 'raid', hpK: 1.2 }], ['sandpiper', 'guardman', '4', { name: '추격 헌병' }]], norm: [['sandpiper', 'guardman', '3', { name: '추격 헌병', ai: 'raid' }]], opt: 1 },
         9: { foes: [['sandpiper', 'guardman', '3', { name: '추격 헌병', ai: 'raid' }], ['sandpiper', 'guardman', '4', { name: '추격 헌병', ai: 'raid' }]], opt: 1 },
         11: { foes: [['cormorant', 'guardman', '2', { name: '추격 헌병', ai: 'raid' }], ['cormorant', 'guardman', '3', { name: '추격 헌병', ai: 'raid' }]], opt: 1 } }),
     ],

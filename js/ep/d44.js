@@ -8,7 +8,7 @@ const HE = [
   ['big', '빅타이드 포대의 동력로', '멀어서 두 턴 걸린다. 적은 오지 않는다. 체이스가 반대한다', 2]];
 const BIG = ['paige', 'lexi', 'lefty'], leak = S => ({ story: 0.1, normal: 0.115, hard: 0.14 }[S.diff]) * (S.pull.power ? 1.4 : 1);
 const live = S => S.crack.filter(c => c.hp > 0), held = (S, c) => S.units.some(u => u.brace === c.id && u.hp > 0 && !u.gone), beside = (S, u) => live(S).filter(c => Core.dist(c, u) <= 1).sort((a, b) => a.hp - b.hp)[0];
-const open = (S, k, q) => { const u = k.spawn(S, q[0], 'none', 'gate', 'n', q[2], ROW, { hpK: 1.9 }); u.name = q[1]; u.prop = 'scaffold'; u.wet = 0; S.crack.push(u); return u; };
+const open = (S, k, q) => { const u = k.spawn(S, q[0], 'none', 'gate', 'n', q[2], ROW, { hpK: { story: 1.9, normal: 1.65, hard: 1.75 } }); u.name = q[1]; u.prop = 'scaffold'; u.wet = 0; S.crack.push(u); return u; };
 Kit.add('d44', {
   title: '마지막 점검표', en: 'The Last Inspection', when: '조약 99년 2월', where: '그랜드 버라지', thumb: 'dam_crack',
   mood: { before: 'elegy', after: 'elegy', prep: 'tide' },

@@ -154,7 +154,7 @@ Kit.add(30, {
     preload: ['truck'],
     setup(S, k) {
       const P = { reed: [11, 5], echo: [9, 6], chase: [12, 7], colt: [11, 7] }, Q = [[10, 4], [8, 4], [8, 8], [12, 4]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++];
-      const t = k.spawn(S, 'tape', 'none', 'truck', 'n', 10, 6, { hpK: { story: 2, normal: 2.4, hard: 3.6 }[S.diff] }); t.name = '블랭킷 (녹음 중)'; t.mv = 0; t.mover = 0; S.path = [];
+      const t = k.spawn(S, 'tape', 'none', 'truck', 'n', 10, 6, { hpK: { story: 2, normal: 3.8, hard: 7.5 }[S.diff] }); t.name = '블랭킷 (녹음 중)'; t.mv = 0; t.mover = 0; S.path = [];
       S.line30 = { 4: [[10, 5], [9, 5], [8, 5], [8, 4], [7, 4], [6, 4], [6, 3]], 5: [[11, 6], [12, 6], [13, 6], [14, 6], [14, 5], [15, 5], [16, 5]], 6: [[10, 7], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8], [15, 8], [15, 7]], 7: [[9, 7], [8, 7], [7, 7], [6, 7], [5, 7], [5, 6], [4, 6], [3, 6]], 8: [[10, 5], [10, 4], [10, 3], [11, 3], [12, 3], [12, 2], [12, 1], [12, 0]] };
     },
     rules: [

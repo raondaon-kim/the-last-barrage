@@ -147,7 +147,8 @@ Kit.add(29, {
     props: [{ img: 'court', x: 14, y: 0, w: 6, h: 3 }, { img: 'city_house', x: 0, y: 0, w: 3, h: 2 }, { img: 'city_house', x: 5, y: 0, w: 3, h: 2 }, { img: 'house_grey', x: 0, y: 4, w: 2, h: 2 }, { img: 'city_house', x: 4, y: 4, w: 3, h: 2 }, { img: 'libraryhall', x: 10, y: 4, w: 4, h: 2 }, { img: 'house_red', x: 18, y: 4, w: 2, h: 2 }, { img: 'city_house', x: 0, y: 8, w: 3, h: 2 }, { img: 'city_house', x: 6, y: 8, w: 4, h: 2 }, { img: 'city_house', x: 13, y: 8, w: 3, h: 2 }, { img: 'house_grey', x: 18, y: 8, w: 2, h: 2 }],
     preload: ['folk'],
     setup(S, k) {
-      const P = { reed: [1, 10], echo: [2, 11], dash: [3, 10], basil: [2, 10] }; for (const u of S.units) { [u.x, u.y] = P[u.id] || [1, 11]; u.weapons = []; }
+      const P = { reed: [1, 10], echo: [2, 11], dash: [3, 10], basil: [2, 10] }; for (const u of S.units) { [u.x, u.y] = P[u.id] || [1, 11]; u.weapons = []; if (u.id === 'reed') u.mv = Math.max(u.mv, 9); } // 싸움이 없는 화라 장비가 없어도 지나갈 수 있어야 한다
+     
       const e = k.spawn(S, 'eden', 'none', 'folk', 'p', 0, 11, { hpK: 5 }); e.name = '이든'; e.guest = 1; e.mv = 5; e.foot = 1; e.who = 'eden'; S.news = 3; S.bread = 2;
       const add = (x, y, o = {}) => { const u = k.spawn(S, 'mp' + S.units.length, 'guardman', 'sandpiper', 'e', x, y, { hpK: 4 }); u.name = '헌병'; u.weapons = []; u.quiet = 1; u.mv = 4; Object.assign(u, o); return u; }; S.mp = add;
       for (const [x, y, l] of [[6, 10, 0], [7, 11, 0], [4, 7, 0], [11, 7, 0], [13, 11, 0], [9, 3, 0], [15, 3, 1], [16, 4, 1], [17, 3, 1]]) if (!(S.diff === 'story' && [13, 9].includes(x))) add(x, y, { line: l }); if (S.diff === 'hard') add(16, 7, { line: 1 });

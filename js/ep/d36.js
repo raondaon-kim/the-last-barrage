@@ -152,7 +152,7 @@ Kit.add('d36', {
     props: S => [{ img: 'barracks', x: 0, y: 9, w: 3, h: 2 }, { img: 'barracks', x: 10, y: 9, w: 3, h: 2 }, { img: 'barracks', x: 0, y: 13, w: 3, h: 2 }, { img: 'barracks', x: 10, y: 13, w: 3, h: 2 }, { img: 'hut', x: 8, y: 3, w: 2, h: 1 }, { img: 'radiotower', x: 10, y: 3, tall: 1 }],
     preload: ['bunker', 'folk', 'hut', 'barracks', 'radiotower'],
     setup(S, k) {
-      DOOR.forEach(([x, y], i) => { const u = k.spawn(S, 'door' + i, 'none', 'depot', 'n', x, y, { hpK: { story: 1.9, normal: 1.5, hard: 1.25 }[S.diff] }); u.name = ['서쪽 방공호', '동쪽 방공호'][i]; u.prop = 'bunker'; });
+      DOOR.forEach(([x, y], i) => { const u = k.spawn(S, 'door' + i, 'none', 'depot', 'n', x, y, { hpK: { story: 1.9, normal: 0.8, hard: 1.25 }[S.diff] }); u.name = ['서쪽 방공호', '동쪽 방공호'][i]; u.prop = 'bunker'; });
       [['skye', 'skye', 6, 9, '스카이'], ['cad1', 'guardman', 5, 8, '훈련생 토마'], ['cad2', 'guardman', 8, 8, '훈련생 릴라']].forEach(([id, p, x, y, n]) => { const u = k.spawn(S, id, p, 'plover', 'p', x, y, { hpK: 1.5 }); u.name = n; u.guest = 1; u.img = 'plover_plain'; u.tag = '훈련생'; });
     },
     rules: [
@@ -175,13 +175,13 @@ Kit.add('d36', {
         hud: S => [{ k: '방공호에 든 사람', v: `${inN(S)}/47` }],
         marks: S => [...DOOR.map(d => ({ kind: 'spot', x: d[0], y: d[1], n: '방공호', near: 1, soft: 1 })), ...(S.dark ? [] : LINE.map(c => ({ kind: 'path', path: [c, c] })))],
         fought: (S, res) => { for (const s of res.steps) if (s.kill) { const d = Kit.get(S, s.d); if (d.id === 'pip' || d.load || PLANES.includes(d.id)) S.lost47 = d.name; if (d.id.startsWith('door')) S.lost47 = d.name; } return []; },
-        check: S => { if (S.lost47) return { lose: S.lost47.includes('방공호') ? S.lost47 + '가 무너졌다' : '훈련생을 잃었다. 47명을 모두 지키지 못했다' }; const all = ROOMS.every(r => (S.flags.homeIds || []).includes(r[0])) && S.pipIn; if (all && S.turn >= 9 && (!Kit.foes(S).length || S.turn > { story: 11, normal: 12, hard: 13 }[S.diff])) return { win: 1 }; return { wait: 1 }; } },
+        check: S => { if (S.lost47) return { lose: S.lost47.includes('방공호') ? S.lost47 + '가 무너졌다' : '훈련생을 잃었다. 47명을 모두 지키지 못했다' }; const all = ROOMS.every(r => (S.flags.homeIds || []).includes(r[0])) && S.pipIn; if (all && S.turn >= 9 && (!Kit.foes(S).length || S.turn > { story: 11, normal: 11, hard: 10 }[S.diff])) return { win: 1 }; return { wait: 1 }; } },
       Kit.R.shells((S) => { const P = Kit.ours(S).filter(u => !PLANES.includes(u.id)), n = { story: 5, normal: 7, hard: 9 }[S.diff], out = []; for (let i = 0; i < n; i++) { const a = P[Math.floor(S.r() * P.length)]; if (!a) break; const x = a.x + Math.floor(S.r() * 5) - 2, y = Math.min(15, a.y + Math.floor(S.r() * 5) - 2); if (!S.units.some(v => v.side === 'n' && Core.alive(v) && Core.dist(v, { x, y }) <= 1)) out.push([x, y]); } return out; }, { from: 5, to: 8, dmg: 0.22 }),
       Kit.R.waves({
         5: { foes: [J('jackal', 'scout', [6, 0], { ai: 'raid' }), J('jackal', 'scout', [3, 0], { ai: 'raid' }), J('badger', 'raider', [10, 0]), J('boar', 'gunner', [7, 1])], hard: [J('jackal', 'scout', [9, 1], { ai: 'raid' })], say: `# 06시 00분 | 포격이 시작됐다\n에코: 포탄이 떨어져! 적 기체도 같이 와!\n리드: 전 부대, 방공호 문을 지켜라! 한 대도 못 가게 해!` },
-        6: { foes: [J('wolverine', 'vet', [2, 1]), J('wolverine', 'vet', [11, 1])], hard: [J('ibex', 'gunner', [6, 0])], say: '키트: 저 녀석들, 방공호 문만 노리고 있어! 문 앞을 막아!' },
+        6: { foes: [J('wolverine', 'vet', [2, 1], { ai: 'raid' }), J('wolverine', 'vet', [11, 1], { ai: 'raid' })], hard: [J('ibex', 'gunner', [6, 0])], say: '키트: 저 녀석들, 방공호 문만 노리고 있어! 문 앞을 막아!' },
         7: { foes: [J('jackal', 'scout', [0, 7], { ai: 'raid' }), J('jackal', 'scout', [12, 7], { ai: 'raid' }), J('boar', 'gunner', [5, 0])], say: `*스카이: 양쪽 옆이에요! 두 대가 막사 뒤로 돌아와요!` },
-        8: { foes: [J('grizzly', 'commander', [6, 0], { id: 'dawn', name: '습격대장', hpK: 1.2 }), J('ibex', 'gunner', [8, 0])], hard: [J('wolverine', 'vet', [4, 0])], say: `*습격대장: 훈련생이 하나도 안 보인다. 누가 미리 알려 줬나?\n리드: 올드라이트의 레이더가 알려 줬다. 이번에는 안 늦었다!` } }),
+        8: { foes: [J('grizzly', 'commander', [6, 0], { id: 'dawn', name: '습격대장', hpK: 1.2, ai: 'raid' }), J('ibex', 'gunner', [8, 0])], hard: [J('wolverine', 'vet', [4, 0])], say: `*습격대장: 훈련생이 하나도 안 보인다. 누가 미리 알려 줬나?\n리드: 올드라이트의 레이더가 알려 줬다. 이번에는 안 늦었다!` } }),
     ],
     intro: `
 콜트: 지금부터 모의전을 시작한다! 총알은 물감이니까 안심해라.

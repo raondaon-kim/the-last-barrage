@@ -164,18 +164,18 @@ Kit.add(4, {
     props: [{ img: 'windmill', x: 9, y: 0, w: 2, h: 2 }, { img: 'house_red', x: 2, y: 3, w: 2, h: 2 }, { img: 'house_grey', x: 5, y: 7, w: 2, h: 2 }, { img: 'granary', x: 12, y: 8, w: 2, h: 2 }],
     preload: ['cart_grain', 'windmill'],
     rules: [
-      Kit.R.convoy(Array.from({ length: 10 }, (_, i) => { const own = i % 2, t = i >> 1; return ['c' + i, 'cart', own ? '마을 수레' : '군대 수레', own ? [[10, 11], [10, 2]] : [[10, 10], [10, 5], [0, 5]], { wait: t ? t + 1 : 0, mv: 4, kind: own ? 'own' : 'army' }]; }), {
+      Kit.R.convoy(Array.from({ length: 10 }, (_, i) => { const own = i % 2, t = i >> 1; return ['c' + i, 'cart', own ? '마을 수레' : '군대 수레', own ? [[10, 11], [10, 2]] : [[10, 10], [10, 5], [0, 5]], { wait: t ? t + 1 : 0, mv: 4, hpK: { story: 1, normal: 0.36, hard: 0.42 }, kind: own ? 'own' : 'army' }]; }), {
         need: 5, why: '수레를 6대나 잃었다', k: '도착한 수레',
         lost: (S, u) => u.kind === 'own' ? (Kit.once(S, 'l1') ? '리비: 마을 수레가 부서졌어! 우리가 겨울에 먹을 곡식이야!' : '') : (Kit.once(S, 'l2') ? '트렌트: 군대 수레를 잃었습니다! 굶고 있는 제 부대원들이 먹을 곡식입니다!' : '') }),
       Kit.R.waves({
         2: { foes: [['jackal', 'scout', [1, 5], { ai: 'raid' }]], hard: [['jackal', 'scout', [0, 4], { ai: 'raid' }]], say: `*에코: 서쪽 큰길 끝에도 적이 있어! 군대 수레가 그쪽으로 가고 있어. 먼저 치워야 해!` },
-        3: { foes: [['jackal', 'scout', [17, 9], { ai: 'raid' }], ['jackal', 'scout', [16, 10], { ai: 'raid' }]], hard: [['boar', 'gunner', [17, 5]]], say: `*에코: 남동쪽에서 두 대가 더 와! 보리밭에 숨어서 오고 있어.\n탤리: 수레가 출발하는 남쪽 길이 위험해요! 막아 주세요!` },
+        3: { foes: [['jackal', 'scout', [17, 9], { ai: 'raid' }], ['jackal', 'scout', [16, 10], { ai: 'raid' }]], hard: [['boar', 'gunner', [17, 5]]], say: S => `*에코: 남동쪽에서 두 대가 더 와! 보리밭에 숨어서 오고 있어.${S.diff === 'hard' ? ' 동쪽에는 보어도 한 대 있어.' : ''}\n탤리: 수레가 출발하는 남쪽 길이 위험해요! 막아 주세요!` },
         5: { foes: [['boar', 'gunner', [1, 7]], ['jackal', 'scout', [1, 4], { ai: 'raid' }], ['jackal', 'scout', [0, 6], { ai: 'raid' }], ['jackal', 'scout', [16, 5], { ai: 'raid' }]], hard: [['jackal', 'scout', [2, 9], { ai: 'raid' }]], say: `*에코(down): 서쪽 큰길이 막혔어! 동쪽에서도 한 대가 더 와!\n*카르덴 정찰병: 곡식만 두고 가라! 사람은 해치지 않겠다!\n리드: 양쪽을 다 막기는 힘들어. 더 급한 수레부터 지키자!` } }),
     ],
     intro: `
 트렌트: 수레는 두 대씩 나갑니다. 군대에 줄 수레는 서쪽 큰길로 갑니다.
 리비: 마을이 쓸 수레는 북쪽 방앗간으로 가.
-에코: 적은 동쪽에서 세 대가 와. 기체보다 수레를 노릴 거야.
+에코: 적은 동쪽에서 와. 기체보다 수레를 노릴 거야.
 리드: 수레 5대만 무사히 보내면 돼요. 다들 준비된 거 맞죠?
 캐시: 내 수레도 있어! 부서지면 달걀 100개야!`,
     goal: ['수레 10대 가운데 5대 이상을 목적지까지 보낸다', '군대 수레는 서쪽 큰길로, 마을 수레는 북쪽 방앗간으로 간다. 6대를 잃으면 진다'],

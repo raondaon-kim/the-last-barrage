@@ -145,12 +145,13 @@ Kit.add('d37', {
     marks: '1', start: '1',
     party: { must: ['reed', 'echo', 'ember', 'joy'], pick: ['newt', 'basil', 'paige', 'dash', 'chase', 'flint', 'colt', 'cash'], not: ['kit'], n: 7 },
     foes: [P('ibex', 'gunner', [12, 5]), P('wolverine', 'vet', [10, 7]), P('jackal', 'scout', [14, 8]), P('badger', 'raider', [16, 5])],
+    norm: [P('wolverine', 'vet', [15, 7])],
     hard: [P('wolverine', 'vet', [13, 3])],
     preload: ['folk'],
     setup(S, k) { S.mp = [[1, 9], [1, 11], [0, 10]].map(([x, y], i) => { const u = k.spawn(S, 'mp' + i, 'guardman', 'sandpiper', 'n', x, y, { hpK: 2 }); u.name = `헌병대 ${['하나', '둘', '셋'][i]}`; u.calm = 1; u.hold = 0; return u; }); S.said = {}; S.cross = 0; S.shot = 0; },
     rules: [
       Kit.R.fog(3, { first: '에코: 카르덴 추격대야! 저쪽도 자기네 탈영병을 잡으러 왔어.\n리드: 카르덴군은 진짜로 막는다! 고개에 못 가게 해!' }),
-      Kit.R.waves({ 3: { foes: [P('jackal', 'scout', [19, 8]), P('ibex', 'gunner', [19, 10])], hard: [P('wolverine', 'vet', [18, 9])] }, 6: { foes: [P('wolverine', 'vet', [19, 9]), P('ibex', 'gunner', [18, 11])], hard: [P('grizzly', 'commander', [19, 10])], say: '에코: 동쪽에서 카르덴 추격대가 더 와!\n리드: 고개로 가는 적부터 막아라!' } }),
+      Kit.R.waves({ 3: { foes: [P('jackal', 'scout', [19, 8]), P('ibex', 'gunner', [19, 10])], hard: [P('wolverine', 'vet', [18, 9])] }, 6: { foes: [P('wolverine', 'vet', [19, 9]), P('ibex', 'gunner', [18, 11])], norm: [P('wolverine', 'vet', [19, 10])], hard: [P('grizzly', 'commander', [19, 10])], say: '에코: 동쪽에서 카르덴 추격대가 더 와!\n리드: 고개로 가는 적부터 막아라!' } }),
       { // 저격수: 헌병대와 추격대는 다리를 맞히고, 우리는 빗나간다. 가까울수록 크게 빗나간다
         before: S => {
           const ev = [];

@@ -143,6 +143,7 @@ Kit.add(6, {
     foes: [
       ['lynx_foe', 'ranger', [15, 2], { id: 'iris0', name: '저격수', who: 'iris', boss: 1, ai: 'hold', quiet: 1 }],
       ['jackal', 'scout', [9, 5], { ai: 'hold' }], ['jackal', 'scout', [3, 4], { ai: 'hold' }], ['jackal', 'scout', [16, 9], { ai: 'hold' }]],
+    norm: [['jackal', 'scout', [16, 4], { ai: 'hold' }], ['jackal', 'scout', [8, 7], { ai: 'hold' }]],
     hard: [['jackal', 'scout', [11, 3], { ai: 'hold' }]],
     rules: [
       Kit.R.soft(),
@@ -150,7 +151,7 @@ Kit.add(6, {
       { // 저격수: 해마다가 아니라 턴마다 쏘고, 세 번 쏘면 옮긴다. 소리로 방향을 안다
         init: S => { S.flags.nest = 0; S.flags.shots = 0; S.flags.leg = 0; },
         before: S => { const C = Core, e = Kit.get(S, 'iris0'); for (const u of S.units) u.slow = 0; if (!e || !C.alive(e)) return []; const P = [[15, 2], [18, 6], [7, 6], [2, 2]], ev = []; const near = Kit.ours(S).slice().sort((a, b) => C.dist(a, e) - C.dist(b, e)), t = near[S.turn % Math.min(3, near.length)] || near[0];
-          S.flags.shots++; const d = Math.round(t.mhp * (S.diff === 'hard' ? 0.2 : S.diff === 'story' ? 0.09 : 0.14)); const hit = !(t.buff && t.buff.wit) && C.dist(t, e) > 2; if (hit) { t.hp = Math.max(1, t.hp - d); S.flags.leg++; t.slow = 2; ev.push({ t: 'snipe', from: { x: e.x, y: e.y }, id: t.id, dmg: d }); } else ev.push({ t: 'snipe', from: { x: e.x, y: e.y }, id: t.id, dmg: 0 });
+          S.flags.shots++; const far = C.dist(t, e) > 2, d = far ? C.soak(t, Math.round(t.mhp * (S.diff === 'hard' ? 0.34 : S.diff === 'story' ? 0.09 : 0.28))) : 0; const hit = d > 0; if (hit) { t.hp = Math.max(1, t.hp - d); S.flags.leg++; t.slow = 2; ev.push({ t: 'snipe', from: { x: e.x, y: e.y }, id: t.id, dmg: d }); } else ev.push({ t: 'snipe', from: { x: e.x, y: e.y }, id: t.id, dmg: 0 });
           const dx = e.x - t.x, dy = e.y - t.y, dir = (Math.abs(dy) > 2 ? (dy < 0 ? '북' : '남') : '') + (Math.abs(dx) > 2 ? (dx < 0 ? '서' : '동') : ''), n = C.dist(t, e); ev.push(...Kit.talk(`*에코(down): 총소리는 ${dir || '바로 옆'}쪽에서 났어. ${n > 12 ? '한참 멀어' : n > 7 ? '일곱 칸보다 멀어' : n > 3 ? '일곱 칸 안이야' : '코앞이야'}.`));
           if (S.flags.shots % 3 === 0) { S.flags.nest = (S.flags.nest + 1) % P.length; const [x, y] = P[S.flags.nest], c = Kit.free(S, x, y); e.x = c.x; e.y = c.y; ev.push(...Kit.talk(`*에코: 세 발을 다 쐈어. 저격수가 다음 자리로 옮겼어!`)); } return ev; },
         menu: (S, u) => { const e = Kit.get(S, 'iris0'); return e && Core.alive(e) && Core.dist(u, e) <= 1 && !e.unseen ? [{ id: 'catch', label: '저격수를 붙잡는다', desc: '붙잡으면 싸움이 끝난다', ico: 'hatch' }] : []; },

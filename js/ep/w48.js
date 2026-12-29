@@ -1,7 +1,7 @@
 // 물길 48화 「마지막 포격」: 아이리스를 바위 옆 자리까지 데려가고 바람과 거리를 재고 조준할 시간을 번다. 센트리는 공격한 기체를 되쏜다
 {
 const NEST = [16, 2], WIND = [9, 1], RANGE = [13, 10], NEED = { story: 1, normal: 2, hard: 2 }, at = (u, c) => u && u.x === c[0] && u.y === c[1];
-const lives = f => f.tell === 'yes' || f.iris === 'forgive', H = (mech, at, q) => [mech, 'haven', at, { name: '빅타이드 경비대', ...q }], W = (at, q) => ['sentry', 'watch', at, { ai: 'hold', name: '센트리', ...q }];
+const lives = f => f.tell === 'yes' || f.iris === 'forgive', H = (mech, at, q) => [mech, 'haven', at, { name: '빅타이드 경비대', hpK: { story: 1, normal: 0.58, hard: 0.6 }, ...q }], W = (at, q) => ['sentry', 'watch', at, { ai: 'hold', name: '센트리', ...q }];
 Kit.add('w48', {
   title: '마지막 포격', en: 'The Last Barrage', when: '조약 99년 11월', where: '빅타이드가 보이는 능선', thumb: 'bigtide_gun',
   mood: { before: 'wind', after: 'elegy', prep: 'mock' },
@@ -180,11 +180,11 @@ Kit.add('w48', {
     marks: '1345', start: '1',
     party: { must: ['reed', 'echo', 'iris', 'kit'], pick: ['lefty', 'thorne', 'hunter', 'sloane', 'dash', 'cash', 'flint', 'colt', 'tally', 'newt', 'joy'], not: ['ember'], n: 8 },
     foes: [H('sandpiper', [10, 3]), H('cormorant', [11, 7]), H('sandpiper', [13, 5]), H('frigate', [17, 6]), H('cormorant', [15, 3]), W([12, 1]), W([18, 8]), H('skua', [8, 9])],
-    hard: [H('cormorant', '5')],
+    hard: [],
     props: [{ img: 'mast', x: WIND[0], y: WIND[1] - 1, tall: 1 }, { img: 'sandbags', x: NEST[0] + 1, y: NEST[1] - 1 }, { img: 'cablebox', x: RANGE[0] + 1, y: RANGE[1] }],
     setup(S) { S.calm = 0; S.set = {}; S.flash = []; S.fire = []; },
     rules: [
-      Kit.R.limit({ story: 13, normal: 12, hard: 13 }, '해가 떴다. 빅타이드가 운하 수문을 쏘았다', { k: '해 뜰 때까지' }),
+      Kit.R.limit({ story: 13, normal: 12, hard: 12 }, '해가 떴다. 빅타이드가 운하 수문을 쏘았다', { k: '해 뜰 때까지' }),
       Kit.R.tool([[...WIND, '바람']], { id: 'wind', near: 1, label: '바람을 잰다', desc: '깃발을 보고 바람을 잰다. 아이리스가 쏘려면 꼭 필요하다', ico: 't_feather', use: (S, h, u) => { S.set.wind = 1; return [{ t: 'sound', id: 'clank' }, ...Kit.talk(u.id === 'kit' ? '키트: 바람은 왼쪽에서 초속 2미터! 누나, 들려?\n*아이리스: 들었다. 정확하다. 고맙다, 키트.' : `${u.name}: 바람 확인! 왼쪽에서 초속 2미터!\n*아이리스: 들었다. 바람은 됐다.\n${u.name}: 나머지도 서두르자!\n*아이리스: 부탁한다.`)]; } }),
       Kit.R.tool([[...RANGE, '거리']], { id: 'range', near: 1, label: '거리를 잰다', desc: '말뚝에서 대포까지 거리를 잰다. 아이리스가 쏘려면 꼭 필요하다', ico: 't_paper', use: (S, h, u) => { S.set.range = 1; return [{ t: 'sound', id: 'pencil' }, ...Kit.talk(u.id === 'echo' ? '에코: 대포까지 2410미터야! 레프티가 말한 것보다 10미터 멀어!\n*아이리스: 들었다. 10미터만 틀려도 빗나간다. 고맙다.' : `${u.name}: 거리 확인! 대포까지 2410미터!\n*아이리스: 들었다. 거리는 됐다.`)]; } }),
       { // 조준: 아이리스가 자리에 있고 두 칸 안에 적도 싸움도 없었던 턴만 센다
@@ -196,11 +196,11 @@ Kit.add('w48', {
         check: S => { const u = Kit.get(S, 'iris'); if (!Core.alive(u)) return { lose: '아이리스가 쓰러졌다' }; return S.set.wind && S.set.range && S.calm >= NEED[S.diff] && at(u, NEST) ? { win: 1 } : null; } },
       { // 센트리: 우리 차례에 공격한 기체를 아홉 칸 안에서 되쏜다
         turn: S => { S.flash = []; return []; },
-        before: S => { const ev = [], K = { story: 0.08, normal: 0.12, hard: 0.1 }[S.diff]; for (const w of Kit.foes(S)) { if (w.pilot !== 'watch') continue; const t = S.flash.map(id => Kit.get(S, id)).filter(u => Core.alive(u) && Core.dist(u, w) <= 9).sort((a, b) => Core.dist(a, w) - Core.dist(b, w))[0]; if (!t) continue; const d = Math.min(t.hp - 1, Math.round(t.mhp * K * (t.buff && t.buff.grit ? 0.3 : 1))); t.hp -= d; S.flags.back = (S.flags.back || 0) + 1; ev.push({ t: 'snipe', from: { x: w.x, y: w.y }, id: t.id, dmg: d }); if (Kit.once(S, 'back')) ev.push(...Kit.talk('*센트리: 공격한 기체 확인. 되쏜다.\n에코: 자동 포대가 되쐈어! 우리 차례에 공격한 기체를 노리는 거야!\n아이리스: 먼저 자동 포대를 부수거나, 꼭 필요한 적만 공격해라.')); } return ev; },
+        before: S => { const ev = [], K = { story: 0.08, normal: 0.12, hard: 0.1 }[S.diff]; for (const w of Kit.foes(S)) { if (w.pilot !== 'watch') continue; const t = S.flash.map(id => Kit.get(S, id)).filter(u => Core.alive(u) && Core.dist(u, w) <= 9).sort((a, b) => Core.dist(a, w) - Core.dist(b, w))[0]; if (!t) continue; const d = Math.min(t.hp - 1, Core.soak(t, Math.round(t.mhp * K))); t.hp -= d; S.flags.back = (S.flags.back || 0) + 1; ev.push({ t: 'snipe', from: { x: w.x, y: w.y }, id: t.id, dmg: d }); if (Kit.once(S, 'back')) ev.push(...Kit.talk('*센트리: 공격한 기체 확인. 되쏜다.\n에코: 자동 포대가 되쐈어! 우리 차례에 공격한 기체를 노리는 거야!\n아이리스: 먼저 자동 포대를 부수거나, 꼭 필요한 적만 공격해라.')); } return ev; },
         enemy: (S, u) => u.pilot === 'watch' ? [] : null },
       Kit.R.waves({
         3: { foes: [H('sandpiper', '5', { lock: 'iris' }), H('cormorant', '4')], opt: 1 },
-        5: { foes: [H('frigate', '4', { lock: 'iris' }), W([14, 8])], hard: [H('skua', '5')], opt: 1 },
+        5: { foes: [W([14, 8])], norm: [H('frigate', '4', { lock: 'iris' })], opt: 1 },
         7: { foes: [H('cormorant', '3'), H('sandpiper', '5', { lock: 'iris' })], opt: 1 },
         9: { foes: [H('frigate', '5'), H('cormorant', '4', { lock: 'iris' })], opt: 1 } }),
     ],

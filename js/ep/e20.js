@@ -114,7 +114,7 @@ Kit.add(20, {
       const P = { reed: [9, 5], echo: [8, 4], chase: [7, 6] }; for (const u of S.units) if (P[u.id]) [u.x, u.y] = P[u.id];
       const lv = k.D.expect(20), g = (id, p, m, x, y, n) => { const u = k.spawn(S, id, p, m, 'p', x, y, { lv }); u.guest = 1; if (n) u.name = n; return u; };
       g('magnus', 'magnus', 'grizzly', 13, 5); g('sloane', 'sloane', 'ibex', 14, 4); g('hg', 'haven', 'sandpiper', 8, 7, '헤이븐 경호병'); g('cg', 'vet', 'badger', 13, 7, '카르덴 경호병');
-      const t = k.spawn(S, 'table', 'none', 'hall', 'n', 11, 5, { hpK: S.diff === 'hard' ? 2.2 : 2.4 }); t.name = '휴전 탁자'; t.prop = 'table'; t.size = 'M'; t.ward = 3; S.flags.art = 0; S.flags.hp0 = t.hp;
+      const t = k.spawn(S, 'table', 'none', 'hall', 'n', 11, 5, { hpK: { story: 2.4, normal: 1.9, hard: 1.8 }[S.diff] }); t.name = '휴전 탁자'; t.prop = 'table'; t.size = 'M'; t.ward = 3; S.flags.art = 0; S.flags.hp0 = t.hp;
       S.nat = { reed: 'H', echo: 'H', chase: 'H', hg: 'H', magnus: 'C', sloane: 'C', cg: 'C' };
     },
     rules: [

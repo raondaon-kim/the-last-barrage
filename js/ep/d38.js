@@ -115,6 +115,7 @@ Kit.add('d38', {
     marks: '1', start: '1',
     party: { must: ['reed', 'echo', 'dash', 'chase'], pick: ['joy', 'basil', 'colt', 'newt', 'flint', 'ember', 'paige', 'cash', 'kit'], n: 8 },
     foes: [H('wolverine', 'vet', [7, 5]), H('boar', 'gunner', [10, 5]), H('wolverine', 'vet', [12, 7]), H('ibex', 'gunner', [13, 4]), H('badger', 'raider', [8, 7]), H('boar', 'gunner', [14, 6]), H('ibex', 'vet', [16, 7])],
+    norm: [H('wolverine', 'vet', [14, 5], { ai: 'raid' })],
     hard: [H('wolverine', 'vet', [11, 6]), H('ibex', 'gunner', [15, 5])],
     props: [{ img: 'libraryhall', x: 9, y: 2, w: 3, h: 2 }, { img: 'city_house', x: 2, y: 3, w: 2, h: 2 }, { img: 'city_house', x: 16, y: 3, w: 2, h: 2 }, { img: 'city_ruin', x: 4, y: 8, w: 2, h: 2 }, { img: 'house_grey', x: 9, y: 8, w: 2, h: 2 }, { img: 'city_ruin', x: 14, y: 8, w: 2, h: 2 }, { img: 'streetlamp', x: 7, y: 4, tall: 1 }, { img: 'streetlamp', x: 13, y: 5, tall: 1 }],
     preload: ['folk'],
@@ -122,7 +123,7 @@ Kit.add('d38', {
     rules: [
       Kit.R.convoy([3, 4, 5, 6, 7].map((w, i) => ['cit' + i, 'folk', '도서관의 시민들', [[10, 4], [10, 6], [0, 6]], { wait: w, mv: 3, hpK: 3 }]), { need: 4, why: '시민을 두 무리나 잃었다', k: '서쪽으로 나간 무리', arrive: (S, u) => Kit.once(S, 'c1') ? '마르타: 첫 무리 400명이 서쪽으로 나갔어요! 뛰지 말고 한 줄로 가세요!' : '' }),
       { init: S => { for (const u of S.convoy) u.calm = 1; }, hud: S => [{ k: '나간 시민', v: `${(S.flags.home || 0) * 400}/2000` }] },
-      Kit.R.waves({ 4: { foes: [H('wolverine', 'vet', [18, 5]), H('ibex', 'gunner', [18, 8])] }, 6: { foes: [H('wolverine', 'vet', [18, 9]), H('boar', 'gunner', [17, 5])], hard: [H('grizzly', 'commander', [18, 6])], say: '*체이스: 적이 더 온다! 케인이 북문에서 달아나려고 해! 지금 가면 잡을 수 있어!\n리드: 안 된다. 시민이 아직 다 나가지 못했다.\n*체이스: 사령관님! 지금 놓치면 전쟁이 길어진다고!\n리드: 명령이다. 자리를 지켜라.' } }),
+      Kit.R.waves({ 4: { foes: [H('wolverine', 'vet', [18, 5]), H('ibex', 'gunner', [18, 8])], norm: [H('badger', 'raider', [18, 6], { ai: 'raid' })] }, 6: { foes: [H('wolverine', 'vet', [18, 9]), H('boar', 'gunner', [17, 5])], hard: [H('grizzly', 'commander', [18, 6])], say: '*체이스: 적이 더 온다! 케인이 북문에서 달아나려고 해! 지금 가면 잡을 수 있어!\n리드: 안 된다. 시민이 아직 다 나가지 못했다.\n*체이스: 사령관님! 지금 놓치면 전쟁이 길어진다고!\n리드: 명령이다. 자리를 지켜라.' } }),
       { // 불
         turn: S => {
           const ev = [], P = { story: 0.2, normal: 0.3, hard: 0.38 }[S.diff];

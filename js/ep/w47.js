@@ -112,14 +112,14 @@ Kit.add('w47', {
     props: [{ img: 'streetlamp', x: 4, y: 2 }, { img: 'streetlamp', x: 15, y: 2 }, { img: 'streetlamp', x: 4, y: 8 }, { img: 'streetlamp', x: 15, y: 8 }],
     setup(S, k) {
       const P = { reed: [8, 5], echo: [8, 4], dash: [7, 6], magnus: [12, 5], sloane: [12, 4] }, Q = [[12, 6], [7, 4], [13, 6]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      const t = k.spawn(S, 'table', 'none', 'hall', 'n', 10, 5, { hpK: { story: 2.8, normal: 2.9, hard: 2.7 }[S.diff] }); t.name = '회의 탁자'; t.prop = 'longtable'; S.got = { H: 0, C: 0 }; S.lines = { H: 0, C: 0 };
+      const t = k.spawn(S, 'table', 'none', 'hall', 'n', 10, 5, { hpK: { story: 2.8, normal: 3.3, hard: 4.2 }[S.diff] }); t.name = '회의 탁자'; t.prop = 'longtable'; S.got = { H: 0, C: 0 }; S.lines = { H: 0, C: 0 };
       const h = k.foe(S, ['skua', 'thorne', [0, 5], { id: 'thorne', name: '쏜', nat: 'H', ai: 'hold', boss: 1, quiet: 1 }]); h.quiet = 1; h.key = 1;
     },
     rules: [
       Kit.R.keep('table', '회의 탁자가 부서졌다', { hud: '회의 탁자' }),
       { // 저울: 물리친 수의 차이가 둘이 되면 덜 막힌 쪽이 탁자로 몰려온다
         fought: (S, res) => { const ev = []; for (const s of res.steps) if (s.kill) { const d = Kit.get(S, s.d); if (d.nat) S.got[d.nat]++; } return ev; },
-        turn: (S, k) => { const ev = [], d = S.got.H - S.got.C, lag = d >= 2 ? 'C' : d <= -2 ? 'H' : '', cap = { story: 3, normal: 4, hard: 5 }[S.diff]; S.lag = lag;
+        turn: (S, k) => { const ev = [], d = S.got.H - S.got.C, lag = d >= 2 ? 'C' : d <= -2 ? 'H' : '', cap = { story: 3, normal: 4, hard: 4 }[S.diff]; S.lag = lag;
           if (S.turn > 1 && S.turn <= 7) for (const n of ['H', 'C']) { if (n === 'H' && S.flags.white) continue; const on = Kit.foes(S).filter(u => u.nat === n && u.id !== 'thorne').length; for (let i = on; i < cap && i < on + 2; i++) k.foe(S, n === 'H' ? foeH(i % 2 ? 'cormorant' : 'sandpiper') : foeC(i % 2 ? 'wolverine' : 'ibex')); }
           for (const u of Kit.foes(S)) { if (u.id === 'thorne') continue; u.mv0 = u.mv0 || u.mv; const on = u.nat === lag; u.mv = u.mv0 + (on ? 2 : 0); u.lock = on ? 'table' : null; u.tag = on ? '탁자로 간다' : ''; u.tagC = '#F2C9B8'; if (S.flags.white && !isH(u) && S.turn === 7) u.stun = 1, u.stunWord = '멈칫한다'; }
           if (lag) { ev.push({ t: 'sound', id: 'alert' }, { t: 'note', text: `${name(lag)}군이 탁자로 몰려온다` }); if (Kit.once(S, 'lag')) ev.push(...Kit.talk(lag === 'C' ? '매그너스: 헤이븐군만 많이 막았소! 그 틈에 카르덴군이 탁자로 몰려오고 있소!\n리드: 이번에는 카르덴군을 막아요! 양쪽을 똑같이 막아야 해요!' : '에코: 카르덴군만 많이 막았어! 그 틈에 헤이븐군이 탁자로 몰려와!\n리드: 이번에는 헤이븐군을 막아요! 양쪽을 똑같이 막아야 해요!')); }

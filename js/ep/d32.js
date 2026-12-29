@@ -134,7 +134,7 @@ Kit.add('d32', {
     hard: [['ibex', 'vet', [19, 6], { name: '순찰대' }]],
     preload: ['house_grey', 'house_red'],
     props: () => [...HS.map((h, i) => ({ img: i % 2 ? 'house_red' : 'house_grey', x: h[1], y: h[2] - 1, w: 1, h: 2, tall: 1 })), ...HS.filter(h => h[3]).map(h => ({ img: 'well', x: h[1] + 1, y: h[2] })), ...HS.filter(h => h[4]).map(h => ({ img: 'appletree', x: h[1] - 1, y: h[2] })), { img: 'silo', x: 2, y: 3, tall: 1 }],
-    setup(S, k) { S.ans = Math.floor(S.r() * 6); S.clue = {}; S.open = {}; S.inn = 0; S.out = 0; for (const h of HS) S.terr[h[2]][h[1]] = '#'; const t = k.spawn(S, 'thorne', 'thorne', 'skua', 'p', 2, 6, { hpK: 1.3 }); t.guest = 1; },
+    setup(S, k) { S.ans = Math.floor(S.r() * 6); S.clue = {}; S.open = {}; S.inn = 0; S.out = 0; for (const h of HS) S.terr[h[2]][h[1]] = '#'; const t = k.spawn(S, 'thorne', 'thorne', 'skua', 'p', 2, 6, { hpK: { story: 1.3, normal: 1, hard: 1.05 } }); t.guest = 1; },
     rules: [
       Kit.R.limit(16, '날이 밝았다. 순찰대가 돌아갈 길을 막았다', { k: '날 밝을 때까지' }),
       Kit.R.keep('thorne', '길을 아는 쏜이 쓰러졌다'),

@@ -136,10 +136,11 @@ Kit.add(15, {
       'ttt..4..4..4..4..ttt'],
     party: f => ({ must: ['reed', 'echo'], pick: ['iris', 'ember', 'joy', 'newt', 'dash'], not: ['grant', 'chase'], n: 5 }),
     foes: [['sandpiper', 'hunter', '4', { id: 'hunter' }], ['sandpiper', 'haven', '4'], ['sandpiper', 'haven', '4'], ['sandpiper', 'haven', '4'], ['cormorant', 'haven', '4']],
+    norm: [['sandpiper', 'haven', '4']],
     hard: [['cormorant', 'haven', '4']],
     props: [{ img: 'bunker', x: 6, y: 0, w: 3, h: 2, flat: 1 }, { img: 'bunker', x: 13, y: 0, w: 3, h: 2, flat: 1 }],
     preload: ['folk'], era: 0.95,
-    setup(S, k) { S.flags.soft = 1; S.look3 = [[8, 4], [11, 4], [6, 5], [13, 5]].map(([x, y], i) => { const u = k.spawn(S, 'pow' + i, 'none', 'folk', 'n', x, y, { hpK: S.diff === 'hard' ? 3 : 2 }); u.name = '항복한 사람들'; u.mv = 0; u.mover = false; return u; });
+    setup(S, k) { S.flags.soft = 1; S.look3 = [[8, 4], [11, 4], [6, 5], [13, 5]].map(([x, y], i) => { const u = k.spawn(S, 'pow' + i, 'none', 'folk', 'n', x, y, { hpK: { story: 2.4, normal: 1.84, hard: 4.2 } }); u.name = '항복한 사람들'; u.mv = 0; u.mover = false; return u; });
       if (S.save.flags.order === 'late') { S.back = S.units.filter(u => u.side === 'p' && u.id !== 'echo'); S.units = S.units.filter(u => !S.back.includes(u)); const e = Kit.get(S, 'echo'); e.x = 9; e.y = 7; e.hp = e.mhp; } },
     rules: [
       { // 우리 편이라 부수지 않는다. HP가 45% 밑으로 내려가면 스스로 총을 내려놓는다. 옆에 서서 설득할 수도 있다
@@ -148,8 +149,8 @@ Kit.add(15, {
         menu: (S, u) => { const d = S.units.find(v => v.side === 'e' && !v.calm && Core.alive(v) && Core.dist(u, v) === 1); return d && (u.asked || 0) !== S.turn && !d.boss ? [{ id: 'lay', label: '총을 내리라고 한다', desc: d.hp < d.mhp * 0.75 || d.shaken ? '지금 말하면 총을 내린다' : '망설이고 있다. 두 번 말해야 총을 내린다', ico: 'whiteflag' }] : []; },
         act: (S, u, id) => { if (id !== 'lay') return null; const d = S.units.find(v => v.side === 'e' && !v.calm && Core.alive(v) && Core.dist(u, v) === 1); if (d.hp < d.mhp * 0.75 || d.shaken) { laid15(S, d); return down15(S, d, u); } d.shaken = 1; d.stun = 1; Core.addWill(d, -10); return Kit.talk([`${u.name}: 저 사람들은 항복했어! 총을 내려!\n헤이븐 병사: 하지만 명령인데요! 어떻게 해요?`, `${u.name}: 저 사람들 손을 봐! 총이 없어!\n헤이븐 병사: 알아요… 그런데 소령님이 보고 계세요.`, `${u.name}: 저 사람들을 쏘려면 나부터 쏴!\n헤이븐 병사: 제발 비켜 주세요! 저도 쏘기 싫어요!`][(S.flags.laid || 0) % 3]); },
         marks: S => S.units.filter(v => v.side === 'e' && !v.calm && Core.alive(v)).map(v => ({ kind: 'near', x: v.x, y: v.y })),
-        hud: S => [{ k: '총을 내린 병사', v: S.flags.laid || 0 }], check: S => S.flags.powDown ? { lose: '항복한 사람들을 지키지 못했다' } : null },
-      Kit.R.waves({ 3: { foes: [['sandpiper', 'haven', '4'], ['sandpiper', 'haven', '4']], say: `*쏜: 비키십시오. 명령입니다. 같은 편을 쏘고 싶지 않습니다.\n에코: 병사 둘이 더 왔어. 옆에 가서 말하면 총을 내릴 거야.` }, 5: { foes: [['skua', 'thorne', [9, 12], { id: 'thorne', boss: 1, name: '쏜', hpK: 0.9 }], ['sandpiper', 'haven', '4']], hard: [['cormorant', 'haven', '4']], say: `*쏜: 2년 전에 하얀 깃발을 믿었다가 부하 31명을 잃었습니다. 다시는 안 믿습니다!\n리드: 이번엔 진짜 항복입니다! 총도 없어요!\n에코: 쏜 소령한테는 말이 안 통해. 공격해서 기체를 멈춰야 해.` } }),
+        hud: S => [{ k: '총을 내린 병사', v: S.flags.laid || 0 }, { k: '항복한 사람들', v: Math.round(Math.max(0, Math.min(...S.look3.map(u => u.hp / u.mhp))) * 100) + '%' }], check: S => S.flags.powDown ? { lose: '항복한 사람들을 지키지 못했다' } : null },
+      Kit.R.waves({ 3: { foes: [['sandpiper', 'haven', '4'], ['sandpiper', 'haven', '4']], norm: [['cormorant', 'haven', '4'], ['sandpiper', 'haven', '4']], say: `*쏜: 비키십시오. 명령입니다. 같은 편을 쏘고 싶지 않습니다.\n에코: 병사들이 더 왔어. 옆에 가서 말하면 총을 내릴 거야.` }, 5: { foes: [['skua', 'thorne', [9, 12], { id: 'thorne', boss: 1, name: '쏜', hpK: 0.9 }], ['sandpiper', 'haven', '4']], norm: [['sandpiper', 'haven', '4']], hard: [['cormorant', 'haven', '4']], say: `*쏜: 2년 전에 하얀 깃발을 믿었다가 부하 31명을 잃었습니다. 다시는 안 믿습니다!\n리드: 이번엔 진짜 항복입니다! 총도 없어요!\n에코: 쏜 소령한테는 말이 안 통해. 공격해서 기체를 멈춰야 해.` } }),
       { hud: () => [], check: S => S.turn > 4 && !S.units.some(u => u.side === 'e' && !u.calm && Core.alive(u)) ? { win: 1 } : null },
     ],
     on: { 2: `헌터: 저 때문에 사람이 죽었어요… 저는 이제 어떡해요?\n*에코: 총을 내려. 더는 쏘지 마.` },
@@ -164,7 +165,7 @@ Kit.add(15, {
 리드: 그 명령은 따를 수 없습니다!
 *에코: 잘했어, 리드. 상대는 우리 병사들이야. 다치게 하지 말고 총만 내리게 해.
 리드: 알았어. 옆에 가서 설득하고, 안 되면 기체를 멈추자!`,
-    goal: ['항복한 사람들을 지키고, 우리 편 병사가 모두 총을 내리게 한다', '옆에 서서 두 번 말하거나 HP를 절반 넘게 깎으면 총을 내린다. 병사는 죽지 않는다'],
+    goal: ['항복한 사람들을 지키고, 우리 편 병사가 모두 총을 내리게 한다', '옆에 서서 두 번 말하거나 HP를 절반 넘게 깎으면 총을 내린다. 병사는 죽지 않는다. 항복한 사람들이 한 무리라도 쓰러지면 진다'],
     result: S => ({ parts: S.look3.every(u => u.hp > u.mhp * 0.5) ? 4 : 0, note: '항복한 사람 213명이 살았다' }),
     outro: `
 *쏜: …전원, 사격 중지. 모두 총을 내리십시오.

@@ -63,7 +63,7 @@
     const cells = f.shells || [], hits = [];
     for (const c of cells) {
       const u = C.at(S, c.x, c.y);
-      if (u) { const d = Math.round(1200 * ({ story: 0.6, hard: 1.2 }[S.diff] || 1)); u.hp = Math.max(0, u.hp - d); hits.push({ id: u.id, dmg: d }); }
+      if (u) { const d = C.soak(u, Math.round(1200 * ({ story: 0.6, hard: 1.2 }[S.diff] || 1)), { late: 1 }); u.hp = Math.max(0, u.hp - d); hits.push({ id: u.id, dmg: d }); }
       S.terr[c.y][c.x] = 'o';
     }
     f.shells = []; f.wrecked = S.terr.map((r, y) => r.map((t, x) => t === 'o' ? y * S.w + x : -1)).flat().filter(v => v >= 0);
@@ -111,7 +111,7 @@
   function goal(S) {
     const f = S.flags;
     return f.phase === 'A' || f.hold ? { main: '체이스를 이긴다', sub: '노란 선의 밝은 부분 옆에서 턴을 마친다. 벗어나면 감점', hud: [{ k: '시각', v: f.hold ? '05:59' : CLOCK[Math.min(S.turn, 7) - 1] }, { k: '훈련 점수', v: f.score }] }
-      : { main: '노란 선을 따라 맨 위 칸까지 탈출한다', sub: '어두운 칸에는 이번 턴이 끝날 때 포탄이 떨어진다', hud: [{ k: '시각', v: '06:0' + Math.min(9, f.k - 1) }, { k: '통신망', v: f.lamps, lamps: 47 }] };
+      : { main: '노란 선을 따라 맨 위 칸까지 탈출한다', sub: '빨간 원이 있는 칸에는 턴을 마칠 때 포탄이 떨어진다', hud: [{ k: '시각', v: '06:0' + Math.min(9, f.k - 1) }, { k: '통신망', v: f.lamps, lamps: 47 }] };
   }
   function marks(S) {
     const f = S.flags, out = LINE.map(c => ({ ...c, kind: 'line', dead: (f.wrecked || []).includes(c.y * S.w + c.x) }));
@@ -121,6 +121,6 @@
   const result = S => ({ parts: 2 + (S.flags.won ? 1 : 0) + Math.floor(S.flags.score / 50), note: `모의전 점수 ${S.flags.score}점. 리드와 에코, 훈련장 탈출`, flags: { mockWon: !!S.flags.won, score: S.flags.score } });
 
   const props = [{ img: 'barracks', x: 0, y: 9, w: 3, h: 2 }, { img: 'barracks', x: 10, y: 9, w: 3, h: 2 }];
-  const api = { id: 1, look: 'salt', music: 'wind', MAP, LINE, props, create, intro, turn, beforeEnemy, fought, moved, check, goal, marks, result, isLine, front };
+  const api = { id: 1, look: 'salt', music: 'wind', shots: ['ep1_shells', 'ep1_dive', 'ep1_hit', 'ep1_run'], MAP, LINE, props, create, intro, turn, beforeEnemy, fought, moved, check, goal, marks, result, isLine, front };
   if (node) module.exports = api; else (root.Battles = root.Battles || {})[1] = api;
 })(typeof window !== 'undefined' ? window : globalThis);

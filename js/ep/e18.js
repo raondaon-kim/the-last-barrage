@@ -139,7 +139,7 @@ Kit.add(18, {
         turn: S => { if (S.turn === 6 && S.flags.smoke) { const s = S.sus[2]; s.off = 1; S.flags.smoke = 0; S.flags.found = 9; S.shell = []; return [...Kit.talk('바질: 잠깐! 포탄이 전부 내 솥 둘레에 떨어졌어. 적은 연기를 보고 쏘는 거야!\n바질: 내가 흙을 부어서 불을 끌게. 이제 포탄은 안 올 거야!'), { t: 'done', x: s.x, y: s.y }]; } return []; },
         marks: S => S.sus.map(s => ({ kind: 'spot', x: s.x, y: s.y, near: 1, n: s.n, done: s.off })), hud: S => [{ k: '포탄', v: S.flags.smoke ? '떨어지는 중' : '멈췄다' }] },
       Kit.R.fog(4, { night: 1, first: '뉴트: 어둠 속에 적이 있어요! 저기예요!' }),
-      Kit.R.waves({ 3: { foes: [['wolverine', 'nighter', '4'], ['badger', 'scout', '4']], opt: 1, say: `에코: 동쪽에서 적이 더 왔어! 울버린하고 배저야!\n에코: 그리고 포탄이 떨어진 자리를 확인했어. 전부 솥 둘레였어.\n리드: 솥 때문이 맞아! 무전기나 등불은 원인이 아니야!` }, 5: { foes: [['wolverine', 'nighter', '4'], ['wolverine', 'nighter', '4']], hard: [['lynx_foe', 'ranger', '4', { ai: 'hold' }]], opt: 1 }, 7: { foes: [['badger', 'scout', '4'], ['wolverine', 'nighter', '4']], opt: 1 } }),
+      Kit.R.waves({ 3: { foes: [['wolverine', 'nighter', '4'], ['badger', 'scout', '4']], opt: 1, say: `에코: 동쪽에서 적이 더 왔어! 울버린하고 배저야!\n에코: 그리고 포탄이 떨어진 자리를 확인했어. 전부 솥 둘레였어.\n리드: 솥 때문이 맞아! 무전기나 등불은 원인이 아니야!` }, 5: { foes: [['wolverine', 'nighter', '4'], ['wolverine', 'nighter', '4']], hard: [['lynx_foe', 'ranger', '4', { ai: 'hold' }]], opt: 1 }, 7: { foes: [['badger', 'scout', '4'], ['wolverine', 'nighter', '4']], norm: [['wolverine', 'nighter', '4']], opt: 1 } }),
     ],
     on: { 2: `뉴트: 적이 우리를 보고 쏘는 거예요?\n아이리스: 아니다. 산이 막아서 우리를 직접 볼 수는 없다.\n아이리스: 산 위로 올라오는 것이 있다. 그걸 보고 쏘는 거다.` },
     intro: `
