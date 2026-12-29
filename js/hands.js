@@ -14,7 +14,7 @@
     go.remove(); who.textContent = '무엇이라고 적을까'; count.textContent = ''; const list = el('div', 'picks'); bar.append(list);
     const pick = await new Promise(r => { for (const q of REED) { const b = el('button', 'scr h0 pick', esc(q.text)); b.onclick = () => r(q); list.append(b); } });
     c.save.flags.wall = pick.id; bar.remove(); const mine = el('div', 'scr h0 mine', ''); sheet.append(mine); sheet.scrollTo({ left: sheet.scrollWidth, behavior: 'smooth' });
-    for (const ch of pick.text) { mine.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(70); } await wait(700); c.clearOver();
+    for (const ch of pick.text) { mine.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(40); } await wait(350); c.clearOver();
   }
 
   // 2화: 담요 마흔다섯 장을 편다. 이름은 에코가 부른다
@@ -30,19 +30,19 @@
     const next = async fast => { const t0 = performance.now(); while (!c.isSkipped()) { if (tap > 0) { tap = 0; return; } if (held && performance.now() - t0 > fast) return; await new Promise(r => setTimeout(r, 30)); } };
     const lay = async (i, fast) => { await next(fast); if (c.isSkipped()) return null; const b = put(i); call(NAMES[i]); roll.textContent += ' ' + NAMES[i] + '.'; c.col.scrollTop = c.col.scrollHeight; return b; };
     const pause = async f => { held = false; tap = 0; btn.hidden = hint.hidden = true; await f(); btn.hidden = hint.hidden = false; tap = 0; };
-    for (let i = 1; i < 22 && !c.isSkipped(); i++) { await lay(i, i < 4 ? 600 : 330); if (i === 2) await pause(async () => { await c.type(c.line('narr'), '담요와 담요 사이는 막사의 침대 사이만큼 떨어져 있었다. 그러자고 말한 사람은 없었다.'); await Press.wait(); }); }
+    for (let i = 1; i < 22 && !c.isSkipped(); i++) { await lay(i, i < 4 ? 380 : 220); if (i === 2) await pause(async () => { await c.type(c.line('narr'), '담요와 담요 사이는 막사의 침대 사이만큼 떨어져 있었다. 그러자고 말한 사람은 없었다.'); await Press.wait(); }); }
     if (c.isSkipped()) return end();
-    await next(600); const lane = put(22);
+    await next(380); const lane = put(22);
     await pause(async () => {
-      await c.type(c.line('narr'), '스물세 번째 담요 앞에서 에코는 오래 걸렸다. 모서리가 안 맞는다고 했다.'); await Press.wait(); await c.type(c.line('narr'), '맞아 있었다.'); await Press.wait(); lane.remove(); Snd.play('cloth'); await c.type(c.line('narr'), '에코는 그 담요를 걷어서 처음부터 다시 폈다.'); await wait(300); put(22); call('레인'); await Press.wait();
+      await c.type(c.line('narr'), '스물세 번째 담요 앞에서 에코는 오래 걸렸다. 모서리가 안 맞는다고 했다.'); await Press.wait(); await c.type(c.line('narr'), '맞아 있었다.'); await Press.wait(); lane.remove(); Snd.play('cloth'); await c.type(c.line('narr'), '에코는 그 담요를 걷어서 처음부터 다시 폈다.'); await wait(150); put(22); call('레인'); await Press.wait();
       const s = c.line('say'); s.append(el('b', '', '에코')); await c.type(s, '레인.'); await Press.wait(); await c.type(c.line('narr'), '그리고 리드를 보았다.'); await Press.wait(); const q = c.line('say'); q.append(el('b', '', '에코')); await c.type(q, '할 말 없어?'); await Press.wait(); await c.type(c.line('narr'), '리드에게는 할 말이 있었다.');
-      const no = el('button', 'act', '…없어.'); c.over.append(no); await click(no); no.remove(); const a = c.line('say'); a.append(el('b', '', '리드'), document.createTextNode('…없어.')); await wait(500); const g = c.line('say'); g.append(el('b', '', '에코')); await c.type(g, '그래.'); await Press.wait(); await c.type(c.line('narr'), '에코는 스물네 번째 담요를 가지러 갔다.'); await Press.wait();
+      const no = el('button', 'act', '…없어.'); c.over.append(no); await click(no); no.remove(); const a = c.line('say'); a.append(el('b', '', '리드'), document.createTextNode('…없어.')); await wait(300); const g = c.line('say'); g.append(el('b', '', '에코')); await c.type(g, '그래.'); await Press.wait(); await c.type(c.line('narr'), '에코는 스물네 번째 담요를 가지러 갔다.'); await Press.wait();
     });
     e = c.line('say names'); e.append(el('b', '', '에코')); e.append(roll); roll.textContent = '';
-    for (let i = 23; i < 44 && !c.isSkipped(); i++) await lay(i, 330);
+    for (let i = 23; i < 44 && !c.isSkipped(); i++) await lay(i, 220);
     if (c.isSkipped()) return end();
     await pause(async () => { await c.type(c.line('narr'), '마지막 자리는 체이스의 것이었다. 리드는 체이스가 무전으로 먼저 가라고 했다고 말했다. 자기가 들었다고 했다.'); await Press.wait(); await c.type(c.line('narr'), '에코는 소금을 네 개 골라 왔다.'); await Press.wait(); });
-    await next(600); if (!c.isSkipped()) { put(44); call('체이스'); await wait(900); } end();
+    await next(380); if (!c.isSkipped()) { put(44); call('체이스'); await wait(600); } end();
     function end() { btn.remove(); hint.remove(); yell.remove(); btn.removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', down); removeEventListener('keyup', up); }
   }
 
@@ -56,8 +56,8 @@
   // 3화 뒤: 한 줄을 더 적는다
   async function logwrite(c) {
     const b = el('div', 'logbook tilt hand', `<div class="lb-in">${leaf(['조약 87년 5월 2일', '맑음', '', ''])}</div><div class="lb-nav"><button class="act w">적는다</button></div>`); c.over.append(b); const lt = b.querySelectorAll('.lt'), w = b.querySelector('.w');
-    const put = async (e, t) => { for (const ch of t) { e.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(95); } };
-    await click(w); w.hidden = true; await put(lt[0], '지나간 배 없음.'); await wait(500); await c.type(c.line('narr'), '에이머스는 연필을 내려놓았다. 연필이 굴러갔다. 주워서 다시 쥐었다.'); w.hidden = false; await click(w); w.remove(); await put(lt[1], '등대가 걸었음.'); await wait(600); b.classList.remove('hand'); await Press.wait();
+    const put = async (e, t) => { for (const ch of t) { e.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(50); } };
+    await click(w); w.hidden = true; await put(lt[0], '지나간 배 없음.'); await wait(250); await c.type(c.line('narr'), '에이머스는 연필을 내려놓았다. 연필이 굴러갔다. 주워서 다시 쥐었다.'); w.hidden = false; await click(w); w.remove(); await put(lt[1], '등대가 걸었음.'); await wait(300); b.classList.remove('hand'); await Press.wait();
   }
   /* ───────── 여러 화가 함께 쓰는 손장면 ───────── */
   // 하나씩 눌러 본다. args: [모양, 배경?]  rows: '앞면 | 뒷면(본문 한 줄)'  모양: cards(뒤집는 종이) names(이름 줄) items(물건)
@@ -71,7 +71,7 @@
     const known = c.args[0] === '-' || (root.Assets.scene || []).includes(c.args[0]), label = known ? c.args.slice(1) : c.args; if (known && c.args[0] !== '-') c.setBg({ bg: c.args[0] }); c.setCast([]); c.clearOver(); const box = el('div', 'pressbox'), bar = el('div', 'pbar', '<i></i>'), btn = el('button', 'act', esc(label.join(' ') || '누르고 있는다')); box.append(bar, btn); c.over.append(box); let on = false, k = 0, shown = 0; const down = e => { if (e.type !== 'keydown' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); on = true; } }, up = () => { on = false; };
     btn.addEventListener('pointerdown', down); btn.addEventListener('keydown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('keyup', up); let beat = 0; const n = c.rows.length || 1;
     while (k < 1 && !c.isSkipped()) { await new Promise(r => setTimeout(r, 40)); if (on) { k = Math.min(1, k + 0.0095 + 0.02 / n); if (++beat % 9 === 0) Snd.play('cloth'); bar.firstChild.style.width = k * 100 + '%'; while (shown < n && k >= (shown + 0.6) / n) { if (c.rows[shown]) c.line('narr', esc(c.rows[shown])); shown++; } } }
-    removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keyup', up); if (c.isSkipped()) return; Snd.play('clank'); btn.disabled = true; await wait(500); await Press.wait(); c.clearOver();
+    removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keyup', up); if (c.isSkipped()) return; Snd.play('clank'); btn.disabled = true; await wait(200); await Press.wait(); c.clearOver();
   }
   // 이름을 부른다. rows의 이름을 쉼표로 나눠 하나씩. args: [부르는 사람 id, 배경?]
   async function call(c) {
@@ -80,7 +80,7 @@
   }
   // 한 줄을 적는다. args: [종이 모양, 글씨 번호]  rows: 앞서 적힌 줄들, 마지막 줄이 이번에 적는 것
   async function write(c) {
-    const [kind, hw, ...lb] = c.args; c.setCast([]); c.clearOver(); const d = el('div', 'paper hand k-' + (kind || 'log')), old = c.rows.slice(0, -1), last = c.rows[c.rows.length - 1]; d.innerHTML = old.map(r => (r[0] === '#' ? `<h4>${esc(r.slice(1).trim())}</h4>` : `<p class="pen" style="font-family:H${hw || 6}">${esc(r)}</p>`)).join('') + `<p class="pen new" style="font-family:H${hw || 6}"></p>`; c.over.append(d); const go = el('button', 'act', esc(lb.join(' ') || '적는다')); c.over.append(go); await click(go); go.remove(); const p = d.querySelector('.new'); for (const ch of last) { p.textContent += ch; if (ch !== ' ') Snd.play('pencil'); if (!c.isSkipped()) await wait(80); } await Press.wait(); c.clearOver();
+    const [kind, hw, ...lb] = c.args; c.setCast([]); c.clearOver(); const d = el('div', 'paper hand k-' + (kind || 'log')), old = c.rows.slice(0, -1), last = c.rows[c.rows.length - 1]; d.innerHTML = old.map(r => (r[0] === '#' ? `<h4>${esc(r.slice(1).trim())}</h4>` : `<p class="pen" style="font-family:H${hw || 6}">${esc(r)}</p>`)).join('') + `<p class="pen new" style="font-family:H${hw || 6}"></p>`; c.over.append(d); const go = el('button', 'act', esc(lb.join(' ') || '적는다')); c.over.append(go); await click(go); go.remove(); const p = d.querySelector('.new'); for (const ch of last) { p.textContent += ch; if (ch !== ' ') Snd.play('pencil'); if (!c.isSkipped()) await wait(45); } await Press.wait(); c.clearOver();
   }
 
   // 물길 48화: 렌즈로 보고 한 발을 쏜다. args: [배경, 표적 x%, 표적 y%]  빗나가지 않는다. 숨이 안 맞으면 다시 고른다
@@ -97,8 +97,8 @@
       if (phase === 2 && !fired) { if (on) { hold = Math.min(1, hold + 0.011); if (hold >= 1) tired = Math.min(1, tired + 0.006); } else { hold = Math.max(0, hold - 0.03); tired = Math.max(0, tired - 0.02); } } raf = requestAnimationFrame(draw); };
     raf = requestAnimationFrame(draw); const mk = (t, f) => { const b = el('button', 'act', t); b.onclick = f; btn.append(b); return b; }, say = t => { step.textContent = t; };
     const until = f => new Promise(r => { const k = setInterval(() => { if (c.isSkipped() || f()) { clearInterval(k); r(); } }, 60); });
-    say(c.rows[0] || '바람. 왼쪽으로 밀린다. 가운데로 맞춘다'); mk('왼쪽으로', () => turn(-1)); mk('오른쪽으로', () => turn(1)); await until(() => wind + dial === 0); if (!c.isSkipped()) { Snd.play('clank'); await wait(450); }
-    phase = 1; btn.innerHTML = ''; say(c.rows[1] || '거리. 흐린 것을 또렷하게 한다'); mk('렌즈를 돌린다', () => { focus = Math.max(0, focus - 1); Snd.play('click'); }); await until(() => focus === 0); if (!c.isSkipped()) { Snd.play('clank'); await wait(450); }
+    say(c.rows[0] || '바람. 왼쪽으로 밀린다. 가운데로 맞춘다'); mk('왼쪽으로', () => turn(-1)); mk('오른쪽으로', () => turn(1)); await until(() => wind + dial === 0); if (!c.isSkipped()) { Snd.play('clank'); await wait(250); }
+    phase = 1; btn.innerHTML = ''; say(c.rows[1] || '거리. 흐린 것을 또렷하게 한다'); mk('렌즈를 돌린다', () => { focus = Math.max(0, focus - 1); Snd.play('click'); }); await until(() => focus === 0); if (!c.isSkipped()) { Snd.play('clank'); await wait(250); }
     phase = 2; btn.innerHTML = ''; say(c.rows[2] || '숨. 누르고 있으면 멈춘다. 흔들림이 멎을 때 놓는다'); const b = mk('숨을 멈춘다', () => {}); const down = e => { if (e.type !== 'keydown' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!on) { on = true; Snd.play('tick'); } } }, up = () => { if (!on) return; on = false; if (Math.hypot(off.x, off.y) < 15 && hold > 0.7) { fired = performance.now(); done = 1; } else say('아직이다. 다시 숨을 고른다'); }; b.addEventListener('pointerdown', down); b.addEventListener('keydown', down); addEventListener('pointerup', up); addEventListener('keyup', up); await until(() => done);
     removeEventListener('pointerup', up); removeEventListener('keyup', up); if (!c.isSkipped()) { btn.innerHTML = ''; step.textContent = ''; Snd.play('bigshot'); await wait(1300); } cancelAnimationFrame(raf); c.clearOver();
   }

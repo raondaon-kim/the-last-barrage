@@ -46,10 +46,9 @@
   }
 
   /* ───────── 기체 ───────── */
-  const tinted = {};
   function sheet(key, color, skin) {
-    const i0 = pic('pose/' + key), i = skin && i0.ok && root.Skin ? root.Skin.get('pose/' + key, i0, skin) : i0; if (!color || !i0.ok) return i; const id = key + color + (skin || ''); if (tinted[id]) return tinted[id];
-    const c = canvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); c.ok = true; return (tinted[id] = c);
+    const i0 = pic('pose/' + key), i = skin && i0.ok && root.Skin ? root.Skin.get('pose/' + key, i0, skin) : i0; if (!color || !i0.ok) return i; const id = key + color + (skin || ''), old = root.UI.Dye.get(id); if (old) return old;
+    const c = canvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return root.UI.Dye.put(id, c);
   }
   // 프레임의 어느 자리(가로 u, 세로 v: 0~1)가 세계 좌표로 어디인지
   function spot(a, u, v) { const p = FR.pose[a.img + '_' + a.pose[0]]; if (!p) return [a.x + a.h * (u - 0.5), a.y - a.h * (1 - v)]; const f = p.f[a.pose[1]], k = a.h * p.s, d = a.dir; return [a.x + d * (u * f[2] - f[4]) * k, a.y - rise(a) + (v * f[3] - f[5]) * k]; }
@@ -71,7 +70,7 @@
   }
 
   /* ───────── 손그림 효과 ───────── */
-  function tint(n, color) { const i = pic('fx/' + n); if (!color || !i.ok) return i; const id = 'fx' + n + color; if (tinted[id]) return tinted[id]; const c = canvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(i, 0, 0); c.ok = true; return (tinted[id] = c); }
+  function tint(n, color) { const i = pic('fx/' + n); if (!color || !i.ok) return i; const id = 'fx' + n + color, old = root.UI.Dye.get(id); if (old) return old; const c = canvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(i, 0, 0); return root.UI.Dye.put(id, c); }
   const TONE = { night: { dust: '#93A6E0', salt: '#A9B8EE', smoke: '#9AA6D6', boom: null }, barley: { dust: '#E2C08E', salt: '#D8B58A' }, salt: {}, earth: { dust: '#D2B796', salt: '#B99A7C' }, stone: { dust: '#CFD1DA', salt: '#B2B4C2' } };
   function effect(e) {
     const m = FR.fx[e.n]; if (!m || sc.t < e.t0) return; const n = Math.floor((sc.t - e.t0) / (e.ms || 83)); const k = e.loop ? n % 8 : n; if (k > 7) { e.dead = 1; return; }

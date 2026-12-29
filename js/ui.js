@@ -35,6 +35,16 @@
     if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button')) { e.preventDefault(); Press.fire(); }
   });
 
+  // 잠깐 쉰다. 기다리기 싫으면 누르면 된다. 눌러서 끝났는지 돌려준다
+  const rest = async ms => { let hit = false; await Promise.race([wait(ms), Press.wait().then(() => { hit = true; })]); if (!hit) Press.drop(); return hit; };
+
+  // 색을 입힌 그림을 두는 곳. 오래 안 쓴 것부터 비운다. 아이폰은 이런 그림이 너무 많아지면 빈 그림을 내놓는다
+  const Dye = {
+    m: new Map(), used: 0, max: matchMedia('(pointer: coarse)').matches ? 90e6 : 200e6,
+    get(k) { const c = this.m.get(k); if (c) { this.m.delete(k); this.m.set(k, c); } return c; },
+    put(k, c) { c.ok = true; this.m.set(k, c); this.used += c.width * c.height * 4; for (const [o, d] of this.m) { if (this.used <= this.max || this.m.size < 4) break; if (o === k) continue; this.used -= d.width * d.height * 4; this.m.delete(o); d.width = d.height = 0; } return c; },
+  };
+
   function img(src) { const i = new Image(); i.src = src; return i; }
   const cache = {};
   function pic(path) { if (!cache[path]) { const i = img('assets/' + path + '.webp'); i.ok = false; i.onload = () => { i.ok = true; }; i.onerror = () => { i.bad = true; }; cache[path] = i; } return cache[path]; }
@@ -146,5 +156,5 @@
     route_d: { beat: 0.4, len: 8, drum: 'b..gs..g', bars: [B('38 . . 38 45 . . .', '. . 74 . 73 . 69 .'), B('34 . . 34 41 . . .', '65 . . 69 . . 62 .'), B('43 . . 43 50 . . .', '. . 70 . 69 . 65 .'), B('45 . . 45 52 . . .', '64 . . . 61 . . .'), B('41 . . 41 48 . . .', '69 . . 72 . . 77 .'), B('36 . . 36 43 . . .', '76 . . . 72 . . .'), B('34 . . 34 41 . . .', '74 . . 70 . . 65 .'), B('45 . . 45 33 . . .', '69 . . . . . . .')] },
   });
 
-  root.UI = { $, el, esc, calm, Settings, saveSettings, Store, wait, Press, img, pic, ready, ahead, Snd };
+  root.UI = { $, el, esc, calm, Settings, saveSettings, Store, wait, rest, Press, img, pic, ready, ahead, Dye, Snd };
 })(window);
