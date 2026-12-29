@@ -2,7 +2,7 @@
 // 무엇을 언제 보여 줄지는 cutin.js가 정하고, 여기서는 지금 상태를 한 장 그리기만 한다
 (function (root) {
   'use strict';
-  const { pic } = root.UI, FR = root.Frames || { pose: {}, fx: {} }, Particles = root.Particles;
+  const { Bmp } = root.UI, pic = n => Bmp.get(n) || root.UI.pic(n), FR = root.Frames || { pose: {}, fx: {} }, Particles = root.Particles;
   const W = 1600, H = 900, INK = '#26242e', FEET = 150;
   // 장소: f = 발밑의 종류(튀는 흙의 색과 효과), h = 배경 그림에서 지평선의 높이, sky·floor = 그림이 없을 때의 색, shade = 기체에 드리우는 빛
   const PLACES = {
@@ -50,6 +50,8 @@
     const i0 = pic('pose/' + key), i = skin && i0.ok && root.Skin ? root.Skin.get('pose/' + key, i0, skin) : i0; if (!color || !i0.ok) return i; const id = key + color + (skin || ''), old = root.UI.Dye.get(id); if (old) return old;
     const c = canvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return root.UI.Dye.put(id, c);
   }
+  // 갈래 색을 입힌 그림을 장면이 시작되기 전에 만들어 둔다
+  async function dress(list) { for (const [key, skin] of list) { if (!pic('pose/' + key).ok) continue; sheet(key, '', skin); await new Promise(r => setTimeout(r, 0)); } }
   // 프레임의 어느 자리(가로 u, 세로 v: 0~1)가 세계 좌표로 어디인지
   function spot(a, u, v) { const p = FR.pose[a.img + '_' + a.pose[0]]; if (!p) return [a.x + a.h * (u - 0.5), a.y - a.h * (1 - v)]; const f = p.f[a.pose[1]], k = a.h * p.s, d = a.dir; return [a.x + d * (u * f[2] - f[4]) * k, a.y - rise(a) + (v * f[3] - f[5]) * k]; }
   // 떠다니는 기체는 땅에서 조금 떨어져 있다. 쓰러지면 내려앉는다
@@ -180,5 +182,5 @@
   function whiten() { g.fillStyle = sc.whiteC || '#FFFFFF'; g.globalAlpha = Math.min(1, sc.white); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   const project = (x, y) => [W / 2 + sc.dir * (x - sc.cam.x) * sc.cam.z, H / 2 + (y - sc.cam.y) * sc.cam.z];
 
-  root.Cel = { W, H, INK, FR, rnd, blank, PLACES, placeOf, groundPic, use(ctx, scene) { g = ctx; sc = scene; }, render, project, spot, text, taper };
+  root.Cel = { W, H, INK, FR, rnd, blank, PLACES, placeOf, groundPic, use(ctx, scene) { g = ctx; sc = scene; }, render, project, spot, text, taper, dress };
 })(window);

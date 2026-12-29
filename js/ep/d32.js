@@ -6,7 +6,7 @@ const CL = [ // 단서 자리와 말
   [8, 7, '빈 통조림', h => h[3] ? '통조림 다섯 개. 깨끗이 씻었어. 물을 아끼지 않은 거야. 우물이 있는 집이야.' : '통조림 다섯 개. 눈을 녹여 먹은 자국이 있어. 우물이 없는 집이야.', h => (h[3] ? '우물 있음' : '우물 없음')],
   [17, 6, '나무 십자가', h => h[4] ? '무덤 표시에 사과나무 가지를 썼어. 새로 꺾은 거야. 집에 사과나무가 있어.' : '무덤 표시가 문짝 널빤지야. 둘레에 나무가 없는 집이라는 뜻이지.', h => (h[4] ? '사과나무 있음' : '사과나무 없음')],
   [11, 8, '끊긴 전화선', h => h[5] ? '선을 끊은 게 아니라 옮겼어. 길 쪽으로. 지나가는 차 소리를 세고 있었던 거야. 길가 집이야.' : '선이 길에서 멀어지는 쪽으로 끌려갔어. 길에서 떨어진 집이야.', h => (h[5] ? '길가' : '길에서 떨어짐')]];
-const load = u => (u.id === 'joy' ? 2 : 1), who = ['데이비', '중사 할런', '일병 모', '취사병 게일', '들것의 핍'];
+const load = u => (u.id === 'joy' ? 2 : 1), who = ['데이비', '중사 할런', '일병 모', '취사병 게일', '들것의 덱스'];
 Kit.add('d32', {
   title: '이름의 방', en: 'The Name Office', when: '조약 96년 4월', where: '참모본부 4층과 전선 너머', thumb: 'name_office',
   mood: { before: 'wind', after: 'elegy', prep: 'route_d' },
@@ -135,7 +135,7 @@ Kit.add('d32', {
           if (id.startsWith('clue:')) { const i = +id.slice(5); return [{ t: 'done', x: CL[i][0], y: CL[i][1] }, ...tell(i)]; }
           if (id === 'recall') { S.used.thorne = 1; const i = [0, 1, 2].find(i => !S.clue[i]); return [...Kit.talk('쏜: 결론부터 말씀드리겠습니다. 저라면 이렇게 숨습니다.'), { t: 'note', text: `${CL[i][2]}에 가지 않고 알았다: ${S.clue[i] = CL[i][4](h)}` }]; }
           if (id.startsWith('open:')) { const i = +id.slice(5); S.open[i] = 1; if (i === S.ans) { S.found = 1; S.inn = 5; const ev = [{ t: 'sound', id: 'clap' }, ...Kit.talk('*데이비: …암구호.\n리드: 몰라. 석 달 전 거야. 데이비 모건, 시계는 오른쪽에 차지?\n*데이비: …문 열어. 우리 편이야. 우리 엄마를 아는 사람이야.\n에코: 다섯. 다 있어.')]; for (const f of [['jackal', 'scout', '2'], ['wolverine', 'raider', '3'], ...(S.diff === 'hard' ? [['ibex', 'vet', '2']] : [])]) { const v = Battles.d32.foe(S, [...f, { name: '추격대' }]); ev.push({ t: 'look', id: v.id }); } return ev; } S.flags.wrong = (S.flags.wrong || 0) + 1; const a = Battles.d32.foe(S, ['badger', 'raider', [HS[i][1], HS[i][2] + 1], { name: '매복' }]), b = Battles.d32.foe(S, ['jackal', 'scout', [HS[i][1] + 1, HS[i][2] + 1], { name: '매복' }]); return [{ t: 'sound', id: 'alert' }, { t: 'look', id: a.id }, ...Kit.talk('*카르덴 병사: 누구냐!\n리드: 아니야, 이 집이 아니야! 물러나!')]; }
-          if (id === 'load') { const n = Math.min(S.inn, load(u)); u.load = n; S.inn -= n; u.mv = Math.max(3, u.mv - 1); u.tag = `태운 사람 ${n}`; return [{ t: 'pop', id: u.id, text: '태웠다', c: '#BFE8C8' }, ...(Kit.once(S, 'load') ? Kit.talk('*중사 할런: 다친 놈부터. 핍부터 태워 줘.\n조이: 예약하신 분, 순서대로 모실게요!'.replace('조이', u.id === 'joy' ? '조이' : u.name)) : [])]; }
+          if (id === 'load') { const n = Math.min(S.inn, load(u)); u.load = n; S.inn -= n; u.mv = Math.max(3, u.mv - 1); u.tag = `태운 사람 ${n}`; return [{ t: 'pop', id: u.id, text: '태웠다', c: '#BFE8C8' }, ...(Kit.once(S, 'load') ? Kit.talk('*중사 할런: 다친 놈부터. 덱스부터 태워 줘.\n조이: 예약하신 분, 순서대로 모실게요!'.replace('조이', u.id === 'joy' ? '조이' : u.name)) : [])]; }
           if (id === 'drop') { S.out += u.load; const nm = who.slice(S.out - u.load, S.out).join(', '); u.load = 0; u.mv++; u.tag = ''; return [{ t: 'pop', id: u.id, text: `${S.out}/5`, c: '#BFE8C8' }, { t: 'note', text: `돌아온 사람: ${nm}` }]; } return null; },
         fought: (S, res) => { const ev = []; for (const s of res.steps) if (s.kill) { const d = Kit.get(S, s.d); if (d.load) { S.inn += d.load; d.load = 0; ev.push({ t: 'note', text: '태웠던 사람은 집으로 되돌아갔다' }); } } return ev; },
         marks: S => S.found ? [...Kit.line([[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 2], [1, 3], [1, 4], [1, 5]], 'exit'), ...(S.inn ? [{ kind: 'spot', x: HS[S.ans][1], y: HS[S.ans][2], n: `${S.inn}명`, near: 1 }] : [])] : [...CL.map((c, i) => ({ kind: 'spot', x: c[0], y: c[1], n: c[2], done: !!S.clue[i], near: 1 })), ...HS.map((h, i) => S.open[i] ? null : { kind: 'near', x: h[1], y: h[2], n: h[0] }).filter(Boolean)],
@@ -159,7 +159,7 @@ Kit.add('d32', {
     goal: S => S.found ? ['다섯 사람을 태워 서쪽 끝으로 나온다', '한 대가 한 사람을 태운다. 조이의 펠리컨은 두 사람을 태운다. 태운 기체가 쓰러지면 사람은 집으로 되돌아간다'] : ['단서를 모아 분대가 숨은 집을 찾는다', '우물, 사과나무, 길. 지도의 집과 맞춰 본다. 틀린 집을 열면 매복이 있다'],
     result: S => ({ parts: Math.max(2, 7 - (S.flags.wrong || 0) * 2), note: S.flags.wrong ? `잘못 두드린 문 ${S.flags.wrong}개` : '한 번에 찾았다', flags: { davy: 1 } }),
     outro: `
-에코: 데이비 모건. 할런 웹. 모 핀치. 게일 우드. 핍 로스웰. 다섯 명. 다 왔어.
+에코: 데이비 모건. 할런 웹. 모 핀치. 게일 우드. 덱스 로스웰. 다섯 명. 다 왔어.
 리드: 다시 한 번 불러 줘.
 에코: 응.`,
   },

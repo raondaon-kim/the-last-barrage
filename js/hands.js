@@ -14,7 +14,7 @@
     go.remove(); who.textContent = '무엇이라고 적을까'; count.textContent = ''; const list = el('div', 'picks'); bar.append(list);
     const pick = await new Promise(r => { for (const q of REED) { const b = el('button', 'scr h0 pick', esc(q.text)); b.onclick = () => r(q); list.append(b); } });
     c.save.flags.wall = pick.id; bar.remove(); const mine = el('div', 'scr h0 mine', ''); sheet.append(mine); sheet.scrollTo({ left: sheet.scrollWidth, behavior: 'smooth' });
-    for (const ch of pick.text) { mine.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(40); } await wait(350); c.clearOver();
+    for (const ch of pick.text) { mine.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(22); } await wait(220); c.clearOver();
   }
 
   // 2화: 담요 마흔다섯 장을 편다. 이름은 에코가 부른다
@@ -30,7 +30,7 @@
     const next = async fast => { const t0 = performance.now(); while (!c.isSkipped()) { if (tap > 0) { tap = 0; return; } if (held && performance.now() - t0 > fast) return; await new Promise(r => setTimeout(r, 30)); } };
     const lay = async (i, fast) => { await next(fast); if (c.isSkipped()) return null; const b = put(i); call(NAMES[i]); roll.textContent += ' ' + NAMES[i] + '.'; c.col.scrollTop = c.col.scrollHeight; return b; };
     const pause = async f => { held = false; tap = 0; btn.hidden = hint.hidden = true; await f(); btn.hidden = hint.hidden = false; tap = 0; };
-    for (let i = 1; i < 22 && !c.isSkipped(); i++) { await lay(i, i < 4 ? 380 : 220); if (i === 2) await pause(async () => { await c.type(c.line('narr'), '담요와 담요 사이는 막사의 침대 사이만큼 떨어져 있었다. 그러자고 말한 사람은 없었다.'); await Press.wait(); }); }
+    for (let i = 1; i < 22 && !c.isSkipped(); i++) { await lay(i, i < 4 ? 260 : 130); if (i === 2) await pause(async () => { await c.type(c.line('narr'), '담요와 담요 사이는 막사의 침대 사이만큼 떨어져 있었다. 그러자고 말한 사람은 없었다.'); await Press.wait(); }); }
     if (c.isSkipped()) return end();
     await next(380); const lane = put(22);
     await pause(async () => {
@@ -39,10 +39,10 @@
       const no = el('button', 'act', '…없어.'); c.over.append(no); await click(no); no.remove(); const a = c.line('say'); a.append(el('b', '', '리드'), document.createTextNode('…없어.')); await wait(300); const g = c.line('say'); g.append(el('b', '', '에코')); await c.type(g, '그래.'); await Press.wait(); await c.type(c.line('narr'), '에코는 스물네 번째 담요를 가지러 갔다.'); await Press.wait();
     });
     e = c.line('say names'); e.append(el('b', '', '에코')); e.append(roll); roll.textContent = '';
-    for (let i = 23; i < 44 && !c.isSkipped(); i++) await lay(i, 220);
+    for (let i = 23; i < 44 && !c.isSkipped(); i++) await lay(i, 130);
     if (c.isSkipped()) return end();
     await pause(async () => { await c.type(c.line('narr'), '마지막 자리는 체이스의 것이었다. 리드는 체이스가 무전으로 먼저 가라고 했다고 말했다. 자기가 들었다고 했다.'); await Press.wait(); await c.type(c.line('narr'), '에코는 소금을 네 개 골라 왔다.'); await Press.wait(); });
-    await next(380); if (!c.isSkipped()) { put(44); call('체이스'); await wait(600); } end();
+    await next(380); if (!c.isSkipped()) { put(44); call('체이스'); await wait(420); } end();
     function end() { btn.remove(); hint.remove(); yell.remove(); btn.removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', down); removeEventListener('keyup', up); }
   }
 
@@ -56,7 +56,7 @@
   // 3화 뒤: 한 줄을 더 적는다
   async function logwrite(c) {
     const b = el('div', 'logbook tilt hand', `<div class="lb-in">${leaf(['조약 87년 5월 2일', '맑음', '', ''])}</div><div class="lb-nav"><button class="act w">적는다</button></div>`); c.over.append(b); const lt = b.querySelectorAll('.lt'), w = b.querySelector('.w');
-    const put = async (e, t) => { for (const ch of t) { e.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(50); } };
+    const put = async (e, t) => { for (const ch of t) { e.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(26); } };
     await click(w); w.hidden = true; await put(lt[0], '지나간 배 없음.'); await wait(250); await c.type(c.line('narr'), '에이머스는 연필을 내려놓았다. 연필이 굴러갔다. 주워서 다시 쥐었다.'); w.hidden = false; await click(w); w.remove(); await put(lt[1], '등대가 걸었음.'); await wait(300); b.classList.remove('hand'); await Press.wait();
   }
   /* ───────── 여러 화가 함께 쓰는 손장면 ───────── */

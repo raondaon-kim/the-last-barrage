@@ -1,7 +1,7 @@
 // 이야기 재생기: 왼쪽은 그림 무대, 오른쪽은 책 단. 그림 한 장으로 끝내지 않고 무대, 컷, 서류, 손으로 하는 장면을 섞는다
 (function (root) {
   'use strict';
-  const { $, el, esc, Press, wait, rest, img, pic, ahead, Snd, calm } = root.UI, D = root.Data, HAS = Object.fromEntries(Object.entries(root.Assets).map(([k, v]) => [k, new Set(v)]));
+  const { $, el, esc, Press, wait, rest, reveal, img, pic, ahead, Snd, calm } = root.UI, D = root.Data, HAS = Object.fromEntries(Object.entries(root.Assets).map(([k, v]) => [k, new Set(v)]));
   const NAMES = D.NAMES;
   // 밤 장면: 사람 그림도 어둡게 맞춘다. 앞쪽에 울타리나 말뚝이 지나가는 배경도 여기서 정한다
   const NIGHT = new Set('pump_house library_fire field_kitchen studio radar ep2_bed name_office oldlight_dark dam_storm parliament_night twelve_cups buttons hq_dawn archive ledger_night dam_wall_night expo barracks_night advance museum_plover snow_square fort_night expo_corner sentry_wall floating_boat elevator valley_map valley_bare trench_rain salt_night gallows blueprint hut_storm truck_night basement tape map_room giants_rest highcrown'.split(' ')); // 밤이나 어두운 실내로 그린 배경
@@ -12,9 +12,9 @@
   const portrait = (who, f) => { who = MOB[who] || who; if (!who || BLANK.has(who)) return ''; const a = D.faceOf(who, later ? 'later' : save.ep, save), y = who === 'reed' ? 'reed_' + save.reed : who; for (const n of f ? [a + '_' + f, a, y + '_' + f, y] : [a, y]) if (HAS.bust.has(n)) return n; return ''; };
 
   function open(sv) {
-    save = sv; later = false; box = el('div', 'stage'); box.innerHTML = '<div class="scene"><div class="bgs"></div><div class="fore"></div><div class="cast"></div><div class="over"></div><canvas class="wave" width="640" height="120" hidden></canvas></div><div class="book"><div class="thread"></div><div class="col" aria-live="polite"></div><div class="foot"><button class="skip">건너뛰기</button><span class="next">누르면 다음</span></div></div>';
+    save = sv; later = false; box = el('div', 'stage'); box.innerHTML = '<div class="scene"><div class="bgs"></div><div class="fore"></div><div class="cast"></div><div class="over"></div><canvas class="wave" width="640" height="120" hidden></canvas></div><div class="book"><div class="thread"></div><div class="col" aria-live="polite"></div><div class="foot"><button class="skip">건너뛰기</button><button class="autob">자동</button><span class="next">누르면 다음, 길게 누르면 빨리</span></div></div>';
     $('#game').replaceChildren(box); scene = box.querySelector('.scene'); col = box.querySelector('.col'); castBox = box.querySelector('.cast'); over = box.querySelector('.over'); castNow = {}; bgNow = null;
-    box.addEventListener('click', e => { if (!e.target.closest('button,.hand')) Press.fire(); });
+    box.addEventListener('click', e => { if (!e.target.closest('button,.hand')) Press.fire(); }); box.querySelector('.autob').classList.toggle('on', root.UI.Settings.read === 'auto'); box.querySelector('.autob').onclick = () => { Snd.play('click'); Press.auto(root.UI.Settings.read !== 'auto'); };
     if (!calm()) box.addEventListener('pointermove', e => { const r = scene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5; scene.style.setProperty('--mx', x.toFixed(3)); });
     return box;
   }
@@ -39,16 +39,11 @@
 
   function line(cls, html) { const e = el('div', 'ln ' + cls, html); col.querySelectorAll('.now').forEach(n => n.classList.remove('now')); e.classList.add('now'); col.append(e); col.scrollTop = col.scrollHeight; return e; }
   // 글이 조금씩 나타난다. 누르면 바로 다 나온다
-  async function type(e, text) {
-    const parts = [...text]; const s = el('span'), rest = el('span', 'rest'); e.append(s, rest); rest.textContent = text; col.scrollTop = col.scrollHeight; let i = 0, done = false; Press.wait().then(() => { done = true; });
-    while (i < parts.length && !done) { i = Math.min(parts.length, i + 2); s.textContent = parts.slice(0, i).join(''); rest.textContent = parts.slice(i).join(''); await wait(/[.?!…,]/.test(parts[i - 1]) ? 90 : 26); }
-    s.textContent = text; rest.textContent = ''; if (!done) Press.drop();
-  }
+  function type(e, text) { const p = reveal(e, text); col.scrollTop = col.scrollHeight; return p; }
 
   async function bulletin(b) {
-    clearOver(); setCast([]); const d = el('div', 'bulletin', `<div class="bl-in"><div class="bl-k">${save && save.route === 'w' ? '오늘의 방송' : save && save.route === 'd' ? '사령부 발표' : '오늘의 발표'}</div><div class="bl-d">${esc(b.date)}</div><div class="bl-t"></div>${b.foot ? `<div class="bl-f">${esc(b.foot)}</div>` : ''}</div>`); box.append(d); Snd.play('radio');
-    const t = d.querySelector('.bl-t'); let skip = false; Press.wait().then(() => { skip = true; });
-    for (const c of b.bulletin) { t.textContent += c; if (!skip) { if (c !== ' ') Snd.play('tick'); await wait(32); } } if (!skip) { Press.drop(); } d.classList.add('full'); await Press.wait(); d.classList.add('out'); setTimeout(() => d.remove(), 230);
+    clearOver(); setCast([]); const d = el('div', 'bulletin', `<div class="bl-in"><div class="bl-k">${save && save.route === 'w' ? '오늘의 방송' : save && save.route === 'd' ? '사령부 발표' : '오늘의 발표'}</div><div class="bl-d">${esc(b.date)}</div><div class="bl-t"></div>${b.foot ? `<div class="bl-f">${esc(b.foot)}</div>` : ''}</div>`); box.append(d); box.classList.add('lit'); Snd.play('radio');
+    await reveal(d.querySelector('.bl-t'), b.bulletin, 1.6); d.classList.add('full'); await Press.wait(); d.classList.add('out'); box.classList.remove('lit'); setTimeout(() => d.remove(), 230);
   }
 
   const DOC = {
@@ -63,25 +58,25 @@
     const flush = () => { if (tab.length) { h += `<table>${tab.map(([c, hot]) => `<tr${hot ? ' class="hot"' : ''}>${c.map((x, i) => `<td${i && /^[\d,.+\-]+[^ ]{0,3}$/.test(x) ? ' class="n"' : ''}>${x[0] === '!' ? `<i class="pen">${cell(x.slice(1).trim())}</i>` : cell(x)}</td>`).join('')}</tr>`).join('')}</table>`; tab = []; } };
     for (let r of b.rows) { if (!r) continue; const hot = r[0] === '*' && r[1] === ' '; if (hot) r = r.slice(2); if (r.includes(' | ')) { tab.push([r.split(' | ').map(x => x.trim()), hot]); continue; } flush(); if (r === '-') h += '<hr>'; else if (r[0] === '!') h += `<p class="pen">${cell(r.slice(1).trim())}</p>`; else if (r[0] === '~') h += `<p class="sub">${cell(r.slice(1).trim())}</p>`; else if (r[0] === '>') h += `<p class="right">${cell(r.slice(1).trim())}</p>`; else h += `<p${hot ? ' class="hotp"' : ''}>${cell(r)}</p>`; } flush(); return h;
   }
-  async function freeDoc(b) { clearOver(); setCast([]); const d = el('div', 'paper hand k-' + b.kind, free(b)); over.append(d); Snd.play('page'); await wait(60); if (d.scrollHeight > d.clientHeight + 4) d.classList.add('long'); await Press.wait(); }
+  async function freeDoc(b) { clearOver(); setCast([]); const d = el('div', 'paper hand k-' + b.kind, free(b)); over.append(d); Snd.play('page'); await wait(60); if (d.scrollHeight > d.clientHeight + 4) d.classList.add('long'); Press.len = d.textContent.length; await Press.wait(); }
   // 고르기: 선택은 이야기의 갈래가 된다. 건너뛰기를 눌러도 여기서는 멈춘다
   async function ask(b) {
     speak(null); const q = line('ask', `<b>${esc(b.ask)}</b>`), w = el('div', 'asks'); for (const o of b.opts) { const x = el('button', '', `<b>${esc(o.label)}</b>${o.note ? `<span>${esc(o.note)}</span>` : ''}`); x.o = o; w.append(x); } col.append(w); col.scrollTop = col.scrollHeight; box.classList.add('asking');
-    const o = await new Promise(r => { w.onclick = e => { const x = e.target.closest('button'); if (x) { x.classList.add('on'); r(x.o); } }; }); Snd.play('pencil'); box.classList.remove('asking'); save.flags[o.k] = o.v; q.classList.remove('now'); w.querySelectorAll('button').forEach(x => { x.disabled = true; if (!x.classList.contains('on')) x.remove(); }); await wait(200); Press.drop();
+    const o = await new Promise(r => { w.onclick = e => { const x = e.target.closest('button'); if (x) { x.classList.add('on'); r(x.o); } }; }); Snd.play('pencil'); box.classList.remove('asking'); save.flags[o.k] = o.v; q.classList.remove('now'); w.querySelectorAll('button').forEach(x => { x.disabled = true; if (!x.classList.contains('on')) x.remove(); }); await wait(110); Press.drop();
   }
 
   async function doc(b) {
     if (b.doc === 'free') return freeDoc(b);
     clearOver(); const d = el('div', 'paper hand ' + b.doc, DOC[b.doc === 'signed' ? 'slip' : b.doc](b.doc === 'signed')); over.append(d); Snd.play('page');
-    if (b.doc === 'roster') { await rest(300); d.classList.add('wrote'); Snd.play('pencil'); }
+    if (b.doc === 'roster') { await rest(200); d.classList.add('wrote'); Snd.play('pencil'); }
     if (b.doc === 'signed') { const go = el('button', 'act', '수령 확인란에 적는다'); over.append(go); await new Promise(r => { go.onclick = r; }); go.remove(); d.classList.add('wrote'); Snd.play('pencil'); await wait(180); Snd.play('pencil'); await rest(350); line('narr doc-line', '<b>수령 확인: 47</b>'); }
-    d.classList.remove('hand'); await Press.wait();
+    d.classList.remove('hand'); Press.len = d.textContent.length; await Press.wait();
   }
 
   async function cuts(b) {
     clearOver(); setCast([]); over.classList.add('cuts');
     let all = false; // 누르면 남은 칸이 한꺼번에 나온다
-    for (const c of b.cuts) { const e = el('div', 'cut ' + c.at + (c.night ? ' night' : '')); const i = el('img'); i.src = `assets/scene/${c.img}.webp`; i.alt = ''; i.style.transformOrigin = c.focus; i.style.objectPosition = c.focus; i.style.transform = `scale(${c.zoom || 1})`; e.append(i); over.append(e); if (!all) { Snd.play('page'); all = await rest(260); } }
+    for (const c of b.cuts) { const e = el('div', 'cut ' + c.at + (c.night ? ' night' : '')); const i = el('img'); i.src = `assets/scene/${c.img}.webp`; i.alt = ''; i.style.transformOrigin = c.focus; i.style.objectPosition = c.focus; i.style.transform = `scale(${c.zoom || 1})`; e.append(i); over.append(e); if (!all) { Snd.play('page'); all = await rest(210); } }
   }
   async function staticWave() {
     const cv = box.querySelector('.wave'), g = cv.getContext('2d'); cv.hidden = false; Snd.play('static'); line('narr st', '(잡음)'); let stop = false; const p = Press.wait().then(() => { stop = true; });
@@ -91,7 +86,7 @@
 
   async function beat(b, dead) {
     if (b.bulletin) await bulletin(b);
-    else if (b.bg) { setBg(b); if (b.cast) setCast(b.cast); await wait(110); }
+    else if (b.bg) { setBg(b); if (b.cast) setCast(b.cast); await wait(60); }
     else if (b.cast) setCast(b.cast);
     else if (b.page) { col.classList.add('flip'); Snd.play('page'); await wait(90); col.replaceChildren(); col.classList.remove('flip'); clearOver(); }
     else if (b.doc) await doc(b);
@@ -106,15 +101,20 @@
     else if (b.d) { speak(b.d, b.f); const e = line('say'); e.append(el('b', '', NAMES[b.d])); await type(e, b.t); await Press.wait(); }
     else if (b.v) { speak(null); const e = line('say voice'); const n = el('b', '', esc(b.v)); n.dataset.v = b.v; e.append(n); await type(e, b.t); await Press.wait(); }
   }
+  // 건너뛴 사람에게 보이는 짧은 요약. {키=값?가|나}는 고른 것에 따라 하나만 남는다
+  const brief = (o, nth) => { const b = o && root.Briefs && root.Briefs[o.key], t = b && b[o.part] && b[o.part][nth]; return t ? t.replace(/\{(\w+)=([^?{}]+)\?([^|{}]*)\|([^{}]*)\}/g, (m, k, v, x, y) => (String(save.flags[k]) === v ? x : y)) : ''; };
+  async function recap(o, nth, more) {
+    const t = brief(o, nth); if (!t) return; const e = el('div', 'recap', `<div class="rc"><span>${esc((D.label ? D.label(o.key) : o.key) + '')} · ${o.part === 'b' ? '싸움 앞' : '싸움 뒤'}</span><p>${esc(t).replace(/([.]) /g, '$1<br>')}</p><em>${more ? '누르면 고르는 곳으로' : o.part === 'b' ? '누르면 싸움으로' : '누르면 다음으로'}</em></div>`); box.append(e); Snd.play('page'); Press.len = t.length; await Press.wait(); if (more) e.remove();
+  }
   // 이야기 한 토막을 끝까지 재생한다. src는 비트 목록이거나, 고른 것에 따라 다시 읽는 함수다. 건너뛰면 다음 고르기까지 간다
   async function run(src, sv, o) {
     open(sv); const read = () => (typeof src === 'function' ? src(save.flags) : src); let beats = read(), i = 0, no = 0, skipped = false, stop; const btn = box.querySelector('.skip'); btn.onclick = () => { if (box.classList.contains('asking')) return; stop('skip'); Press.fire(); };
     for (; ;) {
       const me = ++no, dead = () => me !== no, skip = new Promise(r => { stop = r; });
       const job = (async () => { while (i < beats.length && !dead()) { const b = beats[i]; await beat(b, dead); if (dead()) return; if (b.ask) { const nth = beats.slice(0, i + 1).filter(x => x.ask).length; beats = read(); let k = 0; i = beats.findIndex(x => x.ask && ++k === nth); } i++; } })();
-      if (await Promise.race([job, skip]) !== 'skip') break; no++; skipped = true; Press.drop(); const n = beats.findIndex((b, k) => k > i && b.ask); if (n < 0) break; box.querySelectorAll('.bulletin').forEach(x => x.remove()); box.querySelector('.wave').hidden = true; col.replaceChildren(); clearOver(); const back = beats.slice(0, n).reverse(); later = back.some(b => b.later); const g = back.find(b => b.bg), c = back.find(b => b.cast); if (g) setBg(g); if (c) setCast(c.cast); i = Math.max(0, n - 2); while (i < n && !(beats[i].p || beats[i].d || beats[i].v)) i++;
+      if (await Promise.race([job, skip]) !== 'skip') break; no++; skipped = true; Press.drop(); Press.run(false); const n = beats.findIndex((b, k) => k >= i && b.ask), nth = beats.slice(0, i).filter(b => b.ask).length; await recap(o, nth, n >= 0); if (n < 0) break; box.querySelectorAll('.bulletin').forEach(x => x.remove()); box.classList.remove('lit'); box.querySelector('.wave').hidden = true; col.replaceChildren(); clearOver(); const back = beats.slice(0, n).reverse(); later = back.some(b => b.later); const g = back.find(b => b.bg), c = back.find(b => b.cast); if (g) setBg(g); if (c) setCast(c.cast); i = Math.max(0, n - 2); while (i < n && !(beats[i].p || beats[i].d || beats[i].v)) i++;
     }
-    Press.drop(); if (!(o && o.keep)) { box.classList.add('leave'); await wait(160); } return skipped;
+    Press.drop(); if (!(o && o.keep)) { box.classList.add('leave'); await wait(110); } return skipped;
   }
 
   // 이 토막에 나올 배경, 컷, 얼굴을 나오는 순서대로 미리 받는다. 인터넷으로 할 때 그림이 늦게 뜨지 않게 한다

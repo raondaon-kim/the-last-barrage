@@ -1,0 +1,103 @@
+THE LAST BARRAGE - 음악과 효과음의 출처 (Music and sound credits)
+
+모두 CC0 1.0(퍼블릭 도메인 헌정)으로 공개된 것만 썼습니다. 출처를 적을 의무는 없지만, 만든 분들께 감사하는 뜻으로 적습니다.
+All recordings below were released under CC0 1.0 Universal. Credit is not required; it is given with thanks.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+확인한 날: 2026-12-29. 음악은 크기를 고르게 맞추고 mp3로 다시 압축했습니다. 효과음은 여러 녹음을 자르고 겹치고 음높이를 바꾸어 만들었습니다.
+
+
+== 음악 / Music ==
+
+OpenGameArt.org
+
+aftermath.mp3 - "Aftermath" - Indieteur - https://opengameart.org/content/aftermath
+determined-pursuit.mp3 - "Determined Pursuit (epic orchestra loop)" - Emma_MA - https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+fantasy-orchestral-theme.mp3 - "Fantasy Orchestral Theme" - Joth - https://opengameart.org/content/fantasy-orchestral-theme
+laments-of-the-war.mp3 - "Laments of the War" - Cethiel - https://opengameart.org/content/laments-of-the-war
+qazijamjam.mp3 - "QaziJamJam (orchestral battle theme)" - Emma_MA - https://opengameart.org/content/qazijamjam-orchestral-battle-theme
+snowfall.mp3 - "Snowfall" - Kistol - https://opengameart.org/content/snowfall
+some-militaristic-tune.mp3 - "Some Militaristic Tune" - Spring Spring - https://opengameart.org/content/some-militaristic-tune
+the-battlefield.mp3 - "The Battlefield" - Umplix - https://opengameart.org/content/the-battlefield
+the-hope.mp3 - "The Hope" - TAD - https://opengameart.org/content/the-hope
+the-promise.mp3 - "The Promise" - Indieteur - https://opengameart.org/content/the-promise
+the-sad-battle.mp3 - "The Sad Battle" - Eldritch Grim - https://opengameart.org/content/the-sad-battle
+village-ruins.mp3 - "Village Ruins" - isaiah658 - https://opengameart.org/content/village-ruins
+what-is-left.mp3 - "Sad Scene Music (What is Left)" - SeKa - https://opengameart.org/content/sad-scene-music-what-is-left
+
+FreePD.com (사이트의 모든 곡이 CC0. 그 문구를 저장한 쪽: https://web.archive.org/web/20240528025710/https://www.freepd.com/)
+
+action-strike.mp3 - "Action Strike" - Rafael Krux
+adventure.mp3 - "Adventure" - Rafael Krux
+aquatic-city-vanished.mp3 - "Aquatic City Vanished" - Bryan Teoh
+black-knight.mp3 - "Black Knight" - Rafael Krux
+bleu.mp3 - "Bleu" - Komiku
+champ-de-tournesol.mp3 - "Champ de tournesol" - Komiku
+dreams-of-vain.mp3 - "Dreams of Vain" - Rafael Krux
+emotional-blockbuster-2.mp3 - "Emotional Blockbuster 2" - Rafael Krux
+epic-boss-battle.mp3 - "Epic Boss Battle" - Rafael Krux
+evil-incoming.mp3 - "Evil Incoming" - Kevin MacLeod
+go-on-without-me.mp3 - "Go On Without Me" - Bryan Teoh
+goldcrest.mp3 - "Goldcrest" - James Anderson
+guerilla-tactics.mp3 - "Guerilla Tactics" - Rafael Krux
+heroic-adventure.mp3 - "Heroic Adventure" - Rafael Krux
+hidden-truth.mp3 - "Hidden Truth" - Rafael Krux
+honor-bound.mp3 - "Honor Bound" - Bryan Teoh
+ice-and-snow.mp3 - "Ice and Snow" - Rafael Krux
+kings-trailer.mp3 - "Kings Trailer" - Rafael Krux
+la-citadelle.mp3 - "La Citadelle" - Komiku
+landras-dream.mp3 - "Landra's Dream" - Jason Shaw
+lonely-mountain.mp3 - "Lonely Mountain" - Rafael Krux
+magic-in-the-garden.mp3 - "Magic in the Garden" - Rafael Krux
+mothership.mp3 - "Mothership" - Rafael Krux
+night-attack.mp3 - "Night Attack" - Rafael Krux
+night-vigil.mp3 - "Night Vigil" - Kevin MacLeod
+nordic-wist.mp3 - "Nordic Wist" - Kevin MacLeod
+nostalgic-piano.mp3 - "Nostalgic Piano" - Rafael Krux
+painting-room.mp3 - "Painting Room" - Kevin MacLeod
+patience-party.mp3 - "Patience Party" - Kevin MacLeod
+piano-magic-motive.mp3 - "Piano Magic Motive" - Kevin MacLeod
+pond.mp3 - "Pond" - Rafael Krux
+romantic-inspiration.mp3 - "Romantic Inspiration" - Rafael Krux
+rulers-of-our-lands.mp3 - "Rulers of Our Lands" - Rafael Krux
+shining-stars.mp3 - "Shining Stars" - Rafael Krux
+the-britons.mp3 - "The Britons" - Kevin MacLeod
+think-about-it.mp3 - "Think About It" - Bryan Teoh
+travelers-notebook.mp3 - "Travelers Notebook" - Rafael Krux
+windy-old-weather.mp3 - "Windy Old Weather" - Kevin MacLeod
+
+
+== 효과음 재료 / Sound effect sources (OpenGameArt.org) ==
+
+"10 Book Page Flips" - StarNinjas - https://opengameart.org/content/10-book-page-flips
+"100 CC0 metal and wood SFX" - rubberduck - https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+"100 CC0 SFX" - rubberduck - https://opengameart.org/content/100-cc0-sfx
+"100 CC0 SFX #2" - rubberduck - https://opengameart.org/content/100-cc0-sfx-2
+"25 CC0 bang / firework SFX" - rubberduck - https://opengameart.org/content/25-cc0-bang-firework-sfx
+"40 CC0 water / splash / slime SFX" - rubberduck - https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+"50 RPG sound effects" - Kenney - https://opengameart.org/content/50-rpg-sound-effects
+"51 UI sound effects (buttons, switches and clicks)" - Kenney - https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+"75 CC0 breaking / falling / hit sfx" - rubberduck - https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+"Applause in a large hall or church" - eXpl0it3r - https://opengameart.org/content/applause-in-a-large-hall-or-church
+"Battle at sea" - Thimras - https://opengameart.org/content/battle-at-sea
+"Bell dings/chimes" - PWL - https://opengameart.org/content/bell-dingschimes
+"Blacksmith's Hammer" - VishwaJai - https://opengameart.org/content/blacksmiths-hammer
+"Car engine start 01" - looneybits - https://opengameart.org/content/car-engine-start-01
+"Chain winch sounds" - bart - https://opengameart.org/content/chain-winch-sounds
+"Chunky Explosion" - Joth - https://opengameart.org/content/chunky-explosion
+"Engine/Mechanic working sound" - jwiese - https://opengameart.org/content/enginemechanic-working-sound
+"Frequency Static Sound Effects" - bretbernhoft - https://opengameart.org/content/frequency-static-sound-effects
+"The Free Firearm Sound Library" - bart - https://opengameart.org/content/the-free-firearm-sound-library
+"Hammer on Anvil" - themightyglider - https://opengameart.org/content/hammer-on-anvil
+"Mech Stomp / Step Sound" - hc - https://opengameart.org/content/mech-stomp-step-sound
+"Mechanical Explosion" - Spring Spring - https://opengameart.org/content/mechanical-explosion
+"Mechanical Sounds" - BMacZero - https://opengameart.org/content/mechanical-sounds
+"Metal clang sounds" - bart - https://opengameart.org/content/metal-clang-sounds
+"Metal Impact Sounds" - BMacZero - https://opengameart.org/content/metal-impact-sounds
+"Muffled Distant Explosion" - NenadSimic - https://opengameart.org/content/muffled-distant-explosion
+"Pencil Sounds" - AntumDeluge - https://opengameart.org/content/pencil-sounds
+"Sci-Fi Sounds" - Kenney - https://opengameart.org/content/sci-fi-sounds
+"Sirens and Alarm Noise" - aquinn - https://opengameart.org/content/sirens-and-alarm-noise
+"Swishes Sound Pack" - artisticdude - https://opengameart.org/content/swishes-sound-pack
+"Various Sound Effects" - laleksic - https://opengameart.org/content/various-sound-effects
+"wind1" - Luke.RUSTLTD - https://opengameart.org/content/wind1

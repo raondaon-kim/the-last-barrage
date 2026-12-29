@@ -2,7 +2,7 @@
 // 그림은 cel.js가, 파편은 particles.js가 그린다. 규칙 계산은 이미 끝나 있고 여기서는 결과를 보여 주기만 한다
 (function (root) {
   'use strict';
-  const { $, el, pic, Snd, Settings, ready, ahead, calm } = root.UI, D = root.Data, Cel = root.Cel, { W, H, INK, FR, rnd, text, taper } = Cel;
+  const { $, el, pic, Snd, Settings, ready, ahead, calm, Bmp } = root.UI, D = root.Data, Cel = root.Cel, { W, H, INK, FR, rnd, text, taper } = Cel;
 
   /* ───────── 기체마다 쓰는 동작: [그림, 칸 번호] ───────── */
   const cyc = n => [0, 1, 2, 3].map(i => [n, i]);
@@ -227,12 +227,12 @@
     const foe = A.side === 'e' ? A : B; if (!fast && no === 0 && (foe.u.boss || foe.u.pilot === 'chase') && !w.joint && !seen['vs' + foe.u.id]) { seen['vs' + foe.u.id] = 1; await faceOff(A, B); flash(0.8, 120); }
     // 준비: 공격하는 쪽
     const K = a.kit, dx = a.h * 0.42; pose(a, ['idle', 0]); if (!fast) idle(a); { const z0 = zoom(a.h, 500), z1 = zoom(a.h, 540); camTo({ x: a.x + dx * 0.8, y: level(z0, 700), z: z0, r: 0.02 }, 0); camTo({ x: a.x + dx, y: level(z1, 706), z: z1, r: 0 }, 1300, 'out'); } if (!w.fin || fast) line(A.u, A.bust, q, A.side); const name = w.name; sc.draws.push(g => { if (sc.insert || sc.pilot || sc.gone) return; const right = A.side === 'p', x = right ? W - 60 : 60, al = right ? 'right' : 'left'; if (tag) text(tag, x, 214, 38, { align: al, w: 11, fill: '#FFD45A' }); text(name, x, tag ? 276 : 236, 58, { align: al, w: 15, skew: -0.08 }); });
-    Snd.play('step'); if (no === 0 || !fast) await hold(fast ? 380 : no === 0 ? 420 : 300); pose(a, K.ready); a.idleNo = 0; a.vib = 0; a.sy = 0.96; Snd.play('clank'); await tween(150, e => { a.sy = 0.96 + 0.04 * e; }, 'back'); if (!fast && !w.fin) idle(a); await hold(fast ? 200 : w.fin ? 60 : no === 0 ? 480 : 380); a.idleNo = 0; a.vib = 0; a.sy = 1;
+    Snd.play('step'); if (no === 0 || !fast) await hold(fast ? 300 : no === 0 ? 330 : 200); pose(a, K.ready); a.idleNo = 0; a.vib = 0; a.sy = 0.96; Snd.play('clank'); await tween(150, e => { a.sy = 0.96 + 0.04 * e; }, 'back'); if (!fast && !w.fin) idle(a); await hold(fast ? 150 : w.fin ? 60 : no === 0 ? 330 : 240); a.idleNo = 0; a.vib = 0; a.sy = 1;
     if (!w.fin && !fast && (st.crit || (w.heavy && A.pilot === 'echo'))) { sc.band = null; await pilotCut(A, st, q); } sc.band = null; sc.gone = 1;
     if (w.joint) await FIN.joint(a, d, st, w); else if (w.fin) await (FIN[w.fx] || FIN.show)(a, d, st, w, q); else await (near ? melee : HOW[w.fx] || gun)(a, d, st, w); sc.speed = null; sc.focus = null; sc.front = 0;
     // 뒷모습: 맞은 쪽의 한마디
     if (st.shown) return; if (st.kill) { await (st.soft ? halted : wreck)(d); } else if (st.down) await knockedOut(d); d.p.u.show = st.to; if (over() && st.down) pose(d, d.kit.down);
-    if (!over() && !fast) { const DQ = quo(B.u); if (st.kill && Q.kill && !w.fin && !st.soft) { line(A.u, A.bust, pick(Q.kill, st.dmg), A.side); await hold(1050); } else if (!st.kill && !st.down && !B.u.still) { const t = st.hit ? DQ.hit : DQ.miss; if (t && t.length) { line(B.u, B.bust, pick(t, st.dmg + no), B.side); { const z1 = zoom(d.h, 460); camTo({ x: d.x - 20, y: level(z1, 700), z: z1, r: 0 }, 500, 'out'); } await hold(1050); } else await hold(420); } else await hold(260); } else if (!over()) await hold(240);
+    if (!over() && !fast) { const DQ = quo(B.u); if (st.kill && Q.kill && !w.fin && !st.soft) { line(A.u, A.bust, pick(Q.kill, st.dmg), A.side); await hold(820); } else if (!st.kill && !st.down && !B.u.still) { const t = st.hit ? DQ.hit : DQ.miss; if (t && t.length) { line(B.u, B.bust, pick(t, st.dmg + no), B.side); { const z1 = zoom(d.h, 460); camTo({ x: d.x - 20, y: level(z1, 700), z: z1, r: 0 }, 500, 'out'); } await hold(820); } else await hold(300); } else await hold(200); } else if (!over()) await hold(200);
   }
 
   /* ───────── 재생 ───────── */
@@ -246,8 +246,10 @@
   function fetchFor(units, lk, bustOf) {
     if (Settings.cutin === 'off') return; setPlace(lk); const out = placePics(), us = units.map(u => [u, u.img || (D.MECHS[u.mech] || {}).img || 'none']);
     for (const [u, im] of us) { const b = bustOf(u); unitPics({ img: im, bust: b, cock: u.pilot ? cockpit(u.pilot, b || u.pilot) : '' }, out); } for (const [u, im] of us) for (const w of u.weapons || []) weaponPics(w, im, out);
-    return ahead('battle', [...out].filter(k => { const [d, n] = k.split('/'); return has(d, n); }));
+    const all = [...out].filter(k => { const [d, n] = k.split('/'); return has(d, n); }), mine = new Set(us.filter(([u]) => u.side === 'p').map(([, im]) => im)), first = all.filter(k => /^(fx|bt)\//.test(k) || (k.startsWith('pose/') && mine.has(k.slice(5, k.lastIndexOf('_')))));
+    return ahead('battle', all).then(() => Bmp.load(first)).then(() => Cel.dress(coats(us.filter(([u]) => u.side === 'p').map(([u, im]) => ({ img: im, color: u.color })))));
   }
+  const coats = us => us.filter(u => u.color).flatMap(u => Object.keys(FR.pose).filter(k => k.slice(0, k.lastIndexOf('_')) === u.img).map(k => [k, u.color]));
   function needs(res) {
     const out = placePics();
     for (const p of Object.values(P)) unitPics(p, out); for (const s of res.steps) weaponPics(P[s.a].u.weapons.find(x => x.id === s.w), P[s.a].img, out);
@@ -258,7 +260,7 @@
     for (const id of [...new Set(res.steps.flatMap(s => { const w = S.units.find(x => x.id === s.a).weapons.find(x => x.id === s.w); return [s.a, s.d, ...(w && w.joint ? [w.mate.id] : [])]; }))]) { const u = S.units.find(x => x.id === id), b = bustOf(u); P[id] = { u: { ...u, show: before[id], lag: before[id] }, side: u.side === 'e' ? 'e' : 'p', img: u.img || (D.MECHS[u.mech] || {}).img || 'none', bust: b, pilot: u.pilot, cock: u.pilot ? cockpit(u.pilot, b || u.pilot) : '', color: u.color, boss: u.boss && u.pilot === 'requis', paint: [] }; }
     const tap = () => { skipOne = true; }, key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { skipOne = true; if (e.key === 'Escape') skipAll = true; } } }; addEventListener('keydown', key, true); const arm = setTimeout(() => host.addEventListener('click', tap), 160);
     try {
-      await ready(needs(res)); sc = Object.assign(Cel.blank(), { look, place }); Cel.use(cv.getContext('2d'), sc); clock.waiters = []; if (!clock.manual) { clock.last = performance.now(); cancelAnimationFrame(clock.raf); clock.raf = requestAnimationFrame(loop); }
+      const L = needs(res); await ready(L); await Promise.all([Bmp.load(L), Cel.dress(coats(Object.values(P)))]); sc = Object.assign(Cel.blank(), { look, place }); Cel.use(cv.getContext('2d'), sc); clock.waiters = []; if (!clock.manual) { clock.last = performance.now(); cancelAnimationFrame(clock.raf); clock.raf = requestAnimationFrame(loop); }
       for (let i = 0; i < res.steps.length && !skipAll; i++) { await strike(res.steps[i], i); P[res.steps[i].d].u.show = res.steps[i].to; }
     } catch (e) { console.error('전투 장면을 그리지 못했다', e); } // 연출이 실패해도 전투는 이어진다
     cancelAnimationFrame(clock.raf); clearTimeout(arm); removeEventListener('keydown', key, true); host.classList.add('out'); await new Promise(r => setTimeout(r, 160)); host.remove();

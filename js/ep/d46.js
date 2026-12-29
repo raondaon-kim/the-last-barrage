@@ -105,7 +105,12 @@ Kit.add('d46', {
 ~ ridge_pile 4 0 1.12 0 0 1.05 dusk
 ^ d46a wide 50 50 1.03
 []
-파일드라이버는 아직 그 능선에 서 있다. 옆에 말뚝이 한 줄로 박혀 있다. 세어 보면 여덟 개다. 여덟 번째는 반만 들어가 있다.`,
+파일드라이버는 아직 그 능선에 서 있다. 옆에 말뚝이 한 줄로 박혀 있다. 
+#if teach=yes
+세어 보면 여섯 개다. 일곱 번째는 구멍만 파여 있다.
+#else
+세어 보면 여덟 개다. 여덟 번째는 반만 들어가 있다.
+#end`,
   battle: {
     look: 'plateau', ground: 'gd46', base: ',', music: 'elegy', item: 'coltnote',
     map: [

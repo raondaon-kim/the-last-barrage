@@ -48,11 +48,11 @@ Kit.add('w49', {
 리드에게
 잘 지내냐. 나는
 >>
-<<letter 일곱째. 조약 87년 10월
+<<letter 일곱째. 조약 89년 3월
 리드에게
 오늘 훈장을 받았다. 네가 나한테 물었을 때 내가 바로
 >>
-<<letter 열두째. 조약 88년 5월
+<<letter 열두째. 조약 89년 6월
 리드에게
 #if bridge=with
 왼발부터라고 한 게 너였는지 나였는지
@@ -201,7 +201,7 @@ Kit.add('w49', {
 *체이스: 이번엔 내가 먼저야. 안 그래?
 에코: 걔 엔진 소리, 떨려. 추워서 떠는 소리 아니야.`,
     goal: S => ['체이스의 물음에 대답해서 마음을 네 번 흔든다', '리드가 세 칸 안에 있어야 말이 들린다. 우리가 먼저 공격한 차례에는 대답할 수 없다. 에코는 숨소리를 듣고, 퀼은 편지를 읽는다. 체이스의 HP가 25%가 되거나 해가 뜨면 말은 끝난다'],
-    result: S => ({ parts: S.flags.chaseLive === 'yes' ? 7 : 3, note: S.flags.chaseLive === 'yes' ? `틀린 대답 ${S.flags.wrong || 0}번` : '말이 끝나기 전에 끝났다', flags: { chaseLive: S.flags.chaseLive || 'no' } }),
+    result: S => ({ parts: S.flags.chaseLive === 'yes' ? 7 : 3, note: S.flags.chaseLive === 'yes' ? `틀린 대답 ${S.flags.wrong || 0}번` : '말이 끝나기 전에 끝났다', dead: S.flags.chaseLive === 'yes' ? [] : ['chase'], flags: { chaseLive: S.flags.chaseLive || 'no' } }),
     outro: S => S.flags.chaseLive === 'yes' ? `
 *체이스: …그만하자.
 리드: 응.
