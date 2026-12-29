@@ -8,7 +8,7 @@
 
   const SKEY = 'lastbarrage.settings', GKEY = 'lastbarrage.save';
   const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch (e) { return { ...d }; } };
-  const Settings = load(SKEY, { sound: 0.7, music: 0.5, cutin: 'on', speed: 1, auto: 'ask', text: 'fast', read: 'hand' });
+  const Settings = load(SKEY, { sound: 0.7, music: 0.5, cutin: 'on', light: 'on', speed: 1, auto: 'ask', text: 'fast', read: 'hand' });
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(Settings)); } catch (e) { } };
   // 이어하기 한 칸, 손으로 저장하는 세 칸, 갈림길 한 칸. 지나온 화의 목록은 저장을 지워도 남는다
   const Store = {

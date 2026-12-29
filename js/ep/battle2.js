@@ -35,20 +35,20 @@
   const hears = (S, u) => open(S).filter(s => C.dist(s, u) <= s.r - (S.diff === 'story' ? 1 : 0)).sort((a, b) => C.dist(a, u) - C.dist(b, u))[0];
 
   const intro = () => [
-    say('reed', '창문이 여섯 개예요. 담요가 모자라지는… 않겠네요.'), say('grant', '엔진부터 덮으십시오, 소위님. 식는 소리가 제일 멀리 갑니다.'),
+    say('grant', '적은 세 대입니다. 날이 밝기 전, 새벽 4시 반쯤이면 돌아갈 겁니다.'), say('reed', '창문 여섯 개로 불빛이 새고 있어요. 담요로 다 막아야 해요!'), say('grant', '엔진부터 덮으십시오. 소리가 가장 멀리 들립니다. 들키면 싸울 수밖에 없습니다.'),
     { t: 'note', text: '사람을 창이나 엔진 옆으로 옮기고 "덮는다"를 고른다. 벽에 붙어 있으면 들키지 않는다' },
   ];
   function turn(S) {
     const ev = [], f = S.flags;
-    if (S.turn === 2) ev.push(say('ollie', '저는 보급창 소속인데 이런 것도 하나요?'), say('grant', '오늘은 하네.'));
-    if (S.turn === 3) ev.push(say('echo', '저쪽 무전이 잡혀. 생존자를 확인하래. 계속 그 말만 해.', 'down'), say('reed', '뭐라고 대답하면 돼?'), say('echo', '안 하면 돼.', 'down'));
+    if (S.turn === 2) ev.push(say('ollie', '저는 보급병이라 이런 건 처음이에요!'), say('grant', '잘하고 있습니다. 창문을 하나씩 막으십시오.'));
+    if (S.turn === 3) ev.push(say('echo', '적 무전이 들려. 생존자를 찾으면 바로 보고하래.', 'down'), say('reed', '들키면 우리도 끝이라는 거네.'), say('echo', '응. 불빛이랑 소리를 빨리 막자.', 'down'));
     if (S.turn === 5) {
       const w = S.src.find(s => s.id === 'w2'), e = S.src.find(s => s.id === (S.src.find(q => q.id === 'e1').rider ? 'e2' : 'e1')); const blew = [w, e].filter(s => s.covered && !s.rider); blew.forEach(s => { s.covered = false; });
-      ev.push(radio('정찰병', '막사가 있던 자리다. 신발이 있다. 줄이 맞춰져 있다.'), radio('정찰대장', '사람은?'), radio('정찰병', '…신발만 있다.'));
-      if (blew.length) ev.push({ t: 'wind', ids: blew.map(s => s.id) }, say('ollie', `바람에 담요가 날아갔어요! ${blew.map(s => s.name).join(', ')}요!`));
+      ev.push(radio('정찰병', '여기가 막사 자리입니다. 구덩이뿐입니다.'), radio('정찰대장', '살아남은 사람은?'), radio('정찰병', '…없습니다. 전부 젊은 훈련생이었나 봅니다.'));
+      if (blew.length) ev.push({ t: 'wind', ids: blew.map(s => s.id) }, say('ollie', `바람에 담요가 날아갔어요! ${blew.map(s => s.name).join(', ')}, 다시 덮어야 해요!`));
     }
-    if (S.turn === 7 && S.diff !== 'story') { const w = S.src.find(s => s.id === 'w6'); if (w.covered) { w.covered = false; ev.push({ t: 'wind', ids: ['w6'] }, say('grant', '남쪽 창입니다. 뛰십시오.', 'stern')); } }
-    if (S.turn === 8) ev.push(say('echo', f.found ? '하늘이 밝아져. 조금만 더.' : '멀어진다. 한 대. 두 대. …세 대.', 'down'), say('reed', f.found ? '조금만. 조금만 더요.' : '끝난 거… 맞죠?'));
+    if (S.turn === 7 && S.diff !== 'story') { const w = S.src.find(s => s.id === 'w6'); if (w.covered) { w.covered = false; ev.push({ t: 'wind', ids: ['w6'] }, say('grant', '남쪽 창의 담요가 떨어졌습니다. 빨리 다시 덮으십시오!', 'stern')); } }
+    if (S.turn === 8) ev.push(say('echo', f.found ? '곧 해가 떠. 조금만 더 버텨!' : '엔진 소리가 멀어져. 세 대 다 돌아가고 있어.', 'down'), say('reed', f.found ? '남은 적만 막으면 돼!' : '안 들켰다… 살았어!'));
     return ev;
   }
 
@@ -57,7 +57,7 @@
     if (!u.quiet) return null;
     const ev = [], sp = S.diff === 'hard' ? 4 : 3;
     let goal = u.heard && S.src.find(s => s.id === u.heard && !s.covered);
-    if (u.heard && !goal) { ev.push(radio('정찰병', '…바람인가. 다시 돈다.')); u.heard = null; }
+    if (u.heard && !goal) { ev.push(radio('정찰병', '잘못 봤나. 순찰을 계속한다.')); u.heard = null; }
     if (!goal) { const h = hears(S, u); if (h) { goal = h; u.heard = h.id; } }
     const path = [{ x: u.x, y: u.y }]; let left = sp;
     const step = t => {
@@ -83,8 +83,8 @@
   }
   function expose(S, u, by) {
     if (!u.quiet) return []; u.quiet = 0; u.heard = null; S.flags.found++;
-    const ev = [{ t: 'found', id: u.id }, { t: 'say', who: 'scout', text: `여기 있다! ${by}!` }];
-    if (S.flags.found === 1) ev.push(say('reed', '그냥 가. 제발. 우리도 안 쏠게. 제발 좀.', 'shout'), say('grant', '타십시오, 소위님. 저쪽은 그냥 가지 않습니다.', 'stern'));
+    const ev = [{ t: 'found', id: u.id }, { t: 'say', who: 'scout', text: `찾았다! 여기 사람이 있다! (들킨 곳: ${by})` }];
+    if (S.flags.found === 1) ev.push(say('reed', '들켰어! 어떡하지?', 'shout'), say('grant', '훈련기에 타십시오, 소위님! 창고를 지켜야 합니다!', 'stern'));
     return ev;
   }
 
@@ -112,24 +112,24 @@
   function moved(S, u) { const s = S.src.find(q => q.mech === u.id && q.rider); if (s) { s.x = u.x; s.y = u.y; } return []; }
   function fought(S, res) {
     const ev = [];
-    for (const s of res.steps) { const d = S.units.find(u => u.id === s.d); if (d.quiet) ev.push(...expose(S, d, '노란 기체')); if (s.kill && d.side === 'e') ev.push(say('echo', '무전이 하나 꺼졌어.', 'down')); }
+    for (const s of res.steps) { const d = S.units.find(u => u.id === s.d); if (d.quiet) ev.push(...expose(S, d, '노란 기체')); if (s.kill && d.side === 'e') ev.push(say('echo', '한 대 쓰러뜨렸어!', 'down')); }
     return ev;
   }
   const hostile = S => S.units.filter(u => C.alive(u) && u.side === 'e' && !u.quiet);
   function check(S) {
     const h = S.units.find(u => u.id === 'house'); if (h.hp <= 0) return { lose: '소금 창고가 무너졌다' };
-    if (S.units.some(u => u.side === 'p' && !u.foot && !u.gone && u.hp <= 0)) return { lose: '훈련기가 쓰러졌다' };
+    if (S.units.some(u => u.side === 'p' && !u.foot && !u.gone && u.hp <= 0)) return { lose: '훈련기가 파괴되었다' };
     return S.turn > 8 && !hostile(S).length ? { win: true } : null;
   }
   function goal(S) {
     const n = open(S).length;
-    return { main: S.turn > 8 ? '남은 정찰병을 막는다' : '새벽까지 여덟 턴을 들키지 않고 버틴다', sub: hostile(S).length ? '들킨 만큼만 싸운다. 창고를 지킨다' : '정찰병은 새는 곳을 느끼면 다가온다. 벽에 붙은 사람은 들키지 않는다',
+    return { main: S.turn > 8 ? '남은 정찰병을 막는다' : '8턴 동안 적에게 들키지 않고 버틴다', sub: hostile(S).length ? '들킨 적은 싸워서 막는다. 창고가 부서지면 진다' : '적은 불빛과 소리가 나는 곳으로 온다. 담요로 창과 엔진을 덮는다',
       hud: [{ k: '시각', v: T0[Math.min(S.turn, 8) - 1] }, { k: '새는 곳', v: n }, { k: '담요', v: `${47 - S.flags.used}장` }] };
   }
   const marks = S => S.src.map(s => ({ x: s.x, y: s.y, r: s.r - (S.diff === 'story' ? 1 : 0), kind: s.kind, covered: s.covered, rider: s.rider, id: s.id, mech: s.mech }));
   function result(S) {
     const lost = S.units.filter(u => u.side === 'e' && u.hp <= 0).length, f = S.flags.found;
-    return { parts: f ? 2 : 5, note: f ? `정찰병 ${D.hangul(f)} 명에게 들켰다.` : '한 번도 들키지 않았다.', flags: { ep2found: f, ep2lost: lost } };
+    return { parts: f ? 2 : 5, note: f ? `적 정찰병 ${f}명에게 들켰지만 창고를 지켰다.` : '한 번도 들키지 않았다!', flags: { ep2found: f, ep2lost: lost } };
   }
   const props = [{ img: 'warehouse', x: 5, y: 3, w: 5, h: 3 }, { img: 'truck', x: 11, y: 4, w: 2, h: 2, soft: 1 }];
   const api = { id: 2, look: 'night', music: 'night', MAP, props, create, intro, turn, enemyUnit, menu, act, moved, fought, check, goal, marks, result, hostile, open, shade };

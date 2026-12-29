@@ -8,9 +8,9 @@
   async function wall(c) {
     const { WALL, REED } = root.Stories[1]; const w = el('div', 'wall hand'), sheet = el('div', 'planks'); w.append(sheet);
     WALL.forEach(([n, t, h], i) => { const e = el('button', 'scr h' + h, `<span>${esc(t)}</span>`); e.style.setProperty('--r', ((i * 37) % 7 - 3) * 0.7 + 'deg'); e.style.setProperty('--up', ((i * 53) % 23) + 'px'); e.title = n; e.onclick = () => { w.querySelectorAll('.scr.on').forEach(x => x.classList.remove('on')); e.classList.add('on'); who.textContent = n; seen.add(n); count.textContent = `${seen.size} / 46`; Snd.play('click'); }; sheet.append(e); });
-    const bar = el('div', 'wallbar'), who = el('b', '', '벽의 글을 눌러 보면 누가 썼는지 나온다'), count = el('span', '', '0 / 46'), seen = new Set(), go = el('button', 'act', '리드의 줄을 적는다'); bar.append(who, count, go); w.append(bar); c.over.append(w);
+    const bar = el('div', 'wallbar'), who = el('b', '', '벽의 글을 눌러 보면 누가 썼는지 나온다'), count = el('span', '', '0 / 46'), seen = new Set(), go = el('button', 'act', '리드도 한마디 적는다'); bar.append(who, count, go); w.append(bar); c.over.append(w);
     let drag = null; sheet.addEventListener('pointerdown', e => { drag = { x: e.clientX, l: sheet.scrollLeft }; }); addEventListener('pointerup', () => { drag = null; }); sheet.addEventListener('pointermove', e => { if (drag && e.pointerType === 'mouse') sheet.scrollLeft = drag.l - (e.clientX - drag.x); });
-    c.line('narr st', '벽에는 마흔여섯 줄이 있었다. 옆으로 끌면 더 보인다.'); await click(go);
+    c.line('narr st', '벽에 훈련생 46명이 쓴 글이 있다. 옆으로 끌면 더 보인다.'); await click(go);
     go.remove(); who.textContent = '무엇이라고 적을까'; count.textContent = ''; const list = el('div', 'picks'); bar.append(list);
     const pick = await new Promise(r => { for (const q of REED) { const b = el('button', 'scr h0 pick', esc(q.text)); b.onclick = () => r(q); list.append(b); } });
     c.save.flags.wall = pick.id; bar.remove(); const mine = el('div', 'scr h0 mine', ''); sheet.append(mine); sheet.scrollTo({ left: sheet.scrollWidth, behavior: 'smooth' });
@@ -23,25 +23,25 @@
     const ROW = [[33.5, 4.7], [39.6, 5.5], [47, 6.4], [55.6, 7.4], [65.6, 8.6]];
     const put = i => { const r = Math.floor(i / 9), k = i % 9, [y, wd] = ROW[r], e = el('img', 'blk'); e.src = 'assets/prop/blanket.webp'; e.alt = ''; e.style.cssText = `left:${57 + (k - 4) * wd * 1.14}%;top:${y}%;width:${wd}%`; layer.append(e); Snd.play('cloth'); return e; };
     const call = n => { yell.textContent = n; yell.classList.remove('pop'); void yell.offsetWidth; yell.classList.add('pop'); };
-    put(0); let e = c.line('say'); e.append(el('b', '', '리드')); await c.type(e, '여기는 누구야?'); await Press.wait(); e = c.line('say names'); e.append(el('b', '', '에코')); const roll = el('span'); e.append(roll); roll.textContent = '애비.'; call('애비');
+    put(0); let e = c.line('say'); e.append(el('b', '', '리드')); await c.type(e, '첫 번째 담요는 누구 자리로 할까?'); await Press.wait(); e = c.line('say names'); e.append(el('b', '', '에코')); const roll = el('span'); e.append(roll); roll.textContent = '애비.'; call('애비');
     const btn = el('button', 'act lay', '다음 장을 편다'); c.over.append(btn); const hint = el('div', 'hint', '누르고 있으면 계속 편다'); c.over.append(hint);
     // 누르고 있으면 계속 편다
     let held = false, tap = 0; const down = ev => { if (ev.target === btn || ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); if (!ev.repeat) { held = true; tap++; } } }, up = () => { held = false; }; btn.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('keydown', down); addEventListener('keyup', up);
     const next = async fast => { const t0 = performance.now(); while (!c.isSkipped()) { if (tap > 0) { tap = 0; return; } if (held && performance.now() - t0 > fast) return; await new Promise(r => setTimeout(r, 30)); } };
     const lay = async (i, fast) => { await next(fast); if (c.isSkipped()) return null; const b = put(i); call(NAMES[i]); roll.textContent += ' ' + NAMES[i] + '.'; c.col.scrollTop = c.col.scrollHeight; return b; };
     const pause = async f => { held = false; tap = 0; btn.hidden = hint.hidden = true; await f(); btn.hidden = hint.hidden = false; tap = 0; };
-    for (let i = 1; i < 22 && !c.isSkipped(); i++) { await lay(i, i < 4 ? 260 : 130); if (i === 2) await pause(async () => { await c.type(c.line('narr'), '담요와 담요 사이는 막사의 침대 사이만큼 떨어져 있었다. 그러자고 말한 사람은 없었다.'); await Press.wait(); }); }
+    for (let i = 1; i < 22 && !c.isSkipped(); i++) { await lay(i, i < 4 ? 260 : 130); if (i === 2) await pause(async () => { await c.type(c.line('narr'), '두 사람은 막사의 침대 순서대로 담요를 폈다. 에코가 이름을 하나씩 불렀다.'); await Press.wait(); }); }
     if (c.isSkipped()) return end();
     await next(380); const lane = put(22);
     await pause(async () => {
-      await c.type(c.line('narr'), '스물세 번째 담요 앞에서 에코는 오래 걸렸다. 모서리가 안 맞는다고 했다.'); await Press.wait(); await c.type(c.line('narr'), '맞아 있었다.'); await Press.wait(); lane.remove(); Snd.play('cloth'); await c.type(c.line('narr'), '에코는 그 담요를 걷어서 처음부터 다시 폈다.'); await wait(150); put(22); call('레인'); await Press.wait();
-      const s = c.line('say'); s.append(el('b', '', '에코')); await c.type(s, '레인.'); await Press.wait(); await c.type(c.line('narr'), '그리고 리드를 보았다.'); await Press.wait(); const q = c.line('say'); q.append(el('b', '', '에코')); await c.type(q, '할 말 없어?'); await Press.wait(); await c.type(c.line('narr'), '리드에게는 할 말이 있었다.');
-      const no = el('button', 'act', '…없어.'); c.over.append(no); await click(no); no.remove(); const a = c.line('say'); a.append(el('b', '', '리드'), document.createTextNode('…없어.')); await wait(300); const g = c.line('say'); g.append(el('b', '', '에코')); await c.type(g, '그래.'); await Press.wait(); await c.type(c.line('narr'), '에코는 스물네 번째 담요를 가지러 갔다.'); await Press.wait();
+      await c.type(c.line('narr'), '23번째 담요 앞에서 에코가 멈추었다. 레인의 자리였다.'); await Press.wait(); lane.remove(); Snd.play('cloth'); await wait(120); put(22); call('레인');
+      const s = c.line('say'); s.append(el('b', '', '에코')); await c.type(s, '레인. …어제 새벽 통신실에 있던 건 레인이었지. 당번은 너였는데.'); await Press.wait(); const q = c.line('say'); q.append(el('b', '', '에코')); await c.type(q, '리드, 나한테 할 말 없어?'); await Press.wait(); await c.type(c.line('narr'), '(내가 부탁해서 바꿨어. 레인은 나 때문에 죽었어. …말을 못 하겠다.)');
+      const no = el('button', 'act', '…없어.'); c.over.append(no); await click(no); no.remove(); const a = c.line('say'); a.append(el('b', '', '리드'), document.createTextNode('…없어.')); await wait(300); const g = c.line('say'); g.append(el('b', '', '에코')); await c.type(g, '…그래. 말하고 싶어지면 말해 줘.'); await Press.wait();
     });
     e = c.line('say names'); e.append(el('b', '', '에코')); e.append(roll); roll.textContent = '';
     for (let i = 23; i < 44 && !c.isSkipped(); i++) await lay(i, 130);
     if (c.isSkipped()) return end();
-    await pause(async () => { await c.type(c.line('narr'), '마지막 자리는 체이스의 것이었다. 리드는 체이스가 무전으로 먼저 가라고 했다고 말했다. 자기가 들었다고 했다.'); await Press.wait(); await c.type(c.line('narr'), '에코는 소금을 네 개 골라 왔다.'); await Press.wait(); });
+    await pause(async () => { const z = c.line('say'); z.append(el('b', '', '리드')); await c.type(z, '마지막은 체이스 자리야. 우리 보고 먼저 가라고 하고 자기는 못 나왔어.'); await Press.wait(); });
     await next(380); if (!c.isSkipped()) { put(44); call('체이스'); await wait(420); } end();
     function end() { btn.remove(); hint.remove(); yell.remove(); btn.removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', down); removeEventListener('keyup', up); }
   }
@@ -50,14 +50,14 @@
   // 3화 앞: 등대 일지를 뒤로 넘긴다
   async function log(c) {
     const L = root.Stories[3].LOG; let i = 0; const b = el('div', 'logbook hand', '<div class="lb-in"></div><div class="lb-nav"><button class="act back">더 옛날로</button><button class="act fwd">더 요즘으로</button><button class="act logshut">일지를 덮는다</button></div>'); c.over.append(b); const inn = b.querySelector('.lb-in'), back = b.querySelector('.back'), fwd = b.querySelector('.fwd');
-    c.line('narr st', '등대 일지. 날마다 한 줄씩 적혀 있다.'); const draw = () => { inn.innerHTML = leaf(L[i], i === L.length - 1); back.disabled = i === L.length - 1; fwd.disabled = i === 0; }; draw(); back.onclick = () => { i++; draw(); Snd.play('page'); }; fwd.onclick = () => { i--; draw(); Snd.play('page'); };
+    c.line('narr st', '등대 일지. 바다가 없어져서 날마다 "지나간 배 없음"이라고 적혀 있다.'); const draw = () => { inn.innerHTML = leaf(L[i], i === L.length - 1); back.disabled = i === L.length - 1; fwd.disabled = i === 0; }; draw(); back.onclick = () => { i++; draw(); Snd.play('page'); }; fwd.onclick = () => { i--; draw(); Snd.play('page'); };
     await click(b.querySelector(".logshut")); Snd.play('page'); c.clearOver();
   }
   // 3화 뒤: 한 줄을 더 적는다
   async function logwrite(c) {
     const b = el('div', 'logbook tilt hand', `<div class="lb-in">${leaf(['조약 87년 5월 2일', '맑음', '', ''])}</div><div class="lb-nav"><button class="act w">적는다</button></div>`); c.over.append(b); const lt = b.querySelectorAll('.lt'), w = b.querySelector('.w');
     const put = async (e, t) => { for (const ch of t) { e.textContent += ch; if (ch !== ' ') Snd.play('pencil'); await wait(26); } };
-    await click(w); w.hidden = true; await put(lt[0], '지나간 배 없음.'); await wait(250); await c.type(c.line('narr'), '에이머스는 연필을 내려놓았다. 연필이 굴러갔다. 주워서 다시 쥐었다.'); w.hidden = false; await click(w); w.remove(); await put(lt[1], '등대가 걸었음.'); await wait(300); b.classList.remove('hand'); await Press.wait();
+    await click(w); w.hidden = true; await put(lt[0], '지나간 배 없음.'); await wait(250); const m = c.line('say'); m.append(el('b', '', '에이머스')); await c.type(m, '그리고… 오늘은 한 줄 더 적자.'); w.hidden = false; await click(w); w.remove(); await put(lt[1], '등대가 걸었음. 탤리가 마을을 지켰음.'); await wait(300); b.classList.remove('hand'); await Press.wait();
   }
   /* ───────── 여러 화가 함께 쓰는 손장면 ───────── */
   // 하나씩 눌러 본다. args: [모양, 배경?]  rows: '앞면 | 뒷면(본문 한 줄)'  모양: cards(뒤집는 종이) names(이름 줄) items(물건)

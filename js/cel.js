@@ -89,7 +89,7 @@
   }
   // 한 점으로 모이는 집중선
   function focusLines(f) {
-    if (!f || f.k <= 0) return; const n = Math.floor(sc.t / 83), N = f.n || 46, [cx, cy] = f.at || [W / 2, H / 2]; g.fillStyle = f.c || INK; for (let i = 0; i < N; i++) { const a = (i + rnd(i + n * 3) * 0.8) / N * 6.283, r = (f.r || 330) * (0.85 + rnd(i * 7 + n) * 0.6) / Math.max(0.2, f.k), R = 1150, w = 0.006 + rnd(i * 5 + n) * 0.028; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 1.25, cy + Math.sin(a) * r * 0.8); g.lineTo(cx + Math.cos(a - w) * R, cy + Math.sin(a - w) * R); g.lineTo(cx + Math.cos(a + w) * R, cy + Math.sin(a + w) * R); g.closePath(); g.fill(); }
+    if (!f || f.k <= 0) return; const n = Math.floor(sc.t / 83), N = f.n || 46, [cx, cy] = f.at || [W / 2, H / 2]; g.fillStyle = f.c || INK; for (let i = 0; i < N; i++) { const a = (i + rnd(i + n * 3) * 0.8) / N * 6.283, r = (f.r || 330) * (0.85 + rnd(i * 7 + n) * 0.6) / Math.max(0.2, f.k), R = 2300, w = 0.006 + rnd(i * 5 + n) * 0.028; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 1.25, cy + Math.sin(a) * r * 0.8); g.lineTo(cx + Math.cos(a - w) * R, cy + Math.sin(a - w) * R); g.lineTo(cx + Math.cos(a + w) * R, cy + Math.sin(a + w) * R); g.closePath(); g.fill(); }
   }
   function yellowLine() { const l = sc.line; if (!l) return; const y0 = 16, y1 = 44; g.fillStyle = '#F0B429'; g.beginPath(); const x0 = l.x0, x1 = l.x1; g.moveTo(x0, y0); for (let i = 1; i <= 14; i++) g.lineTo(x0 + (x1 - x0) * i / 14, y0 + rnd(i) * 3); g.lineTo(x1 + 34, (y0 + y1) / 2); g.lineTo(x1, y1); for (let i = 13; i >= 0; i--) g.lineTo(x0 + (x1 - x0) * i / 14, y1 + rnd(i + 30) * 4); g.closePath(); g.fill(); g.fillStyle = '#C98A1E'; for (let i = 0; i < 14; i++) if (i % 2) g.fillRect(x0 + (x1 - x0) * i / 14, y1 - 6, (x1 - x0) / 18, 5); }
   function beam() { const b = sc.beam; if (!b || b.k <= 0) return; const n = Math.floor(sc.t / 83) % 2, w = b.w * b.k, L = b.len; g.fillStyle = '#F4D35E'; g.beginPath(); g.moveTo(b.x, b.y - 26); g.lineTo(b.x + L, b.y2 - w - n * 16); g.lineTo(b.x + L, b.y2 + w + n * 16); g.lineTo(b.x, b.y + 26); g.fill(); g.fillStyle = '#FFF6CF'; g.beginPath(); g.moveTo(b.x, b.y - 14); g.lineTo(b.x + L, b.y2 - w * 0.66); g.lineTo(b.x + L, b.y2 + w * 0.66); g.lineTo(b.x, b.y + 14); g.fill(); }
@@ -154,7 +154,7 @@
   function band(b) {
     const left = b.side === 'p', k = Math.min(1, b.k), y = H - 196, off = (1 - (1 - Math.pow(1 - k, 3))) * 900, i = pic('bust/' + b.face), n12 = Math.floor(sc.t / 83); g.save(); if (!left) { g.translate(W, 0); g.scale(-1, 1); } g.translate(-off, 0);
     const poly = (p, q) => { g.beginPath(); g.moveTo(-20, y - p); g.lineTo(1080 + q, y - p); g.lineTo(1010 + q, H + 10); g.lineTo(-20, H + 10); g.closePath(); }; poly(12, 26); g.fillStyle = INK; g.fill(); poly(6, 16); g.fillStyle = left ? '#F0B429' : '#C4563C'; g.fill(); poly(0, 0); g.fillStyle = left ? '#3F4569' : '#6B322A'; g.fill(); g.save(); g.beginPath(); g.moveTo(-20, 330); g.lineTo(520, 330); g.lineTo(420, H + 10); g.lineTo(-20, H + 10); g.clip(); if (i.ok) { const h = 640, w = h * i.width / i.height; g.drawImage(i, 215 - w / 2, y - 178 + (b.talk && n12 % 4 < 2 ? 3 : 0), w, h); } g.restore(); g.restore();
-    const a = left ? 'left' : 'right', x = left ? 440 - off : W - 440 + off; text(b.name, x, y + 52, 27, { align: a, w: 7, fill: left ? '#FFD978' : '#F5B9A6' }); let s = b.q; if (b.talk) { const n = Math.floor((sc.t - b.t0) / 38); s = [...b.q].slice(0, n).join(''); } let size = 46; g.font = `700 ${size}px "Plex", sans-serif`; while (g.measureText(b.q).width > 620 && size > 28) { size -= 2; g.font = `700 ${size}px "Plex", sans-serif`; } if (left) text(s, x, y + 118, size, { align: a, w: 10 }); else { const full = g.measureText(b.q).width; text(s, x - full, y + 118, size, { align: 'left', w: 10 }); }
+    const a = left ? 'left' : 'right', x = left ? 440 - off : W - 440 + off; text(b.name, x, y + 52, 27, { align: a, w: 7, fill: left ? '#FFD978' : '#F5B9A6' }); let s = b.q; if (b.talk) { const n = Math.floor((sc.t - b.t0) / 11); s = [...b.q].slice(0, n).join(''); } let size = 46; g.font = `700 ${size}px "Plex", sans-serif`; while (g.measureText(b.q).width > 620 && size > 28) { size -= 2; g.font = `700 ${size}px "Plex", sans-serif`; } if (left) text(s, x, y + 118, size, { align: a, w: 10 }); else { const full = g.measureText(b.q).width; text(s, x - full, y + 118, size, { align: 'left', w: 10 }); }
   }
 
   // 비와 눈: 앞쪽에 몇 줄만 그어 준다
@@ -168,7 +168,8 @@
   /* ───────── 한 장 그리기 ───────── */
   function render() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.textBaseline = 'alphabetic';
-    if (sc.panels) { panels(sc.panels); return finish(); } if (sc.pilot) { pilot(sc.pilot); return finish(); } if (sc.insert) { insert(sc.insert); return finish(); }
+    if (sc.cut2d) { sc.cut2d(g); return finish(); } if (sc.panels) { panels(sc.panels); return finish(); } if (sc.pilot) { pilot(sc.pilot); return finish(); } if (sc.insert) { insert(sc.insert); return finish(); }
+    if (sc.gl && root.Lumen && root.Lumen.ready()) return lit();
     const n24 = Math.floor(sc.rt / 42), sh = sc.shake, qx = sh ? (n24 % 2 ? sh : -sh) : 0, qy = sh ? ((n24 % 3) - 1) * sh * 0.8 : 0, c = sc.cam, cover = 1 + Math.abs(c.r) * 1.1 + sh / 420;
     g.save(); g.translate(W / 2 + qx, H / 2 + qy); g.rotate(c.r); g.scale(cover, cover); g.translate(-W / 2, -H / 2); backdrop();
     const world = () => { g.translate(W / 2, H / 2); g.scale(c.z * sc.dir, c.z); g.translate(-c.x, -c.y); };
@@ -176,11 +177,25 @@
     front(); g.restore(); weather(); sc.fx = sc.fx.filter(e => !e.dead);
     if (sc.speed) { g.save(); if (sc.speed.v) { g.translate(W / 2, H / 2); g.rotate(sc.speed.v); g.translate(-W / 2, -H / 2); } speedLines(); g.restore(); } focusLines(sc.focus); for (const d of sc.draws) d(g); finish();
   }
+  // 빛 무대(lumen.js)로 그린 세계 위에 줄과 글자만 얹는다
+  const RELIEF = new Set((root.Assets || {}).light || []);
+  const LIT = { pic, FR, placeOf, groundPic, frontOf: s => ['salt', 'night', 'barley', 'storm'].includes(s.place) ? (s.look === 'barley' ? 'barley' : 'salt') : '', sheet: a => a.paint && a.paint.length && !a.flash ? daub(a) : sheet(a.img + '_' + a.pose[0], '', a.color), nrm: k => { const n = k.includes('/') ? k.replace('/', '_') : 'pose_' + k; if (!RELIEF.has(n)) return null; const i = pic('light/' + n); return i.ok ? i : null; } };
+  // 물감이 묻은 기체: 자국이 퍼지는 동안에만 그림을 새로 만든다
+  function daub(a) {
+    const key = a.img + '_' + a.pose[0], i = sheet(key, '', a.color), S = pic('fx/splat'), p = FR.pose[key]; if (!i.ok || !S.ok || !p) return i; const at = q => Math.min(7, Math.max(0, Math.floor((sc.t - q.t0) / 95))), id = key + a.pose[1] + a.paint.map(at).join(''); if (a.dabId === id) return a.dab;
+    const c = canvas(i.width, i.height), x = c.getContext('2d'), f = p.f[a.pose[1]], k = a.h * p.s, cw = S.width / 4, ch = S.height / 2; x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.beginPath(); x.rect(f[0], f[1], f[2], f[3]); x.clip(); x.translate(f[0] + f[4], f[1] + f[5]); x.scale(1 / k, 1 / k); for (const q of a.paint) { const n = at(q); x.drawImage(tint('splat', q.c), (n % 4) * cw, (n >> 2) * ch, cw, ch, q.x - q.r, q.y - q.r * 1.33, q.r * 2, q.r * 2.66); } c.ok = true; a.dabId = id; return (a.dab = c);
+  }
+  function lit() {
+    for (const a of sc.actors) a.lift = rise(a);
+    let c; try { c = root.Lumen.draw(sc, LIT); } catch (e) { console.warn('빛 무대를 멈추고 예전 방식으로 그린다:', e.message); sc.gl = 0; return render(); } g.drawImage(c, 0, 0, W, H); const V = root.Lumen.view(sc); if (sc.under) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); sc.under(g); g.restore(); }
+    if (sc.parts.list.length || sc.fx.length || sc.shells.length) { g.save(); g.setTransform(V.M[0], V.M[1], V.M[2], V.M[3], V.T[0], V.T[1]); const debris = pic('fx/debris'); sc.parts.draw(g, 0, debris); for (const e of sc.fx) effect(e); for (const s of sc.shells) if (s.k !== 'tracer') shell(s); sc.parts.draw(g, 1, debris); g.restore(); sc.fx = sc.fx.filter(e => !e.dead); }
+    weather(); if (sc.speed) { g.save(); if (sc.speed.v) { g.translate(W / 2, H / 2); g.rotate(sc.speed.v); g.translate(-W / 2, -H / 2); } speedLines(); g.restore(); } focusLines(sc.focus); for (const d of sc.draws) d(g); finish();
+  }
   function finish() {
     if (sc.bars > 0) { g.fillStyle = '#17161c'; g.fillRect(0, 0, W, 66 * sc.bars); g.fillRect(0, H - 66 * sc.bars, W, 67); }
     hud(); if (sc.band) band(sc.band); sc.words = sc.words.filter(w => sc.t - w.t0 < (w.ms || 1150)); if (sc.insert || sc.panels || sc.pilot) { if (sc.white > 0) whiten(); return; } for (const w of sc.words) w.v != null ? number(w) : w.draw(g, sc.t - w.t0); if (sc.white > 0) whiten(); }
   function whiten() { g.fillStyle = sc.whiteC || '#FFFFFF'; g.globalAlpha = Math.min(1, sc.white); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   const project = (x, y) => [W / 2 + sc.dir * (x - sc.cam.x) * sc.cam.z, H / 2 + (y - sc.cam.y) * sc.cam.z];
 
-  root.Cel = { W, H, INK, FR, rnd, blank, PLACES, placeOf, groundPic, use(ctx, scene) { g = ctx; sc = scene; }, render, project, spot, text, taper, dress };
+  root.Cel = { pic, W, H, INK, FR, rnd, blank, PLACES, placeOf, groundPic, use(ctx, scene) { g = ctx; sc = scene; }, render, project, spot, text, taper, dress, focusLines, speedLines };
 })(window);

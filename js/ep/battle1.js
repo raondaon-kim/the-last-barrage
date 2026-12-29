@@ -29,35 +29,35 @@
   }
 
   const intro = () => [
-    say('grant', '모의전입니다. 탄은 물감입니다. 옷은 각자 빱니다.'),
+    say('grant', '지금부터 모의전을 시작합니다. 탄은 물감탄이라 맞아도 다치지 않습니다.'),
     say('chase', '위트록! 지는 쪽이 아침 설거지다. 안 그래?', 'shout'),
-    radio('레인', '통신실이야. 바닥의 노란 선 보이지? 선을 따라와. 벗어나면 감점.'),
-    say('echo', '오늘 통신, 레인이네.'), say('reed', '어. …그러게.', 'down'), say('echo', '그러게.', 'down'),
+    radio('레인', '여기는 통신실, 레인이야. 바닥에 노란 안내선 보이지? 선 옆으로 움직여. 벗어나면 감점이야.'),
+    say('echo', '레인? 오늘 통신 당번은 리드 아니었어?'), say('reed', '어, 그게… 나중에 말해 줄게.', 'down'), say('echo', '…알았어. 난 리드 편에서 싸울게. 체이스를 이기면 끝이야.'),
   ];
 
   function turn(S) {
     const f = S.flags, ev = [];
     if (f.phase === 'B') { f.k++; aimShells(S); f.lamps = LAMPS[Math.min(f.k, LAMPS.length - 1)];
-      if (f.k === 2) ev.push({ t: 'radio-cut', name: '체이스', text: '…먼저 가…' }, say('reed', '체이스? 체이스, 어디야! 뭐라고?', 'shout'));
-      if (f.k === 3) ev.push(say('echo', '통신실 응답하라. 레인, 응답해. 레인.', 'shout'), say('reed', '에코, 뛰어. 선 따라서 뛰어!', 'shout'));
-      if (f.k === 4) ev.push(say('reed', '이 선, 어디까지 가는 거야?', 'shout'), say('echo', '지도에는 없어.', 'shout'));
+      if (f.k === 2) ev.push({ t: 'radio-cut', name: '체이스', text: '…먼저 가…' }, say('reed', '체이스? 어디야! 먼저 가라고?', 'shout'));
+      if (f.k === 3) ev.push(say('echo', '통신실! 레인! 대답해!', 'shout'), say('reed', '에코, 멈추지 마! 노란 선 위로는 포탄이 안 떨어져!', 'shout'));
+      if (f.k === 4) ev.push(say('reed', '이 선, 훈련장 밖까지 이어져 있어!', 'shout'), say('echo', '지도에 없는 길이야. 그래도 따라가!', 'shout'));
       return ev; }
-    if (S.turn === 2) ev.push(radio('레인', '잘하고 있어. 조금 더. 북쪽으로 조금만 더.'));
-    if (S.turn === 3) ev.push(radio('레인', '유도선 옮겼어. 놀라지 말고. 노란 선을 따라와.'), say('reed', '지도에는 여기까지인데?'), radio('레인', '지도가 낡았어. 조금 더.'));
-    if (S.turn === 4) ev.push(radio('레인', '리드, 뒤 보지 말고. 북쪽으로 조금만 더.'));
-    if (S.turn === 5) ev.push(say('abby', '레인 오늘 말 많네. 졸려서 그런가.'), radio('레인', '안 졸려. 조금만 더 와 줘.'));
-    if (S.turn === 6) ev.push(radio('레인', '더. 조금 더.'));
-    if (S.turn >= 8) { ev.push(say('chase', '무승부? 됐다, 네가 이긴 걸로 해. 선물이야.'), circle(S)); return startBarrage(S, ev); }
+    if (S.turn === 2) ev.push(radio('레인', '잘하고 있어. 그대로 북쪽으로 계속 와.'));
+    if (S.turn === 3) ev.push(radio('레인', '안내선을 북쪽으로 더 늘렸어. 노란 선을 따라와.'), say('reed', '훈련 구역은 여기까지인데? 더 가도 돼?'), radio('레인', '괜찮아. 계획이 바뀌었어. 더 북쪽으로 와.'));
+    if (S.turn === 4) ev.push(radio('레인', '리드, 서둘러 줘. 북쪽으로 조금만 더.'));
+    if (S.turn === 5) ev.push(say('abby', '레인, 오늘 왜 이렇게 재촉해? 무슨 일 있어?'), radio('레인', '…아니야. 그냥 빨리 와 줘. 부탁이야.'));
+    if (S.turn === 6) ev.push(radio('레인', '시간이 없어. 더 북쪽으로!'));
+    if (S.turn >= 8) { ev.push(say('chase', '시간 다 됐네. 이번엔 네가 이긴 걸로 해 줄게.'), circle(S)); return startBarrage(S, ev); }
     return ev;
   }
 
-  function circle(S) { S.units.find(u => u.id === 'reed').img = 'plover_reed'; return { t: 'note', text: '체이스가 플로버의 가슴에 분필로 동그라미를 그렸다' }; }
+  function circle(S) { S.units.find(u => u.id === 'reed').img = 'plover_reed'; return { t: 'note', text: '체이스가 리드의 훈련기 가슴에 이겼다는 표시로 동그라미를 그렸다' }; }
   function beforeEnemy(S) {
     const f = S.flags, ev = [];
     if (f.phase === 'A') {
       const z = zone(S), off = S.units.filter(u => u.side === 'p' && !z.some(c => C.dist(c, u) <= 1));
       if (off.length) { f.score = Math.max(0, f.score - 5 * off.length); ev.push({ t: 'note', text: `노란 선에서 벗어남: ${off.map(u => u.name).join(', ')} −${5 * off.length}점` });
-        if (!f.warned) { f.warned = 1; ev.push(radio('레인', '선에서 멀어. 붙어서 와. 부탁이야.')); } }
+        if (!f.warned) { f.warned = 1; ev.push(radio('레인', '선에서 너무 멀어. 안내선 옆으로 붙어.')); } }
       return ev;
     }
     const cells = f.shells || [], hits = [];
@@ -85,16 +85,16 @@
     f.phase = 'B'; f.k = 0; f.mock = 0; f.won = f.won || 0; f.hold = 1; S.turn = 8; // hold: 하늘이 하얘질 때까지 화면은 모의전 그대로 둔다
     S.units.forEach(u => { if (u.side === 'e') { u.linger = !u.gone || u.id === 'chase'; u.gone = 1; } else { u.hp = u.mhp; u.acted = false; u.moved = 0; u.focus = 0; u.buff = {}; } });
     S.side = 'p'; f.k = 1; aimShells(S); f.lamps = LAMPS[1];
-    return [...(ev || []), { t: 'scene', id: 'white' }, banner('06:00', '노란 선이 끝나는 곳까지 북쪽으로'), say('reed', '이거… 물감 아니지?', 'shout'), say('echo', '북쪽. 빨리.', 'shout')];
+    return [...(ev || []), { t: 'scene', id: 'white' }, banner('06:00 포격', '노란 선을 따라 북쪽 끝까지 달린다'), say('reed', '진짜 포탄이야! 누가 훈련장을 쏘고 있어!', 'shout'), say('echo', '리드, 뛰어! 노란 선을 따라 북쪽으로!', 'shout')];
   }
 
   function fought(S, res) {
     const ev = [], f = S.flags; if (f.phase !== 'A') return ev;
     for (const s of res.steps) if (s.down) {
       const d = S.units.find(u => u.id === s.d); if (d.gone) continue;
-      if (d.id === 'chase') { f.won = 1; ev.push(say('chase', '…야. 방금 건 해가 눈에 들어와서 그래.'), say('reed', '해는 아직 안 떴는데.'), say('chase', '그러니까. 이리 와. 동그라미 그려 줄게.'), circle(S), radio('레인', '리드. 조금만 더. 제발.')); d.gone = 1; return startBarrage(S, ev); }
-      if (d.side === 'e') { d.gone = 1; ev.push(d.id === 'abby' ? say('abby', '졌다. 빨래하러 간다. 살살 좀 쏘지.') : say('aiden', '이거 편지에 쓴다. 네가 이긴 걸로 써 줄게.')); }
-      else { d.hp = Math.round(d.mhp * 0.5); d.acted = true; f.score = Math.max(0, f.score - 20); ev.push({ t: 'note', text: `${d.name} 물감 범벅: −20점, 절반만 닦고 다시 시작` }, say('grant', `${d.name} 소위님, 닦고 다시 하십시오.`)); }
+      if (d.id === 'chase') { f.won = 1; ev.push(say('chase', '으악, 졌다! 위트록, 언제 이렇게 늘었어?'), say('reed', '너랑 하도 많이 싸워서 그렇지.'), say('chase', '인정. 이리 와. 네 기체에 이긴 표시 그려 줄게.'), circle(S), radio('레인', '리드, 멈추지 마! 북쪽으로 더 와! 제발!')); d.gone = 1; return startBarrage(S, ev); }
+      if (d.side === 'e') { d.gone = 1; ev.push(d.id === 'abby' ? say('abby', '맞았다. 난 여기까지. 막사에 먼저 가 있을게.') : say('aiden', '졌네! 어머니께 편지로 네가 이겼다고 써야겠다.')); }
+      else { d.hp = Math.round(d.mhp * 0.5); d.acted = true; f.score = Math.max(0, f.score - 20); ev.push({ t: 'note', text: `${d.name} 격파 판정: −20점, 체력 절반으로 다시 시작` }, say('grant', `${d.name} 소위님, 격파 판정입니다. 다시 시작하십시오.`)); }
     }
     return ev;
   }
@@ -110,15 +110,15 @@
   }
   function goal(S) {
     const f = S.flags;
-    return f.phase === 'A' || f.hold ? { main: '체이스를 이긴다', sub: '노란 선 옆에서 턴을 마친다. 벗어나면 감점', hud: [{ k: '시각', v: f.hold ? '05:59' : CLOCK[Math.min(S.turn, 7) - 1] }, { k: '훈련 점수', v: f.score }] }
-      : { main: '노란 선을 따라 맨 위 칸까지 달린다', sub: '어두운 칸에는 이번 턴이 끝날 때 포탄이 떨어진다', hud: [{ k: '시각', v: '06:0' + Math.min(9, f.k - 1) }, { k: '통신망', v: f.lamps, lamps: 47 }] };
+    return f.phase === 'A' || f.hold ? { main: '체이스를 이긴다', sub: '노란 선의 밝은 부분 옆에서 턴을 마친다. 벗어나면 감점', hud: [{ k: '시각', v: f.hold ? '05:59' : CLOCK[Math.min(S.turn, 7) - 1] }, { k: '훈련 점수', v: f.score }] }
+      : { main: '노란 선을 따라 맨 위 칸까지 탈출한다', sub: '어두운 칸에는 이번 턴이 끝날 때 포탄이 떨어진다', hud: [{ k: '시각', v: '06:0' + Math.min(9, f.k - 1) }, { k: '통신망', v: f.lamps, lamps: 47 }] };
   }
   function marks(S) {
     const f = S.flags, out = LINE.map(c => ({ ...c, kind: 'line', dead: (f.wrecked || []).includes(c.y * S.w + c.x) }));
     if (f.phase === 'A' || f.hold) zone(S).forEach(c => out.push({ ...c, kind: 'zone' })); else (f.shells || []).forEach(c => out.push({ ...c, kind: 'shell' }));
     return out;
   }
-  const result = S => ({ parts: 2 + (S.flags.won ? 1 : 0) + Math.floor(S.flags.score / 50), note: `모의전 점수 ${S.flags.score}점. 채점표를 받아 줄 사람은 없었다.`, flags: { mockWon: !!S.flags.won, score: S.flags.score } });
+  const result = S => ({ parts: 2 + (S.flags.won ? 1 : 0) + Math.floor(S.flags.score / 50), note: `모의전 점수 ${S.flags.score}점. 리드와 에코, 훈련장 탈출`, flags: { mockWon: !!S.flags.won, score: S.flags.score } });
 
   const props = [{ img: 'barracks', x: 0, y: 9, w: 3, h: 2 }, { img: 'barracks', x: 10, y: 9, w: 3, h: 2 }];
   const api = { id: 1, look: 'salt', music: 'wind', MAP, LINE, props, create, intro, turn, beforeEnemy, fought, moved, check, goal, marks, result, isLine, front };

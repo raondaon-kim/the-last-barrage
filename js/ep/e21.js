@@ -1,117 +1,107 @@
-// 21화 「쟁기」: 적이 없는 밭. 멈춘 칸마다 둘레의 지뢰 수가 보이고, 오토가 기억해 낸 자리만큼 지도가 밝아진다
+// 21화 「쟁기」: 적이 없는 밭에서 지뢰를 파낸다. 멈춘 칸에 둘레의 지뢰 수가 보이고, 오토는 묻은 곳 옆에 서면 지뢰 자리를 떠올린다
 Kit.add(21, {
   title: '쟁기', en: 'Plough', when: '조약 92년 6월', where: '올드라이트 남쪽 밭', thumb: 'plough_egret',
   mood: { before: 'field', after: 'field', prep: 'field' },
   before: `
-= 조약 92년 6월 3일 : 전방에 이상 없음. // 밭에 지뢰 삼백 개
+@상황
++ 지난 이야기 | 전쟁이 멈췄다. 리드와 에코는 군대를 그만두고 올드라이트 마을로 돌아왔다.
++ 지금 | 마을은 집을 다시 짓고 농사를 짓는다. 그런데 남쪽 밭에 전쟁 때 묻은 지뢰가 남아 있다.
++ 할 일 | 지뢰를 묻었던 카르덴 병사 오토와 함께 밭의 지뢰를 모두 파낸다.
 ~ duck_pond 0 0 1.05 4 0 1.12
-구덩이 열한 개 가운데 하나에 물이 고였다. 첫해에는 개구리가 왔고 이듬해에는 오리가 왔다. 깊이는 여섯 미터 사십이었다. 오리들은 그 연못이 원래 있던 것인 줄 알았다.
-
-에이머스는 지난겨울에 떠났다. 잠든 채였다. 일지의 마지막 줄은 "지나간 배 없음"이었다. 이튿날 줄도 "지나간 배 없음"이었다. 글씨가 조금 둥글었다. 탤리의 글씨였다.
+@곳 올드라이트 마을 | 6월 아침
+[탤리 l, 리드 r]
+탤리: 리드 씨, 연못에 오리가 또 왔어요! 여기 원래 포탄이 떨어졌던 구덩이잖아요.
+리드: 그러네. 4년 전에 대포 때문에 마을이 다 부서졌는데, 이제 집도 거의 다 지었어.
+탤리: 에이머스 할아버지도 보셨으면 좋았을 텐데요. 지난겨울에 돌아가셨으니까….
+리드: 이제 등대는 탤리가 지키잖아. 할아버지도 기뻐하실 거야.
+탤리: 네! 매일 불도 켜고 일지도 써요! 아, 거스 아저씨가 찾으세요. 남쪽 밭이에요!
 ---
 ~ plough_egret 0 0 1.04 5 0 1.12
-<<ledger 농사 일지. 리드 위트록
-3월 2일 | 이그렛 어깨에서 포를 떼고 쟁기를 달았다. 볼트 구멍이 맞는다
-3월 9일 | 고랑이 휜다. 거스가 뱀이 지나갔느냐고 묻는다
-4월 1일 | 허수아비를 세웠다. 새가 앉는다
-4월 20일 | 남쪽 밭에서 쟁기가 딱 소리를 냈다. 지뢰였다
-~ 남쪽 밭은 그 뒤로 비워 둠
->>
-
+@곳 올드라이트 남쪽 밭 | 아침
 [거스 l, 리드 r]
-리드: 쟁기는 직선이 안 돼요. 총은 되던데. …농담이에요.
-거스: 자네는 총 쏘듯이 밀어. 밭은 표적이 아니야. 소 엉덩이를 보고 가는 거지.
-리드: 소가 없잖아요.
-거스: 그러니까 휘지.
+거스: 이 남쪽 밭을 더는 비워 둘 수 없네. 여기 농사를 못 지으면 겨울에 먹을 게 모자라.
+리드: 하지만 4월에 이그렛으로 밭을 갈다가 지뢰가 터졌어요. 더 있을 거예요.
+거스: 이그렛이라서 괜찮았지, 사람이 밟았으면 죽었네.
+리드: 누가 어디에 묻었는지만 알면 파낼 수 있을 텐데요.
 ---
 ^ k21a wide 50 45 1
-오월 끝에 남자 하나가 길을 걸어왔다. 카르덴 군복에서 표식을 뗀 옷이었다. 떼어 낸 자리만 색이 짙었다. 어깨에 삽을 메고 있었다.
-
 [오토 l, 리비 r]
-오토: 오토입니다. 네 해 전에 저 밭에 지뢰를 묻었습니다. 삼백 개요. 파러 왔습니다.
-리비: 방은 하루 두 닢. 아침 포함.
-오토: …화는 안 내십니까.
-리비: 화는 따로 받아. 방값부터 내고.
+오토: 카르덴군에 있던 오토입니다. 4년 전에 제가 이 밭에 지뢰 300개를 묻었습니다.
+리비: 뭐? 네가 묻었다고? 그런데 여기를 왜 왔어?
+오토: 제 손으로 다 파내려고 왔습니다. 전쟁이 끝나면 꼭 오려고 했습니다.
+리비: …그 말이 진짜면 도와줄게. 방값은 하루에 2닢이고, 아침밥도 줘.
+오토: 저에게 화를 안 내십니까?
+리비: 화나지. 그러니까 하나도 남기지 말고 다 파내.
 ---
 [오토 l, 리드 r]
-리드: 지도는요?
-오토: 없습니다. 비가 와서 다 번졌습니다. 그래도 그 자리에 서 보면 생각이 납니다. 날씨하고, 옆에 누가 있었는지하고.
-리드: 그걸로 돼요?
-오토: 삼백 개를 묻는 동안 그 생각만 했습니다. 다시 와서 파야겠다고요.
-
+리드: 지뢰를 묻은 곳을 적은 지도가 있어요?
+오토: 비에 젖어서 못 쓰게 됐습니다. 하지만 묻은 자리에 서면 기억이 납니다.
+오토: 감나무, 우물, 허수아비, 부서진 수레, 그루터기. 이 다섯 군데 둘레에 묻었습니다.
+[에코 l, 리드 r]
+에코: 나는 수신기로 땅속의 쇠를 찾을게. 가까이 가면 소리가 나.
+리드: 언제까지 끝내야 해?
+에코: 장마가 오기 전에. 큰비가 오면 지뢰가 흙에 쓸려 가서 못 찾아.
+리드: 그럼 지금 바로 시작하자. 하나라도 남으면 누군가 다쳐.
+---
 [콜트 l, 리드 r]
-콜트는 열여섯이었다. 파일드라이버의 발판에 앉아 있었다. 올려 달라고 하지는 않았다. 앉아만 있었다.
-
-콜트: 대장, 저도 발판까지는 되죠?
-리드: 발판까지만.
-콜트: 어제는 사다리까지였는데. 늘었네요.`,
+콜트: 대장, 저도 도울래요! 이제 16살이에요!
+리드: 밭에는 들어오면 안 돼. 지뢰를 밟으면 크게 다쳐. 울타리 밖에서 망을 봐 줘.
+콜트: 알겠어요! 이상한 게 보이면 바로 알려 줄게요!`,
   after: `
 ~ plough_egret 5 0 1.12 0 0 1.05
+@곳 올드라이트 남쪽 밭 | 저녁
 ^ k21b a 50 50 1.05
-해 질 때까지 찾은 것은 이백아흔아홉 개였다. 스카이가 울타리에 금을 그어 가며 세었다. 다섯 개씩 묶어서 예순 묶음에 하나가 모자랐다.
-
-[오토:down l, 스카이 r]
-스카이: 하나가 안 들려요. 저기는 다 조용해요.
-오토: 제가 묻었습니다. 삼백 개 맞습니다. 하나 더 있습니다.
-스카이: 비에 쓸려 갔을지도 몰라요. 반반이에요.
-오토: 반이면 있는 겁니다.
----
+[오토 l, 스카이 r]
+스카이: 울타리에 표시하면서 셌어요. 파낸 지뢰는 299개예요. 하나가 모자라요.
+오토: 저는 분명히 300개를 묻었습니다. 하나가 더 있습니다.
+스카이: 이제 땅속에서 소리가 안 들려요. 4년 동안 비에 쓸려 갔을지도 몰라요.
+오토: 그 하나를 누가 밟으면 다칩니다. 찾을 때까지 떠나지 않겠습니다.
 [오토 l, 리비 r]
-오토는 마지막 하나를 찾을 때까지 있겠다고 했다. 이튿날도, 그다음 달에도 있었다. 아침마다 삽을 들고 나갔다가 저녁에 들어왔다.
-
-리비: 하숙비 말인데, 달로 내면 두 끼를 얹어 주지.
-오토: 오래 걸릴지도 모릅니다.
-리비: 그럴 것 같아서 하는 말이야.
+리비: 그럼 방값은 한 달에 한 번씩 내. 저녁밥도 줄게.
+오토: 오래 걸릴지도 모릅니다. 저는 카르덴 사람인데 괜찮습니까?
+리비: 괜찮아. 지뢰를 치우러 온 사람을 누가 쫓아내겠어.
 ---
 ~ flags_field 0 0 1.05 4 0 1.12
-[]
-그해 가을에 마을 사람들은 문을 나서기 전에 오토에게 먼저 물었다. 오늘은 어디로 다니면 되느냐고. 오토는 하나하나 대답해 주었다.
+@곳 올드라이트 남쪽 밭 | 며칠 뒤
+[거스 l, 리드 r]
+거스: 확인이 끝난 자리마다 깃발을 꽂았네. 깃발이 있는 데는 씨를 뿌려도 되네.
+리드: 다행이에요. 이제 겨울 식량은 걱정 안 해도 되겠어요.
 ---
 ~ duck_pond 4 0 1.12 0 0 1.04
+@곳 올드라이트 연못 | 저녁
 [에코 l, 리드 r]
-에코는 회색 서류 가방을 들고 있었다. 솔트필드 유족 방문관. 새로 생긴 자리이고, 하겠다는 사람이 하나뿐이었다. 마흔네 집에 물건을 돌려주는 일이었다.
-
-에코(down): 오늘 셋째 집 다녀왔어. 벨라네. 왼손잡이용 조종간을 드렸더니 아버지도 왼손잡이시더라.
-리드: 뭐라셔?
-에코: 잡아 보시더니 잘 깎았다고.
-리드: …다음 집은 어디야?
-에코: 멀어. 트럭 있어야 돼.
-리드: 칠월에는 밭일이 없어.
-
-블랭킷의 문짝에는 녹이 슬어 있었다. 리드는 그날 저녁에 문짝을 닦았다. 담요 마흔일곱 장이 실려 있던 짐칸도 쓸었다.
+에코: 오늘 벨라네 집에 다녀왔어. 솔트필드에서 죽은 동기들 집 가운데 세 번째야.
+리드: 유품은 뭘 드렸어?
+에코: 벨라가 쓰던 왼손잡이용 조종간. 아버지도 왼손잡이셨어. 손에 쥐고 계속 우셨어.
+리드(down): (레인네 집에도 가야 해. 레인은 나랑 당번을 바꿔서 죽었는데… 뭐라고 하지?)
+에코: 아직 41집이 남았어. 다음 집은 멀어서 트럭이 있어야 해.
+리드: 7월에는 밭일이 적어. 내가 트럭을 몰게. 같이 가자.
+에코: 고마워. 혼자 가는 건 힘들었어.
 ---
 ~ plough_egret 0 0 1.1 3 0 1.04 dusk
+@곳 올드라이트 남쪽 밭 | 해 질 무렵
 [콜트 l, 리드 r]
-콜트가 일을 마치고도 돌아가지 않았다. 이그렛의 발치에서 돌을 골라내고 있었다. 이미 골라낸 자리였다.
-
-콜트: 대장. 저 워커 모는 거 가르쳐 주시면 안 돼요?
-리드: 쟁기질은 이걸로 충분해.
-콜트: 쟁기 때문은 아니고요.
-리드(down): 그럼 왜.
-콜트: 대장이 없을 때 뭐가 오면, 저는 발판까지잖아요.
-
-? 콜트에게 워커 모는 법을 가르칠까
-> teach=yes | 가르친다 | "의자부터 당겨 봐. 발이 닿아야 돼."
-> teach=no | 가르치지 않는다 | "전쟁은 끝났어. 삽을 배워."
+콜트: 대장, 저한테 기체 모는 법을 가르쳐 주세요!
+리드: 왜? 이제 전쟁은 끝났어.
+콜트: 대장이 멀리 간 사이에 누가 쳐들어오면 어떡해요? 제가 마을을 지키고 싶어요.
+리드(down): (콜트는 이제 16살이야. 기체를 탈 줄 알면 언젠가 전쟁에 나갈지도 몰라.)
+? 콜트에게 기체 모는 법을 가르칠까
+> teach=yes | 가르친다 | 콜트가 스스로 마을을 지킬 수 있게 된다
+> teach=no | 가르치지 않는다 | 콜트가 싸움에 나가지 않게 한다
 #if teach=yes
-리드: 의자부터 당겨 봐. 발이 닿아야 돼.
-콜트: 다들 준비된 거 맞죠? …이거 대장이 하는 말이에요.
-리드(down): 내가?
-콜트: 타실 때마다요.
-
-콜트는 첫날 돌담을 두 번 무너뜨리고 세 번 쌓았다. 쌓는 데 더 오래 걸렸다. 리드는 그쪽을 먼저 가르쳤다.
+리드: 좋아, 가르쳐 줄게. 대신 약속해. 사람을 지킬 때만 타는 거야.
+콜트: 네, 약속해요! 다들 준비된 거 맞죠?
+리드: 또 내 말투 따라 하네. 먼저 의자부터 당겨 앉아. 발이 페달에 닿아야 해.
 #else
-리드(down): 전쟁은 끝났어. 삽을 배워.
-콜트: 삽은 네 해 동안 배웠는데요.
-리드: 그럼 다섯 해째 배우면 되겠네.
-
-콜트는 웃었다. 그러고는 돌담 너머로 이그렛의 발자국을 한참 보았다. 그날부터 콜트는 밤에 파일드라이버의 기름을 갈았다. 갈 때가 아닌데도 갈았다.
+리드(down): 안 돼. 나는 네가 싸우다가 다치는 걸 보고 싶지 않아.
+콜트: 놀고 싶어서 그러는 게 아니에요. 저도 마을을 지키고 싶다고요.
+리드: 네 마음은 알아. 그래도 안 돼. 마을은 내가 지킬게.
+콜트: (…그럼 밤에 혼자 배울 거야. 창고에 파일드라이버가 있으니까.)
 #end
 ---
-[]
-마지막 줄에는 날짜가 두 번 적혀 있었다. 농사 일지의 6월 30일이었다.
-
-"고랑이 똑바르다. 거스가 뱀이 죽었느냐고 묻는다."`,
+[거스 l, 리드 r]
+거스: 밭은 내가 볼 테니 에코하고 다녀오게. 가족들이 오래 기다렸을 거야.
+리드: 고마워요. 장마가 끝나면 바로 떠날게요.`,
   battle: {
     look: 'barley', ground: 'g21', base: ',', music: 'field', item: 'duck', soft: 1,
     map: [
@@ -139,38 +129,39 @@ Kit.add(21, {
       S.old.forEach((q, i) => { for (let n = 0, g = 0; n < q.c && g < 200; g++) { const x = q.x - 3 + Math.floor(S.r() * 7), y = q.y - 2 + Math.floor(S.r() * 5); if (Math.abs(x - q.x) + Math.abs(y - q.y) > 4 || bad(x, y)) continue; S.mine.push({ x, y, g: i, seen: 0 }); n++; } });
       S.rain = { story: 21, normal: 21, hard: 19 }[S.diff]; S.flags.found = 0; S.flags.total = S.mine.length; S.num = {}; S.sink = (u, x, y) => (S.mine.some(m => m.seen && !m.done && m.x === x && m.y === y) ? 99 : 0);
       S.count = (x, y) => S.mine.filter(m => !m.done && Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) === 1).length;
-      S.trap = [[12, 9], [17, 1], [7, 9]].slice(0, S.diff === 'story' ? 2 : 3).map(([x, y], i) => { const u = k.foe(S, ['badger', 'auto', [x, y], { id: 'trap' + i, name: '녹슨 덫', ai: 'hold', quiet: 1, hpK: 0.8 }]); return u; });
+      S.trap = [[12, 9], [17, 1], [7, 9]].slice(0, S.diff === 'story' ? 2 : 3).map(([x, y], i) => { const u = k.foe(S, ['badger', 'auto', [x, y], { id: 'trap' + i, name: '낡은 자동 덫', ai: 'hold', quiet: 1, hpK: 0.8 }]); return u; });
     },
     rules: [
       { // 밟으면 터진다. 멈춘 칸에는 둘레의 수가 남는다
-        moved: (S, u, p) => { if (!p || !p.length) return []; const ev = []; for (const c of p) { const m = S.mine.find(q => !q.done && !q.seen && q.x === c.x && q.y === c.y); if (!m) continue; if (u.id === 'otto') { m.seen = 1; const i = p.indexOf(c), b = i > 0 ? p[i - 1] : null; if (b) { const from = { x: u.x, y: u.y }; u.x = b.x; u.y = b.y; ev.push({ t: 'shift', id: u.id, from }); } ev.push({ t: 'sound', id: 'click' }, ...(Kit.once(S, 'ot') ? Kit.talk('오토: 잠깐만요. 여기 하나 있습니다. 발밑에서 소리가 났습니다.') : [])); break; }
-          m.done = 1; S.flags.found++; S.flags.blown = (S.flags.blown || 0) + 1; const from = { x: u.x, y: u.y }; u.x = c.x; u.y = c.y; const d = Math.min(u.hp - 1, Math.round(u.mhp * (S.diff === 'story' ? 0.18 : 0.28))); u.hp -= d; S.terr[c.y][c.x] = 'o'; ev.push({ t: 'shift', id: u.id, from }, { t: 'barrage', cells: [{ x: c.x, y: c.y }], hits: [{ id: u.id, dmg: d }], quick: 1 }, ...(Kit.once(S, 'bl') ? Kit.talk('리드(shout): 다들 그 자리에 서! 발 움직이지 말고!\n거스: 허허. 물은 급하면 옆으로 샌다니까.\n오토(down): 제 겁니다. 죄송합니다. 제가 묻은 겁니다.') : [])); break; }
-          S.num[u.x + ',' + u.y] = 1; if (u.id === 'echo') { const n = S.mine.filter(m => !m.done && !m.seen && Core.dist(m, u) <= 2); for (const m of n) m.seen = 1; if (n.length) ev.push({ t: 'sound', id: 'radio' }, { t: 'pop', id: u.id, text: `쇳소리 ${n.length}`, c: '#CFE3FF' }); } return ev; },
-        menu: (S, u) => { const near = S.mine.filter(m => m.seen && !m.done && Math.max(Math.abs(m.x - u.x), Math.abs(m.y - u.y)) <= 1), L = []; if (u.id === 'otto') { const q = S.old.find(q => !q.done && Core.dist(q, u) <= 1); if (q) L.push({ id: 'recall', label: '그 자리에 서 본다', desc: `${q.n}. 여기 묻은 것을 떠올린다`, ico: 'candle' }); }
-          if (near.length) L.push({ id: 'dig', label: u.id === 'reed' ? '쟁기로 떠낸다' : u.id === 'gus' ? '집게로 뽑는다' : '하나를 캐낸다', desc: u.id === 'reed' ? `둘레의 지뢰 ${near.length}개를 한꺼번에` : u.id === 'gus' ? `둘레에서 ${Math.min(2, near.length)}개` : '둘레에서 1개', ico: 'wrench' }); if (u.id === 'willow' && !S.flags.wash) L.push({ id: 'wash', label: '물로 흙을 씻는다', desc: '세 칸 안에 숨은 지뢰가 드러난다. 한 번', ico: 'drop' }); return L; },
-        act: (S, u, id) => { if (id === 'recall') { const q = S.old.find(q => !q.done && Core.dist(q, u) <= 1); q.done = 1; const i = S.old.indexOf(q); for (const m of S.mine) if (m.g === i) m.seen = 1; S.flags.mem = (S.flags.mem || 0) + 1; return [{ t: 'done', x: q.x, y: q.y }, ...Kit.talk([`오토: 감나무요. 이 나무 밑에서 점심을 먹었습니다. 주먹밥이었습니다. 다 먹고 묻었습니다.`, `오토: 우물이 보였습니다. 목이 말랐는데 못 마셨습니다. 그래서 이쪽은 급하게 묻었습니다. 줄이 삐뚤어요.`, `오토: 저 허수아비가 저를 보고 있었습니다. 옷만 바뀌었네요. 다섯 개입니다.\n리드: 옷은 제 거예요.`, `오토: 여기서 옆에 있던 친구가 노래를 불렀습니다. 한 박자마다 하나씩 묻었습니다. 다섯 박자요.\n에코: 그 친구는요.\n오토: …노래를 잘했습니다.`, `오토: 그루터기입니다. 여기가 마지막이었습니다. 여기서 나머지를 세다가, 해가 졌습니다.`][i])]; }
-          if (id === 'wash') { S.flags.wash = 1; const n = S.mine.filter(m => !m.done && Core.dist(m, u) <= 3); for (const m of n) m.seen = 1; const cells = []; for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (Math.abs(x) + Math.abs(y) <= 3 && Kit.inside(S, u.x + x, u.y + y) && ',_'.includes(S.terr[u.y + y][u.x + x])) { S.terr[u.y + y][u.x + x] = 'm'; cells.push({ x: u.x + x, y: u.y + y }); } return [{ t: 'terr', cells, sound: 'water' }, ...Kit.talk('윌로우: 물은 덮는 줄만 알았는데, 벗기기도 하네요.')]; }
-          if (id === 'dig') { const near = S.mine.filter(m => m.seen && !m.done && Math.max(Math.abs(m.x - u.x), Math.abs(m.y - u.y)) <= 1).slice(0, u.id === 'reed' ? 9 : u.id === 'gus' ? 2 : 1); for (const m of near) { m.done = 1; S.flags.found++; S.flags.safe = (S.flags.safe || 0) + 1; } S.num[u.x + ',' + u.y] = 1; return [{ t: 'sound', id: 'hammer' }, ...near.map(m => ({ t: 'done', x: m.x, y: m.y })), { t: 'note', text: `지뢰 ${near.length * 13}개를 캐냈다` }]; } return null; },
+        moved: (S, u, p) => { if (!p || !p.length) return []; const ev = []; for (const c of p) { const m = S.mine.find(q => !q.done && !q.seen && q.x === c.x && q.y === c.y); if (!m) continue; if (u.id === 'otto') { m.seen = 1; const i = p.indexOf(c), b = i > 0 ? p[i - 1] : null; if (b) { const from = { x: u.x, y: u.y }; u.x = b.x; u.y = b.y; ev.push({ t: 'shift', id: u.id, from }); } ev.push({ t: 'sound', id: 'click' }, ...(Kit.once(S, 'ot') ? Kit.talk('오토: 멈췄습니다! 바로 앞 칸에 지뢰가 있습니다. 옆에 와서 파내 주십시오.') : [])); break; }
+          m.done = 1; S.flags.found++; S.flags.blown = (S.flags.blown || 0) + 1; const from = { x: u.x, y: u.y }; u.x = c.x; u.y = c.y; const d = Math.min(u.hp - 1, Math.round(u.mhp * (S.diff === 'story' ? 0.18 : 0.28))); u.hp -= d; S.terr[c.y][c.x] = 'o'; ev.push({ t: 'shift', id: u.id, from }, { t: 'barrage', cells: [{ x: c.x, y: c.y }], hits: [{ id: u.id, dmg: d }], quick: 1 }, ...(Kit.once(S, 'bl') ? Kit.talk('리드(shout): 지뢰가 터졌다! 다들 움직이지 마!\n거스: 숨은 지뢰가 있었네! 오토를 앞에 세우게. 오토는 밟기 전에 멈출 수 있네.\n오토: 죄송합니다. 제가 앞에 서겠습니다.') : [])); break; }
+          S.num[u.x + ',' + u.y] = 1; if (u.id === 'echo') { const n = S.mine.filter(m => !m.done && !m.seen && Core.dist(m, u) <= 2); for (const m of n) m.seen = 1; if (n.length) ev.push({ t: 'sound', id: 'radio' }, { t: 'pop', id: u.id, text: `지뢰 ${n.length}개 발견`, c: '#CFE3FF' }); } return ev; },
+        menu: (S, u) => { const near = S.mine.filter(m => m.seen && !m.done && Math.max(Math.abs(m.x - u.x), Math.abs(m.y - u.y)) <= 1), L = []; if (u.id === 'otto') { const q = S.old.find(q => !q.done && Core.dist(q, u) <= 1); if (q) L.push({ id: 'recall', label: '묻은 곳을 떠올린다', desc: `${q.n} 둘레에 묻은 지뢰가 모두 보인다`, ico: 'candle' }); }
+          if (near.length) L.push({ id: 'dig', label: u.id === 'reed' ? '쟁기로 파낸다' : u.id === 'gus' ? '집게로 파낸다' : '지뢰를 파낸다', desc: u.id === 'reed' ? `둘레에 보이는 지뢰 ${near.length}개를 한꺼번에 파낸다` : u.id === 'gus' ? `둘레에 보이는 지뢰 ${Math.min(2, near.length)}개를 파낸다` : '둘레에 보이는 지뢰 1개를 파낸다', ico: 'wrench' }); if (u.id === 'willow' && !S.flags.wash) L.push({ id: 'wash', label: '물로 흙을 씻는다', desc: '세 칸 안에 숨은 지뢰가 모두 보인다. 한 번만 쓸 수 있다', ico: 'drop' }); return L; },
+        act: (S, u, id) => { if (id === 'recall') { const q = S.old.find(q => !q.done && Core.dist(q, u) <= 1); q.done = 1; const i = S.old.indexOf(q); for (const m of S.mine) if (m.g === i) m.seen = 1; S.flags.mem = (S.flags.mem || 0) + 1; return [{ t: 'done', x: q.x, y: q.y }, ...Kit.talk([`오토: 기억났습니다! 감나무 밑에서 점심을 먹고 그 둘레에 묻었습니다. 저기입니다.`, `오토: 우물 앞에서 목이 말랐는데 들킬까 봐 못 마셨습니다. 서둘러 묻었습니다. 저기입니다.`, `오토: 밤에 이 허수아비를 사람인 줄 알고 놀랐습니다. 그 둘레에 묻었습니다. 저기입니다.\n리드: 지금은 제 옷을 입고 있어요. 제가 봐도 가끔 놀라요.`, `오토: 이 수레 옆에서 친구와 둘이 묻었습니다. 그 친구는 전쟁에서 죽었습니다.\n에코: …그랬군요. 다 끝나면 그 친구 이야기도 들려주세요.`, `오토: 이 그루터기가 마지막 자리였습니다. 해가 져서 아무 데나 묻었습니다. 저기입니다.`][i])]; }
+          if (id === 'wash') { S.flags.wash = 1; const n = S.mine.filter(m => !m.done && Core.dist(m, u) <= 3); for (const m of n) m.seen = 1; const cells = []; for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (Math.abs(x) + Math.abs(y) <= 3 && Kit.inside(S, u.x + x, u.y + y) && ',_'.includes(S.terr[u.y + y][u.x + x])) { S.terr[u.y + y][u.x + x] = 'm'; cells.push({ x: u.x + x, y: u.y + y }); } return [{ t: 'terr', cells, sound: 'water' }, ...Kit.talk('윌로우: 흙을 씻어 냈어요. 숨어 있던 지뢰가 보여요. 옆에 가서 파내세요.')]; }
+          if (id === 'dig') { const near = S.mine.filter(m => m.seen && !m.done && Math.max(Math.abs(m.x - u.x), Math.abs(m.y - u.y)) <= 1).slice(0, u.id === 'reed' ? 9 : u.id === 'gus' ? 2 : 1); for (const m of near) { m.done = 1; S.flags.found++; S.flags.safe = (S.flags.safe || 0) + 1; } S.num[u.x + ',' + u.y] = 1; return [{ t: 'sound', id: 'hammer' }, ...near.map(m => ({ t: 'done', x: m.x, y: m.y })), { t: 'note', text: `지뢰 ${near.length * 13}개를 파냈다` }]; } return null; },
         turn: S => { S.num = S.num || {}; return S.turn === 1 ? [] : []; },
         marks: S => [...S.old.filter(q => !q.done).map(q => ({ kind: 'spot', x: q.x, y: q.y, n: q.n, near: 1 })), ...S.mine.filter(m => m.seen && !m.done).flatMap(m => [{ kind: 'mine', x: m.x, y: m.y }, { kind: 'near', x: m.x, y: m.y }]), ...Object.keys(S.num).map(q => q.split(',').map(Number)).map(([x, y]) => ({ kind: 'num', x, y, n: S.count(x, y), c: ['#4C7660', '#35557A', '#9A3A28', '#9A3A28'][Math.min(3, S.count(x, y))] }))],
-        hud: S => [{ k: '찾은 지뢰', v: `${S.flags.found * 13}/300` }], check: S => S.flags.found >= S.flags.total ? { win: 1 } : S.turn > S.rain ? { lose: '장마가 먼저 왔다' } : null },
+        hud: S => [{ k: '찾은 지뢰', v: `${S.flags.found * 13}/300` }], check: S => S.flags.found >= S.flags.total ? { win: 1 } : S.turn > S.rain ? { lose: '장마가 시작되어 지뢰를 다 파내지 못했다' } : null },
       { // 녹슨 덫: 가까이 가면 혼자 깨어난다
         enemy: (S, u) => { const n = S.units.some(v => v.side === 'p' && Core.alive(v) && Core.dist(u, v) <= 4); if (!n && u.id.startsWith('trap')) return []; return null; },
         hud: S => [{ k: '장마까지', v: Math.max(0, S.rain + 1 - S.turn) }] },
     ],
-    on: { 2: `에코: 서 있는 자리 옆에 지뢰가 몇 개인지는 소리로 알아. 숫자로 적어 둘게.\n거스: 둘레 여덟 칸이야. 하나면 하나, 둘이면 둘. 못자리 세는 거랑 똑같지.`, 5: `*콜트: 형! 남쪽에 저절로 움직이는 거 있어요! 사람은 없어요!\n오토: 덫입니다. 저희가 두고 갔습니다. 태엽이 아직 도나 봅니다.`, 11: `*탤리: 구름이 와요. 오래는 안 걸려요. 비 오면 다 미끄러져요, 진짜로요.` },
+    on: { 2: `에코: 우리가 멈춘 칸에 숫자가 나와. 둘레 여덟 칸에 남은 지뢰의 수야.\n거스: 0이면 둘레가 안전하고, 숫자가 크면 조심해야 하는군.`, 5: `*콜트: 대장! 밭에 혼자서 움직이는 기계가 있어요! 사람은 안 탔어요!\n오토: 저희가 두고 간 자동 덫입니다. 네 칸 안에 들어가면 깨어나서 공격합니다.`, 11: `*탤리: 비구름이 와요! 곧 장마가 시작될 거예요! 서둘러야 해요, 진짜로요!` },
     intro: `
-오토: 제가 앞에 서겠습니다. 밟기 전에 멈추는 건 잘합니다.
-리드: 밟으면요?
-오토: 그건 한 번밖에 못 해 봐서 모릅니다.
-거스: 자네, 농담도 하는구먼.
-오토: …농담이 아니었습니다.`,
-    goal: ['남쪽 밭의 지뢰를 모두 찾아낸다', '멈춘 칸의 숫자는 둘레 여덟 칸에 남은 지뢰의 수. 오토는 표시된 자리에 서면 묻은 곳을 떠올린다'],
-    result: S => ({ parts: Math.max(0, 6 - (S.flags.blown || 0)), note: `299개를 찾았다. 밟은 것 ${S.flags.blown || 0}번` }),
+오토: 제가 앞에 서겠습니다. 저는 지뢰를 밟기 전에 멈출 수 있습니다.
+리드: 다른 사람은 조심해. 숨은 지뢰를 밟으면 기체가 크게 부서져.
+에코: 내가 멈춘 자리에서 두 칸 안에 있는 지뢰는 바로 찾아낼게.
+윌로우: 내가 물로 흙을 씻으면 숨은 지뢰가 보여요. 한 번만 할 수 있어요.
+거스: 찾은 지뢰는 옆에 서서 파내면 되네. 리드의 쟁기가 제일 많이 파낼 수 있어.`,
+    goal: ['장마가 오기 전에 지뢰를 모두 파낸다', '멈춘 칸의 숫자는 둘레 여덟 칸에 남은 지뢰의 수다. 오토는 감나무나 우물 옆에 서면 묻은 곳을 떠올린다. 표시 하나를 파내면 지뢰 13개를 찾은 것이다'],
+    result: S => ({ parts: Math.max(0, 6 - (S.flags.blown || 0)), note: `지뢰 299개를 찾았다. 밟아서 터진 횟수 ${S.flags.blown || 0}번` }),
     outro: `
-스카이: 이백아흔아홉이요. 하나 모자라요.
-오토: 하나 더 있습니다. 제가 압니다.
-리드: 어디쯤이요?
-오토: 그걸 모르겠습니다.`,
+스카이: 다 셌어요! 파낸 지뢰는 모두 299개예요!
+거스: 잘했네! 이제 이 밭에 농사를 지을 수 있겠어.
+오토: 아닙니다. 저는 300개를 묻었습니다. 아직 하나가 남았습니다.
+리드: 어디에 묻었는지 기억나요?
+오토: …모르겠습니다. 그 하나만 기억이 안 납니다.`,
   },
 });

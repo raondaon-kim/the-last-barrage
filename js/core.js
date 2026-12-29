@@ -28,24 +28,24 @@
     'v': { name: '빈 하늘', cost: 9, avoid: 0, def: 0 },
     'a': { name: '사과나무', cost: 2, avoid: 20, def: 0.1 },
     'k': { name: '벽', cost: 9, avoid: 0, def: 0 },
-    'p': { name: '말뚝 박은 둑', cost: 1, avoid: 0, def: 0.2 },
+    'p': { name: '보강한 둑', cost: 1, avoid: 0, def: 0.2 },
   };
 
   const SIZE = { S: { hit: -5, dmg: 0.95 }, M: { hit: 0, dmg: 1 }, L: { hit: 20, dmg: 1.05 } };
 
   const SPIRITS = {
-    aim: { name: '겨눔', sp: 15, desc: '이번 턴의 공격이 반드시 맞는다' },
-    calm: { name: '숨고르기', sp: 10, desc: '다음 내 턴까지 명중 +30, 회피 +30' },
-    wit: { name: '눈치', sp: 10, desc: '다음 공격 한 번을 반드시 피한다' },
-    guard: { name: '버팀', sp: 20, desc: '다음 내 턴까지 받는 피해가 절반이 된다' },
-    might: { name: '온힘', sp: 30, desc: '다음 공격의 피해가 1.5배가 된다' },
-    dash: { name: '내달림', sp: 5, desc: '이번 턴 이동 +3' },
-    grit: { name: '이악물기', sp: 20, desc: 'HP를 30% 되찾는다' },
-    vow: { name: '다짐', sp: 25, desc: '투지 +10' },
-    luck: { name: '횡재', sp: 30, desc: '다음에 물리친 적에게서 부품을 두 배로 얻는다' },
-    again: { name: '한 번 더', sp: 45, desc: '이번 턴에 한 번 더 움직인다. 전투마다 한 번' },
-    mend: { name: '손보기', sp: 20, desc: '바로 옆 동료의 HP를 25% 되돌린다', side: 1 },
-    cheer: { name: '북돋움', sp: 25, desc: '두 칸 안 동료의 투지 +5', side: 1 },
+    aim: { name: '필중', sp: 15, desc: '이번 턴의 공격이 반드시 맞는다' },
+    calm: { name: '집중', sp: 10, desc: '다음 내 턴까지 명중 +30, 회피 +30' },
+    wit: { name: '섬광', sp: 10, desc: '다음 공격 한 번을 반드시 피한다' },
+    guard: { name: '철벽', sp: 20, desc: '다음 내 턴까지 받는 피해가 절반이 된다' },
+    might: { name: '열혈', sp: 30, desc: '다음 공격의 피해가 1.5배가 된다' },
+    dash: { name: '가속', sp: 5, desc: '이번 턴 이동 +3' },
+    grit: { name: '근성', sp: 20, desc: 'HP를 30% 되찾는다' },
+    vow: { name: '기합', sp: 25, desc: '투지 +10' },
+    luck: { name: '행운', sp: 30, desc: '다음에 물리친 적에게서 부품을 두 배로 얻는다' },
+    again: { name: '재행동', sp: 45, desc: '이번 턴에 한 번 더 움직인다. 전투마다 한 번' },
+    mend: { name: '수리', sp: 20, desc: '바로 옆 동료의 HP를 25% 되돌린다', side: 1 },
+    cheer: { name: '격려', sp: 25, desc: '두 칸 안 동료의 투지 +5', side: 1 },
   };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
