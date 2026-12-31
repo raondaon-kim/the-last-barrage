@@ -11,6 +11,14 @@ const BYE = {
   sunny: '서니: 서지, 이제 안 싸워도 돼요. 여기서 물을 올려 주세요!\n서니: 고마워요. 이번에는 사람을 살리는 일이에요!',
   nameless: '매그너스: 이 기체는 이름도 없이 산에 서 있었소.\n매그너스: 오늘부터는 고원에 물을 올린 기체로 기억될 거요!' };
 const scare = (at, q) => ['scarecrow', 'auto', at, { name: '버려진 스캐어크로', ...q }], block = at => scare(at, { stop: 1 }), big = u => BIG.includes(u.id) && !u.given;
+// 마리오네트: 스캐어크로보다 먼저 만든 시험 기체. 정지 전선이 잘린 채 버려졌고, 엔진 소리를 듣고 물길로 온다
+const boss = S => { const b = Kit.get(S, 'mario'); return b && b.hp > 0 && !b.gone && b.side === 'e' ? b : null; }, HALF = 0.5;
+const NM = { sunny: '서니', lefty: '레프티', echo: '에코' }, who = S => hands(S).map(i => NM[i]).join('나 ') + '가';
+const hands = S => { const l = ['sunny', 'lefty'].filter(i => { const u = Kit.get(S, i); return u && Core.alive(u) && !u.given; }); return l.length ? l : ['echo']; };
+const PLUG = {
+  sunny: '서니: 가슴 문이 열려 있어요. 빨간 마개가 달린 전선… 찾았어요!\n서니: 이걸 다시 꽂고, 정지 단추를 누르면… 멈췄어요! 한 번 눌렀는데 바로 멈췄어요!\n서니: 작년에는 40번을 눌러도 안 멈췄는데, 이번에는 제가 멈췄어요!\n리드: 잘했어요, 서니 씨! 물길 옆으로 비켜 세워 줘요!',
+  lefty: '레프티: 전선이 칼로 잘려 있군. 작년 무인기 200대하고 똑같아. …좋아, 다시 꽂았다!\n*서니: 제가 정지 단추를 누를게요! …멈췄어요! 한 번 눌렀는데 바로 멈췄어요!\n*서니: 작년에는 40번을 눌러도 안 멈췄는데, 이번에는 제가 멈췄어요!\n리드: 둘 다 잘했어요! 물길 옆으로 비켜 세워요!',
+  echo: '에코: 빨간 마개가 달린 전선… 이거지? 서니, 다시 꽂았어!\n*서니: 정지 단추를 누를게요! …멈췄어요! 한 번 눌렀는데 바로 멈췄어요!\n*서니: 작년에는 40번을 눌러도 안 멈췄는데, 이번에는 제가 멈췄어요!\n리드: 둘 다 잘했어! 물길 옆으로 비켜 세워 줘!' };
 Kit.add('w50', {
   title: '열린 물', en: 'Open Water', when: '조약 99년 12월 31일 밤', where: '버라지에서 드라이웰까지', thumb: 'open_water',
   mood: { before: 'tide', after: 'route_w', prep: 'mock' },
@@ -76,6 +84,7 @@ Kit.add('w50', {
 @곳 운하가 시작되는 곳 | 자정 직전
 [에코 l, 리드 r]
 에코: 버려진 무인기들이 와. 물소리하고 엔진 소리를 듣고 오는 거야.
+에코: 발소리 하나는 아주 커. 콜로서스만큼 무거운 게 섞여 있어.
 리드: 무인기가 물길에 서면 물이 막혀. 그것부터 치우자.
 에코: 물은 앉은 콜로서스가 있는 데까지만 올라가. 물이 닿은 자리마다 한 대씩 앉혀야 해.
 리드: 다 앉고 나면 마지막 길은 내가 플로버로 달리면서 확인할게.
@@ -125,6 +134,12 @@ Kit.add('w50', {
 [페이지 l, 리드 r]
 페이지: 둑을 점검했습니다. 바닷물이 빠져서 이제 무너질 위험이 없습니다.
 페이지: 21년 동안 거짓으로 '이상 없음'이라고 적었습니다. 오늘은 정말로 '이상 없음'입니다.
+#if mario=stop
+[서니 l, 리드 r]
+서니: 마리오네트의 총은 다 떼어 냈어요. 손이 두 개 있으니까 수문 고치는 일을 시킬 거예요.
+서니: 정지 단추는 제가 매일 아침 눌러 볼게요. 이제는 한 번만 눌러도 멈춰요!
+리드: 부탁해요. 서니 씨가 제일 잘 아니까요.
+#end
 ---
 ~ open_water 0 0 1.05 4 0 1.12
 @곳 올드라이트 등대 아래 | 그날 저녁
@@ -172,7 +187,7 @@ Kit.add('w50', {
 탤리: 할아버지는 평생 '지나간 배 없음'이라고 적으셨어요. 오늘은 제가 다르게 적을게요!
 @ write 등대 일지에 적는다 | 지나간 배 한 척.`,
   battle: {
-    look: 'canal', ground: 'gw50', base: ',', music: 'final', item: 'peel',
+    look: 'canalnight', ground: 'gw50', base: ',', music: 'final', item: 'peel',
     map: [
       ',,,,^^,,,,,,3,,,,^^,,,3,,,,,',
       ',,,,,,,,,,,,3,,,,,,,,,3,,,,,',
@@ -208,18 +223,25 @@ Kit.add('w50', {
       Kit.R.waves({
         2: { foes: [scare('3'), scare('4')], opt: 1 },
         3: { foes: [block('4'), scare('3')], hard: [scare('4')], opt: 1 },
-        4: { foes: [scare([20, 1]), scare([19, 9])], join: [], opt: 1 },
-        6: { foes: [block('3'), scare('4'), ['sentry', 'auto', [22, 2], { name: '버려진 센트리', ai: 'hold' }]], hard: [scare('3')], opt: 1 },
-        8: { foes: [scare([25, 1]), block('4'), scare([24, 9])], opt: 1 },
+        4: { foes: [scare([19, 9])], opt: 1 },
+        8: { foes: [scare([25, 1]), block('4')], hard: [scare([24, 9])], opt: 1 },
         10: { foes: [scare([26, 2]), block([25, 8])], hard: [scare([24, 1])], opt: 1 },
         12: { foes: [scare([26, 9]), block([25, 2])], opt: 1 } }),
+      { // 마리오네트: 다섯 번째 턴에 산에서 내려와 물길에 서서 물을 막는다. HP를 절반 아래로 깎으면 정지 전선을 다시 이을 수 있다
+        uses: ['marionette'],
+        turn: (S, k) => { if (S.turn !== 5) return []; const b = k.foe(S, ['marionette', 'auto', [17, 1], { id: 'mario', name: '마리오네트', boss: 1, key: 1, acts: S.diff === 'story' ? 1 : 2, ai: 'hold', hpK: { story: 3.4, normal: 3.0, hard: 3.4 } }]); b.will = 130; b.tag = '엔진 소리를 듣고 오는 중'; b.tagC = '#F2C9B8'; return [{ t: 'sound', id: 'heavy' }, { t: 'look', id: 'mario' }, ...Kit.talk('^ w50d 71 4 | 산에서 콜로서스만큼 큰 무인기가 내려와 물길로 걸어온다!\n*서니: 마리오네트예요! 스캐어크로보다 먼저 만든 시험 기체예요! 산에 버렸다고 들었어요!\n리드: 서니 씨, 누가 조종하는 거예요?\n*서니: 아무도 없어요! 엔진 소리가 나는 쪽으로 걸어가게 만든 기계예요!\n탤리: 물길로 와요! 저기 서면 물이 막혀요!\n*서니: 저것도 정지 전선이 잘려 있을 거예요. 힘을 절반만 빼 주세요! 제가 올라가서 전선을 다시 이을게요!\n! 마리오네트의 HP를 절반 아래로 깎은 뒤, 서니나 레프티가 옆에서 "정지 전선을 잇는다"를 고르면 바로 멈춘다. 그냥 쓰러뜨려도 된다')]; },
+        enemy: (S, u) => { if (u.id !== 'mario') return null; if (u.y === Y && u.x > S.fx) { if (u.tag !== '물길을 막는다') u.tag = '물길을 막는다'; return null; } const x = Array.from({ length: 6 }, (_, i) => Math.max(16, S.fx + 1) + i).find(x => x < END && (!Core.at(S, x, Y) || Core.at(S, x, Y) === u)); if (x == null) return null; const ev = Kit.walk(S, u, { x, y: Y }, u.mv); if (u.y === Y) u.tag = '물길을 막는다'; return ev.length ? ev : null; },
+        fought: S => { const b = boss(S); if (b && b.hp <= b.mhp * HALF && Kit.once(S, 'mhalf')) return Kit.talk(`*서니: 움직임이 느려졌어요! 지금이에요!\n*서니: 가슴 문 안에 빨간 마개가 달린 전선이 있어요. 그걸 다시 꽂으면 정지 단추가 들어요!\n! ${who(S)} 마리오네트 옆에서 "정지 전선을 잇는다"를 고를 수 있다`); if (!b && Kit.get(S, 'mario') && Kit.get(S, 'mario').side === 'e' && Kit.once(S, 'mdown')) { S.flags.mario = 'break'; return Kit.talk('*서니: 마리오네트가 멈췄어요! 이제 물길이 열렸어요!\n리드: 다들 잘했어요! 다음 자리로 가요!'); } return []; },
+        menu: (S, u) => { const b = boss(S); return b && b.hp <= b.mhp * HALF && hands(S).includes(u.id) && Core.dist(u, b) <= 1 ? [{ id: 'wire', label: '정지 전선을 잇는다', desc: '마리오네트를 바로 멈추고 물길에서 비켜 세운다. 우리 편 모두의 투지가 10 오른다', ico: 'hatch' }] : []; },
+        act: (S, u, id) => { const b = boss(S); if (id !== 'wire' || !b) return null; b.side = 'n'; b.calm = 1; b.tag = '멈췄다'; b.tagC = '#CFE3FF'; S.flags.mario = 'stop'; S.parts += 5; for (const p of Kit.ours(S)) p.will = Math.min(150, p.will + 10); const out = [4, 6, 3, 7].flatMap(y => [0, 1, -1, 2, -2].map(d => [b.x + d, y])).find(([x, y]) => x > 0 && x < END && !Core.at(S, x, y) && Core.terr(S, x, y).cost < 9), ev = out ? Kit.walk(S, b, { x: out[0], y: out[1] }, 6) : []; b.still = true; b.mv = 0; return [{ t: 'sound', id: 'clank' }, ...Kit.talk('^ w50e'), ...Kit.talk(PLUG[u.id]), { t: 'sound', id: 'gear' }, ...ev]; },
+        marks: S => { const b = boss(S); return b && b.hp <= b.mhp * HALF ? [{ kind: 'spot', x: b.x, y: b.y, n: '정지 전선', near: 1, soft: 1 }] : []; } },
       { turn: (S, k) => { if (S.turn !== 4) return []; const [x, y] = [1, 7], u = k.spawn(S, 'nameless', 'magnus', 'colossus', 'p', x, y, { ...k.D.gear(S.save, 'tally', 'w50') }); u.guest = 1; u.name = '매그너스'; u.mv = 5; return [{ t: 'join', id: 'nameless' }, ...Kit.talk('매그너스: 산에 있던 콜로서스를 한 대 몰고 왔소! 자리가 비면 이 기체를 앉히시오!\n탤리: 고맙습니다! 이제 한 대가 쓰러져도 괜찮아요!')]; } },
     ],
     on: {
       2: `
 *스텔라: 자정이 지났습니다. 조약 100년입니다! 지금 들리는 소리는 바닷물 소리입니다!
 페이지: 새해 복 많이 받으십시오! 물길 앞의 무인기부터 치웁시다!`,
-      5: `
+      3: `
 *에코: 무인기가 더 와! 물소리를 듣고 물길로 들어가려고 해!
 스카이: 물길 위에 선 것부터 부숴요! 거기서 물이 막혀요!`,
       9: `
@@ -240,8 +262,8 @@ Kit.add('w50', {
 리드: 물이 닿은 자리에 콜로서스를 한 대씩 앉혀요! 순서는 상관없어요!
 에코: 앉은 콜로서스는 2칸 안의 우리 편을 고쳐 줘! 다친 기체는 그 옆으로 가!
 탤리: 무인기가 물길에 서면 물이 막혀요! 보이면 그것부터 치워 주세요!`,
-    goal: S => S.sti < ST.length ? ['물이 닿은 자리마다 콜로서스를 앉혀 동력로를 내준다', '한 대가 앉을 때마다 물이 3칸 더 간다. 앉은 콜로서스는 다시 못 움직이지만 2칸 안의 우리 편을 고친다. 물길 위에 선 스캐어크로는 물을 막는다. 7대가 앉으면 리드가 드라이웰까지 달린다'] : ['리드가 물길 옆을 달려 드라이웰까지 간다', '리드가 물길 바로 옆에 붙어서 간 곳까지, 다음 차례에 물이 온다'],
-    result: S => ({ parts: 8, note: '바닷물이 카르덴 고원에 닿았다', flags: { hearts: S.sti } }),
+    goal: S => boss(S) ? ['물길을 막는 마리오네트를 멈춘다', `HP를 절반 아래로 깎은 뒤 ${who(S)} 옆에서 정지 전선을 이으면 바로 멈춘다. 쓰러뜨려도 된다. 그동안에도 물이 닿은 자리에는 콜로서스를 앉힐 수 있다`] : S.sti < ST.length ? ['물이 닿은 자리마다 콜로서스를 앉혀 동력로를 내준다', '한 대가 앉을 때마다 물이 3칸 더 간다. 앉은 콜로서스는 다시 못 움직이지만 2칸 안의 우리 편을 고친다. 물길 위에 선 스캐어크로는 물을 막는다. 7대가 앉으면 리드가 드라이웰까지 달린다'] : ['리드가 물길 옆을 달려 드라이웰까지 간다', '리드가 물길 바로 옆에 붙어서 간 곳까지, 다음 차례에 물이 온다'],
+    result: S => ({ parts: 8, note: '바닷물이 카르덴 고원에 닿았다', flags: { hearts: S.sti, mario: S.flags.mario || 'break' } }),
     outro: `
 *글로리아: 물이다! 물이 왔다! 다들 컵 들고 나와!
 리드: 하아, 하아…. 에코, 봤어? 진짜로 물이 왔어!

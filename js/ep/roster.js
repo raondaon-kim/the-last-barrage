@@ -101,6 +101,7 @@
   const LATE = { jackal: 'jackal2', wolverine: 'wolverine2', sandpiper: 'sandpiper2', cormorant: 'cormorant2' }, LATE_AT = [[33, 0.3], [36, 0.4], [40, 0.55], [45, 0.75], [50, 1]], lateRate = n => n <= 30 ? 0 : LATE_AT.find(q => n <= q[0])[1];
   M('lynx_foe', '링스', [3300, 880, 18, 100, 4], 'lynx', [W('claw', '클로 스트라이크', 'melee', 1900, 1, 1, { acc: 8, fx: 'hit' }), W('rifle', '스나이퍼 라이플', 'shoot', 2700, 3, 8, { acc: 12, ammo: 10, fx: 'cannon' })]);
   M('scarecrow', '스캐어크로', [3400, 900, 14, 100, 5], 'scarecrow', [W('arm', '암 스윙', 'melee', 2200, 1, 1, { acc: 10, fx: 'hit' }), W('gun', '머신건', 'shoot', 2300, 1, 5, { acc: 12, ammo: 20, fx: 'gun' })]);
+  M('marionette', '마리오네트', [9000, 1400, -5, 220, 5, 'L'], 'marionette', [W('slam', '더블 해머', 'melee', 2400, 1, 1, { acc: 8, fx: 'hit' }), W('gun', '개틀링', 'shoot', 1700, 1, 5, { acc: 8, ammo: 60, fx: 'gun' }), fin('쿼드 버스트', 'melee', 4200, 1, 3, 'fin_mario', 'show')]);
   M('sentry', '센트리', [6400, 1350, -10, 200, 3, 'L'], 'sentry', [W('gun', '오토 건', 'shoot', 2600, 1, 6, { acc: 14, ammo: 30, fx: 'gun' }), W('cannon', '센트리 캐논', 'shoot', 2900, 3, 8, { acc: 6, ammo: 10, heavy: 1, fx: 'cannon' })]);
   M('moth', '모스', [2400, 700, 34, 100, 8], 'moth', [W('drop', '봄 드롭', 'shoot', 2900, 1, 3, { acc: 5, ammo: 2, fx: 'cannon' })]);
   M('colossus', '이름 없는 콜로서스', [9000, 1500, -10, 120, 3, 'L'], 'colossus', [W('stone', '스톤 스매시', 'melee', 3000, 1, 1, { acc: 5, fx: 'hit' }), W('throw', '스톤 스로우', 'shoot', 2600, 2, 4, { ammo: 10, fx: 'log' })]);

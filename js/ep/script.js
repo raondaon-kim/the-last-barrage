@@ -44,7 +44,7 @@
   function talk(src, flags) {
     const ev = [], F = flags || {}; for (const l of lines(src, F)) {
       if (!l) continue; let m; if (l[0] === '!') ev.push({ t: 'note', text: fill(l.slice(1).trim(), F) }); else if (l[0] === '#') { const [a, b] = l.slice(1).split('|'); ev.push({ t: 'banner', text: fill(a.trim(), F), sub: b && fill(b.trim(), F) }); }
-      else if (l[0] === '^') { const [img, cap] = l.slice(1).split('|').map(s => s.trim()); ev.push({ t: 'scene', img, cap: fill(cap || '', F) }); } else if (l[0] === '~') ev.push({ t: 'sound', id: l.slice(1).trim() });
+      else if (l[0] === '^') { const [pic, cap] = l.slice(1).split('|').map(s => s.trim()), [img, fx, fy] = pic.split(/\s+/); ev.push({ t: 'scene', img, at: fx ? `${fx}% ${fy || 50}%` : '', cap: fill(cap || '', F) }); } else if (l[0] === '~') ev.push({ t: 'sound', id: l.slice(1).trim() });
       else if ((m = l.match(/^(\*?)([가-힣A-Za-z0-9 ]{1,16})(?:\((\w+)\))?: (.+)$/))) { const id = who(m[2]); ev.push({ t: 'say', who: id, name: id ? undefined : m[2], face: m[3], text: fill(m[4], F), radio: !!m[1] || undefined }); }
     } return ev;
   }

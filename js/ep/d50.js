@@ -214,7 +214,7 @@ Kit.add('d50', {
 ~ 뒤표지 안쪽의 연필 글씨. "다 읽었으면 다음 사람에게 주세요."
 >>`,
   battle: {
-    look: 'snow', ground: 'gd50', base: 's', music: 'final', item: 'tape50',
+    look: 'snownight', ground: 'gd50', base: 's', music: 'final', item: 'tape50',
     map: [
       'kkkkssssskkkk',
       'kkssssssssskk',
@@ -243,7 +243,7 @@ Kit.add('d50', {
     props: [{ img: 'radar', x: 6, y: 0, w: 1, h: 1, tall: 1 }, { img: 'streetlamp', x: 0, y: 15 }, { img: 'streetlamp', x: 12, y: 16 }],
     setup(S, k) {
       S.ln = 6; const p = { reed: [6, 18], echo: [5, 16], newt: [4, 18], ember: [8, 18], sloane: [8, 16], paige: [2, 18], lexi: [10, 18], lefty: [3, 16] }, q = [[7, 19], [5, 19]]; let i = 0; for (const u of S.units.filter(u => u.side === 'p')) [u.x, u.y] = p[u.id] || q[i++] || [u.x, u.y];
-      const b = k.foe(S, ['blackheron', 'auto', [6, 4], { id: 'empty', name: '빈 블랙헤론', boss: 1, key: 1, ai: 'hold', hpK: { story: 1.3, normal: 1.7, hard: 2.1 }[S.diff] }]); b.x = 6; b.y = 4; b.tag = '센트리가 조종 중'; b.tagC = '#CFE3FF';
+      const b = k.foe(S, ['blackheron', 'auto', [6, 4], { id: 'empty', name: '빈 블랙헤론', boss: 1, key: 1, ai: 'hold', hpK: { story: 1.3, normal: 1.7, hard: 2.1 }[S.diff] }]); b.x = 6; b.y = 4; b.will = 130; { const w = b.weapons.find(w => w.fin); w.max = 8; w.fin = 'fin_empty'; } b.tag = '센트리가 조종 중'; b.tagC = '#CFE3FF';
       const c = k.spawn(S, 'core', 'none', 'radar', 'n', CORE[0], CORE[1], { hpK: 1 }); c.x = CORE[0]; c.y = CORE[1]; c.calm = 1; c.prop = ''; c.name = '센트리의 확인 창구'; c.tag = '대답을 기다리는 중'; c.tagC = '#FFE9A8';
     },
     rules: [
@@ -253,7 +253,9 @@ Kit.add('d50', {
         // 센트리는 선 위의 기체를 훈련기로 읽는다. 스캐어크로는 그 규정을 모른다
         enemy: (S, u) => { const eye = u.mech === 'sentry' || u.id === 'empty'; for (const p of S.units) if (p.side === 'p') p.unseen = eye && on(S, p) >= 0 ? 1 : 0;
           if (u.stop) { u.tag = '노란 선을 막으러 간다'; u.tagC = '#F2C9B8'; const r = Kit.get(S, 'reed'), i = Math.max(0, on(S, r)), c = PATH.slice(i + 2, S.ln).find(([x, y]) => !Core.at(S, x, y) || Core.at(S, x, y) === u); if (on(S, u) > i) return []; if (c) return Kit.walk(S, u, { x: c[0], y: c[1] }, u.mv); } return null; },
-        moved: (S, u) => { if (u.side !== 'p' || on(S, u) < 0) return []; const ev = [], k = 'ln' + S.turn + u.id; if (!S.used[k]) { S.used[k] = 1; S.flags.line = (S.flags.line || 0) + 1; } if (Kit.once(S, 'safe')) ev.push(...Kit.talk('*센트리: 안내선 위의 훈련기를 확인했습니다. 쏘지 않습니다.\n페이지: 규정집 14쪽대로입니다. 선 위에서는 안전합니다!\n리드: 모두 노란 선 위로 와! 한 줄로 서서 가자!')); return ev; },
+        // 빈 블랙헤론은 리드가 쓰던 필살기를 쓴다. 선 밖에 멈춘 기체만 노린다
+        fought: (S, res) => res.steps.some(s => s.a === 'empty' && s.w === 'fin') && Kit.once(S, 'mine') ? Kit.talk('리드: 풀 어설트야! 내가 쓰던 필살기를 센트리가 쓰고 있어!\n에코: 선 밖에 있는 기체만 쏘고 있어! 다들 노란 선 위로 올라와!\n리드: 내가 옆까지 갈게. 밖에서 문을 열면 바로 멈춰!') : [],
+        moved: (S, u) => { if (u.side !== 'p') return []; const E = Kit.get(S, 'empty'); if (E && E.hp > 0 && !E.gone && u.y <= 12 && Kit.once(S, 'black')) return Kit.talk('에코: 저 앞에 블랙헤론이 서 있어! 안에 아무도 없는데 움직여!\n리드: 센트리가 조종을 빼앗은 거야. 저 기체는 풀 어설트를 쓸 수 있어. 아주 세니까 조심해!\n페이지: 센트리와 같은 규정으로 움직입니다. 노란 선 위에 있으면 쏘지 않습니다!\n! 빈 블랙헤론은 노란 선 밖에 멈춘 우리 편에게 필살기 풀 어설트를 쓴다. 리드가 옆에 가면 언제든 문을 열어 멈출 수 있다'); if (on(S, u) < 0) return []; const ev = [], k = 'ln' + S.turn + u.id; if (!S.used[k]) { S.used[k] = 1; S.flags.line = (S.flags.line || 0) + 1; } if (Kit.once(S, 'safe')) ev.push(...Kit.talk('*센트리: 안내선 위의 훈련기를 확인했습니다. 쏘지 않습니다.\n페이지: 규정집 14쪽대로입니다. 선 위에서는 안전합니다!\n리드: 모두 노란 선 위로 와! 한 줄로 서서 가자!')); return ev; },
         menu: (S, u) => { const E = Kit.get(S, 'empty'); if (u.id !== 'reed') return []; if (E.hp > 0 && !E.gone && Core.dist(u, E) <= 1) return [{ id: 'hatch', label: '블랙헤론의 문을 열어 멈춘다', desc: '센트리가 조종하는 블랙헤론을 싸우지 않고 멈춘다', ico: 'hatch' }];
           return Core.dist(u, { x: CORE[0], y: CORE[1] }) <= 1 ? [{ id: 'none', label: '"이상 없다."', desc: '카르덴군이 공격하지 않는다고 대답한다. 증거가 필요하다', ico: 'mic' }, { id: 'wait', label: '"확인 중이다."', desc: '늘 하던 대답으로 시간을 번다', ico: 'mic' }, { id: 'dunno', label: '"모른다."', desc: '모른다고 솔직하게 대답한다. 한 번도 하지 않은 대답이다', ico: 'mic' }] : []; },
         act: (S, u, id) => { if (id === 'hatch') { const E = Kit.get(S, 'empty'); E.gone = 1; E.hp = 0; S.flags.hatch = 1; return [{ t: 'sound', id: 'clank' }, { t: 'leave', id: 'empty' }, ...Kit.talk('리드: 내가 타던 기체라서 밖에서 문을 여는 법을 알아. …됐다, 멈췄어!\n~ gear\n에코: 안에 누가 타고 있어?\n리드: 아무도 없어. 센트리가 혼자 움직인 거야.')]; }
@@ -266,8 +268,8 @@ Kit.add('d50', {
       Kit.R.waves({
         2: { foes: [crow('4'), crow('4')], opt: 1 },
         3: { foes: [block('4'), crow('4')], hard: [crow('4')], opt: 1 },
-        5: { foes: [block('4'), crow('4')], hard: [block('4')], opt: 1 },
-        7: { foes: [crow([4, 6]), block([8, 6])], hard: [crow('4')], opt: 1 },
+        5: { foes: [block('4')], hard: [crow('4'), block('4')], opt: 1 },
+        7: { foes: [crow([4, 6]), block([8, 6])], norm: [crow('4', { hpK: { story: 1, normal: 0.6, hard: 1 } })], opt: 1 },
         9: { foes: [crow([4, 2]), block([8, 3])], opt: 1 } }),
       { turn: (S, k) => { if (S.turn !== 5) return []; const ev = []; for (const [id, m, x, y] of [['flint', 'stray', 6, 18], ['cash', 'skimmer', 5, 18], ['skye', 'wellspring', 7, 18]]) { const u = k.spawn(S, id, id, m, 'p', x, y, { ...k.D.gear(S.save, id, 'd50') }); u.guest = 1; ev.push({ t: 'join', id }); } return [{ t: 'sound', id: 'engine' }, ...ev, ...Kit.talk('*플린트: 나도 왔다! 캐시하고 스카이도 데려왔다!\n리드: 플린트! 나한테 화난 거 아니었어?\n*플린트: 아직 화났다. 그런데 저 기계가 우리 집도 겨눈다. 그래서 막으러 왔다.\n캐시: 노란 선 위로 가면 되지? 나도 같이 갈게!\n스카이: 센트리를 멈추면 동력로 네 개를 꺼내서 고원에 물을 줄 수 있어요!')]; } },
     ],
@@ -285,7 +287,7 @@ Kit.add('d50', {
 리드: …보여, 레인. 이번에는 끝까지 따라갈게.
 에코: 선 위에 서야 해! 그러면 센트리가 훈련기로 보고 안 쏴!
 페이지: 스캐어크로는 규정을 모릅니다. 선 위에 있어도 공격하니 조심하십시오!`,
-    goal: ['노란 선을 따라 맨 위의 확인 창구까지 가서, 리드가 센트리의 질문에 대답한다', '선 위에 멈춘 우리 편은 센트리 포대와 빈 블랙헤론이 쏘지 않는다. 선은 2턴부터 늘어난다. 에코가 선 끝에서 6칸 안에 있으면 4칸, 멀면 2칸 늘어난다. 스캐어크로는 선 위에서도 공격하고 길을 막는다. 빈 블랙헤론은 쓰러뜨리거나, 리드가 옆에서 문을 열어 멈춘다. 11턴 안에 대답하지 못하면 진다'],
+    goal: ['노란 선을 따라 맨 위의 확인 창구까지 가서, 리드가 센트리의 질문에 대답한다', '선 위에 멈춘 우리 편은 센트리 포대와 빈 블랙헤론이 쏘지 않는다. 선은 2턴부터 늘어난다. 에코가 선 끝에서 6칸 안에 있으면 4칸, 멀면 2칸 늘어난다. 스캐어크로는 선 위에서도 공격하고 길을 막는다. 빈 블랙헤론은 선 밖의 기체에게 필살기 풀 어설트를 쏜다. 쓰러뜨리거나, 리드가 옆에서 문을 열어 멈춘다. 11턴 안에 대답하지 못하면 진다'],
     result: S => ({ parts: 8, note: `노란 선 위에 선 횟수 ${S.flags.line || 0}`, flags: { line50: S.flags.line || 0 } }),
     outro: `
 *센트리: 모든 포대의 발사를 취소했습니다.
