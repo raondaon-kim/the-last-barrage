@@ -181,12 +181,14 @@ void main(){
   const full = () => { gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const U = { f: (n, ...v) => { const l = cur.u[n]; if (l) gl['uniform' + v.length + 'f'](l, ...v); }, i: (n, v) => { const l = cur.u[n]; if (l) gl.uniform1i(l, v); }, v3: (n, a) => { const l = cur.u[n]; if (l) gl.uniform3fv(l, a); }, v4: (n, a) => { const l = cur.u[n]; if (l) gl.uniform4fv(l, a); }, m2: (n, a) => { const l = cur.u[n]; if (l) gl.uniformMatrix2fv(l, false, a); } };
   const bind = (n, unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); U.i(n, unit); };
-  // 그림을 한 번만 올린다. 오래 쓰지 않은 것부터 버린다
+  // 그림을 한 번만 올린다. 올린 크기의 합이 한도를 넘으면 오래 쓰지 않은 것부터 버리되, 지금 그리는 한 장에 쓰인 것은 버리지 않는다
+  const TEXMAX = matchMedia('(pointer: coarse)').matches ? 130e6 : 400e6; let held = 0, now0 = 0;
+  function drop(src) { const e = tex.get(src); if (!e) return; tex.delete(src); held -= e.n; gl.deleteTexture(e.t); }
   let blank1 = null; const none = () => { if (!blank1) { blank1 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, blank1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } return blank1; };
   function texOf(src, wrap) {
     if (!src || !(src.width || src.naturalWidth)) return null; const old = tex.get(src); if (old) { old.at = ++texOf.n; return old; } const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch (e) { state = -1; throw e; } gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const r = wrap ? gl.MIRRORED_REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, r); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap === 2 ? r : gl.CLAMP_TO_EDGE); if (T.aniso) gl.texParameterf(gl.TEXTURE_2D, T.aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    const e = { t, w, h, at: ++texOf.n }; tex.set(src, e); if (tex.size > 48) { const [k, v] = [...tex].sort((a, b) => a[1].at - b[1].at)[0]; gl.deleteTexture(v.t); tex.delete(k); } return e;
+    const e = { t, w, h, at: ++texOf.n, n: w * h * 16 / 3 }; tex.set(src, e); held += e.n; if (held > TEXMAX) for (const [k, v] of [...tex].sort((a, b) => a[1].at - b[1].at)) { if (held <= TEXMAX || v.at > now0 || v === e) break; drop(k); } return e;
   }
   texOf.n = 0;
 
@@ -273,7 +275,7 @@ void main(){
 
   // sc.gl이 켜진 장면 한 장을 그리고 캔버스를 돌려준다. A: cel.js가 준 도구 {pic, FR, sheet, nrm, places}
   function draw(sc, A) {
-    const V = view(sc), amb = sc.amb || [1, 1, 1], FR = A.FR; V.now = sc.rt / 1000; const L = lightsOf(sc, V), hold = gl.canvas; gl.viewport(0, 0, hold.width, hold.height); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    now0 = texOf.n; const V = view(sc), amb = sc.amb || [1, 1, 1], FR = A.FR; V.now = sc.rt / 1000; const L = lightsOf(sc, V), hold = gl.canvas; gl.viewport(0, 0, hold.width, hold.height); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     const shot = sc.shot, sil = sc.sil, actors = shot ? [] : sc.actors.filter(a => !a.hide).slice().sort((a, b) => (a.z || 0) - (b.z || 0));
     // 배경
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.scene.f); use(P.back); U.f('uFlash', ...rgba(sil ? sil[0] : null)); U.f('uRot', ...V.rot); U.f('uTime', V.now); U.f('uSoft', sc.dof || 0); putLights(L, amb);
@@ -300,5 +302,5 @@ void main(){
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, hold.width, hold.height); use(P.post); bind('uScene', 0, T.scene.t[0]); bind('uBloom', 1, T.bloom[0].t[0]); bind('uHeat', 2, T.bloom[3].t[0]); const w = new Float32Array(12); let n = 0; for (const q of sc.waves || []) { const t = (sc.t - q.t0) / q.life; if (t < 0 || t >= 1 || n > 2) continue; const p = toScreen(V, q.x, q.y); w.set([p[0], p[1], q.r * V.z * (1 - Math.pow(1 - t, 2.2)), (q.k || 26) * Math.pow(1 - t, 1.5)], n++ * 4); }
     U.v4('uWave', w); U.f('uTime', V.now); U.f('uGlow', sil ? 0 : sc.glow == null ? 0.2 : sc.glow); U.f('uHaze', sil ? 0 : 0.8); U.f('uVig', sil ? 0 : sc.vig == null ? 0.26 : sc.vig); U.f('uGrain', 0.03); U.f('uAber', sil ? 0 : (sc.aber || 0)); const rd = sc.radial; U.f('uRad', rd ? rd.x : 0.5, rd ? rd.y : 0.5, rd ? rd.k : 0, 0); U.f('uLift', ...(sc.lift || [0, 0, 0])); U.f('uGainC', ...(sc.gain || [1, 1, 1])); full(); return cvs;
   }
-  root.Lumen = { ready: init, scale, draw, Air, view, toScreen, /* 그림을 미리 그래픽 카드에 올린다. 배경과 땅은 이어 붙이는 방식이 다르다 */ warm(keys, pic) { if (state > 0) for (const k of keys) { const i = pic(k); if (i && (i.width || i.naturalWidth) && i.ok !== false) texOf(i, k.startsWith('bt/gt_') ? 2 : k.startsWith('bt/') ? 1 : 0); } }, get canvas() { return cvs; }, get gl() { return gl; }, TONES };
+  root.Lumen = { ready: init, scale, draw, Air, view, toScreen, drop, clear() { for (const k of [...tex.keys()]) drop(k); }, get held() { return held; }, /* 그림을 미리 그래픽 카드에 올린다. 배경과 땅은 이어 붙이는 방식이 다르다 */ warm(keys, pic) { if (state > 0) for (const k of keys) { now0 = texOf.n; const i = pic(k); if (i && (i.width || i.naturalWidth) && i.ok !== false) texOf(i, k.startsWith('bt/gt_') ? 2 : k.startsWith('bt/') ? 1 : 0); } }, get canvas() { return cvs; }, get gl() { return gl; }, TONES };
 })(window);

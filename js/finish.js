@@ -2,7 +2,7 @@
 // 흐름: 세 칸 → 움직임 → 이름이 꽂히는 큰 그림 → 한 방 → 날아가는 적 → 마무리. 그리기는 lumen.js, 시간과 카메라는 cutin.js가 맡는다
 (function (root) {
   'use strict';
-  const X = root.Stagecraft, Lt = root.Lit, { Snd, pic } = root.UI, FR = root.Frames, Cel = root.Cel, { W, H, INK } = Cel; if (!X) return;
+  const X = root.Stagecraft, Lt = root.Lit, { Snd } = root.UI, FR = root.Frames, Cel = root.Cel, { pic, W, H, INK } = Cel; if (!X) return;
   const { tween, hold, camTo, follow, shake, stop, flash, pose, level, over, zoom } = X, { light, wave, dim, FIRE, HOT, SUN, MOON } = Lt, S = () => X.sc;
   const SET = {}, has = (d, n) => (SET[d] || (SET[d] = new Set((root.Assets || {})[d] || []))).has(n), F = i => ['fin', i], own = img => !!FR.pose[img + '_fin'];
 

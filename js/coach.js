@@ -47,7 +47,8 @@
     if (box.dataset.at) { const old = box.dataset.at.split(',').map(Number); if (P.length && !bad2(old) && old[2] === W) return; } const best = P.map(p => [bad2(p), p]).sort((a, b) => a[0] - b[0])[0]; const [x, y] = best ? best[1] : [(W - w) / 2, H - h - 8]; box.style.left = Math.round(x) + 'px'; box.style.top = Math.round(y) + 'px'; box.dataset.at = [x, y, W].join(',');
   }
   root.Coach = {
-    start(k) { hide(); ep = k; done = {}; was = {}; const o = kept(); for (const l of L) if (l.once && o[l.id]) done[l.id] = 1; },
+    get done() { return done; },
+    start(k, d) { hide(); ep = k; done = { ...d }; was = {}; const o = kept(); for (const l of L) if (l.once && o[l.id]) done[l.id] = 1; },
     stop() { hide(); ep = 0; },
     // 전투 화면이 그려질 때마다 부른다. 0.12초마다 한 번만 살핀다
     tick(get, dom) {

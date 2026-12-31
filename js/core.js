@@ -54,7 +54,33 @@
 
   function rng(seed) {
     let s = seed >>> 0;
-    return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const next = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; next.at = v => (v == null ? s : (s = v >>> 0)); return next; // at: 지금 어디까지 굴렸는지 읽거나 그 자리로 돌린다
+  }
+
+  // 싸우던 전투를 글자로 담고(pack), 같은 화를 새로 연 상태 위에 되살린다(unpack). 휴대폰이 쪽을 다시 열어도 그 자리에서 이어진다.
+  // 함수, 저장(save), 화의 규칙(rules)은 담지 않는다. 되살릴 때는 새로 연 상태의 물건을 그대로 두고 속만 바꾼다. 화의 규칙이 그 물건을 붙잡고 있기 때문이다
+  // 적는 법: 물건은 번호 [n]으로 가리킨다. {u}는 없음, {f}는 함수, {s}는 저장, {n}은 끝없는 수
+  const BARE = { r: 1, save: 1, rules: 1 };
+  function pack(S) {
+    const at = new Map(), all = [], enc = v => {
+      if (v === undefined) return { u: 1 }; if (typeof v === 'function') return { f: 1 }; if (typeof v === 'number' && !isFinite(v)) return { n: String(v) }; if (v === null || typeof v !== 'object') return v; if (v === S.save) return { s: 1 };
+      if (at.has(v)) return [at.get(v)]; const i = all.length; at.set(v, i); all.push(0);
+      all[i] = Array.isArray(v) ? ['a', ...v.map(enc)] : v instanceof Set ? ['s', ...[...v].map(enc)] : v instanceof Map ? ['m', ...[...v].flat().map(enc)] : ['o', Object.keys(v).filter(k => v !== S || !BARE[k]).map(k => [k, enc(v[k])])]; return [i];
+    }; enc(S); return JSON.stringify({ r: S.r.at(), all });
+  }
+  function unpack(S, text) {
+    const { r, all } = JSON.parse(text), made = new Map(), taken = new Set(), seat = new Map(); let lost = 0;
+    const kind = o => (Array.isArray(o) ? 'a' : o instanceof Set ? 's' : o instanceof Map ? 'm' : 'o'), idOf = q => { const n = Array.isArray(q) && all[q[0]]; const e = n && n[0] === 'o' && n[1].find(e => e[0] === 'id'); return e && typeof e[1] === 'string' ? e[1] : null; };
+    const dec = (q, old) => { if (Array.isArray(q)) return build(q[0], old); if (q === null || typeof q !== 'object') return q; if (q.f) { if (typeof old !== 'function') lost++; return old; } return q.s ? S.save : q.n ? +q.n : undefined; };
+    // 기체는 어디서 먼저 만나든 같은 기체여야 하므로 자리를 미리 짝지어 둔다. 기체에 딸린 것(정신 목록 따위)은 모든 전투가 함께 쓰는 표일 수 있어 고치지 않고 새로 만든다
+    const list = all[0][1].find(e => e[0] === 'units'); for (const q of all[list[1][0]].slice(1)) { const id = idOf(q), u = id && S.units.find(u => u.id === id); if (u) seat.set(q[0], u); }
+    function build(i, old) {
+      if (made.has(i)) return made.get(i); old = seat.get(i) || old; const n = all[i], unit = n[0] === 'o' && n[1].some(e => e[0] === 'weapons'), ok = old && typeof old === 'object' && old !== S.save && kind(old) === n[0] && !taken.has(old), o = ok ? old : n[0] === 'a' ? [] : n[0] === 's' ? new Set() : n[0] === 'm' ? new Map() : {}; made.set(i, o); taken.add(o);
+      if (n[0] === 'o') { const was = { ...o }; for (const k in was) if (o !== S || !BARE[k]) delete o[k]; for (const [k, q] of n[1]) o[k] = dec(q, unit && typeof was[k] !== 'function' ? undefined : was[k]); return o; }
+      const L = n.slice(1); if (n[0] === 'a') { const was = o.slice(); o.length = 0; L.forEach((q, j) => { const id = idOf(q); o.push(dec(q, id ? was.find(w => w && w.id === id) : was[j])); }); return o; }
+      const V = L.map(q => dec(q)); o.clear(); if (n[0] === 's') V.forEach(v => o.add(v)); else for (let j = 0; j < V.length; j += 2) o.set(V[j], V[j + 1]); return o;
+    }
+    build(0, S); S.r.at(r); if (lost) throw new Error('되살리지 못한 규칙이 있다: ' + lost); return S;
   }
 
   // 물건, 갈래 개조가 주는 덤을 한데 모은다
@@ -296,6 +322,6 @@
     return c ? { path: pathTo(c) } : null;
   }
 
-  const api = { merge, near, hv, bond, count, TERR, SIZE, SPIRITS, clamp, dist, alive, rng, mkUnit, mkState, at, terr, foes, reach, pathTo, blocked, inRange, usable, hitRate, trueRate, damage, critRate, strike, counterWeapon, supporter, witsAt, coverer, foeResp, foeCast, foeThink, resolve, castable, cast, soak, startPhase, aiPlan, addWill };
+  const api = { pack, unpack, merge, near, hv, bond, count, TERR, SIZE, SPIRITS, clamp, dist, alive, rng, mkUnit, mkState, at, terr, foes, reach, pathTo, blocked, inRange, usable, hitRate, trueRate, damage, critRate, strike, counterWeapon, supporter, witsAt, coverer, foeResp, foeCast, foeThink, resolve, castable, cast, soak, startPhase, aiPlan, addWill };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);

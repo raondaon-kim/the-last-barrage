@@ -1,7 +1,7 @@
 // 전장 화면: 지도 그리기, 고르기, 명령, 예측, 적의 턴. 규칙은 core.js와 ep/battleN.js에 있다
 (function (root) {
   'use strict';
-  const { $, el, esc, Press, wait, rest, reveal, pic, ready, Snd, Settings, calm } = root.UI, C = root.Core, D = root.Data, Fx = root.MapFx, HAS = root.Stage.HAS, Skin = root.Skin;
+  const { $, el, esc, Press, wait, rest, reveal, pic, ready, Snd, Settings, calm, Store } = root.UI, C = root.Core, D = root.Data, Fx = root.MapFx, HAS = root.Stage.HAS, Skin = root.Skin;
   const TW = 80, TH = 64, INK = '#26242e', DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   // 기체의 키(지도 위). 콜로서스는 다른 기체의 두 배쯤 된다
   const TALL = { plover: 92, heron: 118, piledriver: 150, beacon: 178, jackal: 74, boar: 84, egret: 112, egret2: 120, blackheron: 124, cormorant: 98, frigate: 92, sandpiper: 88, kingfisher: 86, skua: 104, pelican: 96, kettle: 84, scarecrow: 100, sentry: 124, skimmer: 96, stray: 88, lynx: 72, grizzly: 136, ibex: 108, howler: 98, redfox: 72, moth: 80, badger: 70, wolverine: 78, jackal2: 80, wolverine2: 86, sandpiper2: 96, cormorant2: 106, gatekeeper: 172, wellspring: 168, icebreaker: 170, crucible: 170, surge: 164, colossus: 172, marionette: 176 };
@@ -200,8 +200,9 @@
     for (const h of e.hits) { const u = get(h.id); const q = spotOf(u); view(u).flash = performance.now() + 420; Fx.hit(q.x, q.m, { heavy: 1 }); pop(u, h.dmg, '#FFD25A', 36, { shake: 1 }); Snd.play('hit'); await wait(260); if (u.hp <= 0 && !view(u).fade) await fall(u); }
   }
   async function play(evs) {
-    evs = evs || []; for (let q = 0; q < evs.length; q++) {
-      const e = evs[q], nx = evs[q + 1]; if (e.t === 'say' || e.t === 'radio-cut') await talk(e, nx && (nx.t === 'say' || nx.t === 'radio-cut')); else if (e.t === 'note') await toast(e.text); else if (e.t === 'banner') await banner(e.text, e.sub, 'big'); else if (e.t === 'scene') await picture(e.id, e); else if (e.t === 'sound') Snd.play(e.id); else if (e.t === 'music') Snd.music(e.id, 'b'); else if (e.t === 'wait') await wait(e.ms || 400); else if (e.t === 'shake') { Fx.quake(11, e.ms || 500); Snd.play(e.snd || 'heavy'); await wait(200); } else if (e.t === 'barrage') await barrage(e);
+    const n = runs; evs = evs || []; for (let q = 0; q < evs.length; q++) {
+      if (left(n)) return never();
+      const e = evs[q], nx = evs[q + 1]; if (e.t === 'say' || e.t === 'radio-cut') await talk(e, nx && (nx.t === 'say' || nx.t === 'radio-cut')); else if (e.t === 'note') await toast(e.text); else if (e.t === 'banner') await banner(e.text, e.sub, 'big'); else if (e.t === 'scene') await picture(e.id, e); else if (e.t === 'sound') Snd.play(e.id); else if (e.t === 'music') { S.tune = e.id; Snd.music(e.id, 'b'); } else if (e.t === 'wait') await wait(e.ms || 400); else if (e.t === 'shake') { Fx.quake(11, e.ms || 500); Snd.play(e.snd || 'heavy'); await wait(200); } else if (e.t === 'barrage') await barrage(e);
       else if (e.t === 'move') { const u = get(e.id); if (!u.unseen) await walk(u, e.path); else { const v = view(u), z = e.path[e.path.length - 1]; v.x = z.x; v.y = z.y; } }
       else if (e.t === 'look') { const u = e.id ? get(e.id) : e; if (u && !u.unseen) { look(u.x, u.y); await rest(260); } }
       else if (e.t === 'leave') { const u = get(e.id), v = view(u); if (!u.unseen) { follow(u); const q = spotOf(u); Snd.play('step'); if (u.hp <= 0 && !u.foot && u.prop === undefined) { v.soft = 1; v.fade = performance.now() + 900; Fx.puff(q.x, q.y + 4, q.ch, B.look, 1.1); } else { const ms = 520 / (Settings.speed || 1); v.out = { ms, d: u.still ? 0 : v.x < S.w / 2 ? -1 : 1 }; if (!u.still) v.dir = v.out.d; v.fade = performance.now() + ms; Fx.leave(q.x, q.y, q.ch, B.look); } await wait(240); } }
@@ -216,7 +217,7 @@
       else if (e.t === 'cover') { const s = S.src.find(q => q.id === e.src); Snd.play('cloth'); Fx.puff(s.x * TW + 40, s.y * TH + 44, '.', B.look, 0.6); pop(s, '덮었다', '#fff', 24); await wait(190); }
       else if (e.t === 'wind') { for (const id of e.ids) { const s = S.src.find(q => q.id === id); look(s.x, s.y); Fx.gust(s.x * TW + 40, s.y * TH + 20, 300, -60, 10); } Snd.play('cloth'); await wait(420); }
       else if (e.t === 'heard') { const u = get(e.id); follow(u); Snd.play('alert'); { const q = spotOf(u); Fx.spot(q.x, q.y, '#FFE28A'); } pop(u, '…?', '#FFE28A', 34); await wait(400); }
-      else if (e.t === 'found') { const u = get(e.id); follow(u); Snd.play('alert'); view(u).flash = performance.now() + 260; { const q = spotOf(u); Fx.spot(q.x, q.y); } pop(u, '!', '#FF9C86', 52, { shake: 1 }); Snd.music('fight', 'b'); await wait(430); }
+      else if (e.t === 'found') { const u = get(e.id); follow(u); Snd.play('alert'); view(u).flash = performance.now() + 260; { const q = spotOf(u); Fx.spot(q.x, q.y); } pop(u, '!', '#FF9C86', 52, { shake: 1 }); S.tune = 'fight'; Snd.music('fight', 'b'); await wait(430); }
       else if (e.t === 'join' && e.quiet) { draw(); await wait(160); } else if (e.t === 'join') { const u = get(e.id); look(u.x, u.y); { const q = spotOf(u); Fx.arrive(q.x, q.y, q.ch, B.look); } D.link(S, save); toast(`${u.name}의 ${u.mname} 합류`); Snd.play('spirit'); await wait(320); }
       hud();
     }
@@ -262,11 +263,11 @@
     return { sq: q0, q, qrate: q && C.hitRate(S, a, q, w, null), qdmg: q && C.damage(S, a, q, w, { resp: 'guard' }) };
   }
   async function engage(a, d, w, resp) {
-    const before = {}; S.units.forEach(u => { before[u.id] = u.hp; }); const va = view(a), vd = view(d); if (d.x !== a.x) { va.dir = d.x > a.x ? 1 : -1; vd.dir = -va.dir; } const res = C.resolve(S, a, d, w, resp);
+    const n = runs, before = {}; S.units.forEach(u => { before[u.id] = u.hp; }); const va = view(a), vd = view(d); if (d.x !== a.x) { va.dir = d.x > a.x ? 1 : -1; vd.dir = -va.dir; } const res = C.resolve(S, a, d, w, resp);
     if (!d.still && !d.foot && d.prop === undefined && a.prop === undefined && !a.foot && Settings.cutin !== 'off') await root.Cutin.play(S, res, before, B.look, bust);
     for (const s of res.steps) { const x = get(s.a), y = get(s.d); if (d.still || d.foot || d.prop !== undefined || a.prop !== undefined || a.foot || Settings.cutin === 'off') await mapStrike(x, y, s); if (s.shield) { const o = get(s.shield); pop(o, `${y.name}가 막았다`, '#CFE3FF', 24); await wait(200); } if (s.saved) { pop(y, s.saved === 'item' ? '문짝이 떨어졌다' : '버텼다', '#FFE28A', 28); await wait(320); } if (s.kill) await fall(y, s.soft); }
-    if (res.gain.length) await levelUp(res.gain);
-    hud(); await play(B.fought ? B.fought(S, res) : []); syncViews();
+    if (left(n)) return never(); if (res.gain.length) await levelUp(res.gain);
+    if (left(n)) return never(); hud(); await play(B.fought ? B.fought(S, res) : []); syncViews();
   }
   function syncViews() { for (const u of S.units) { const v = view(u); if (!v.hop) { v.x = u.x; v.y = u.y; } } if (S.ep === 3) for (const [x, y] of [[4, 9], [5, 9], [4, 10], [5, 10], [9, 4], [10, 4], [9, 5], [10, 5]]) paintTile(x, y); }
 
@@ -340,7 +341,11 @@
 
   /* ───────── 진행 ───────── */
   const over_ = () => { const r = B.check(S); if (r && !ended) { ended = r; if (phaseDone) phaseDone(); } return !!ended; };
-  async function act(fn) { if (mode === 'busy') return; const keep = sel; mode = 'busy'; hideMenus(); hud(); try { await fn(keep); } finally { if (mode === 'busy') mode = 'idle'; } for (const u of S ? S.units : []) if (u.acted && u.more && C.alive(u)) { u.acted = false; u.more = 0; u.moved = 0; pop(u, '한 번 더', '#FFE28A', 28); } if (over_()) return; hud(); if (S.side === 'p' && !S.units.some(u => u.side === 'p' && C.alive(u) && !u.acted) && phaseDone) phaseDone(); }
+  // 전투를 떠나 새로 열면 앞의 전투가 하던 일은 그 자리에서 멈춘다. 그러지 않으면 새 전투의 말을 앞의 전투가 움직인다
+  let runs = 0; const never = () => new Promise(() => { }), left = n => n !== runs || !mounted();
+  // 우리 차례에 한 번 움직일 때마다 담아 둔다. 휴대폰이 쪽을 다시 열어도 이어하기로 이 자리에 돌아온다
+  function keepNow(open) { if (!S || !mounted() || S.side !== 'p' || ended || (mode !== 'idle' && !open)) return; try { Store.hold({ v: 1, fight: save.fight, ep: last, diff: S.diff, turn: S.turn, coach: root.Coach.done, base: terr0.map(r => r.join('')), s: C.pack(S) }); Store.write(save); } catch (e) { console.warn('싸우던 전투를 담지 못했다', e); } }
+  async function act(fn) { if (mode === 'busy') return; const keep = sel, n = runs; mode = 'busy'; hideMenus(); hud(); try { await fn(keep); } finally { if (n === runs && mode === 'busy') mode = 'idle'; } if (left(n)) return; for (const u of S ? S.units : []) if (u.acted && u.more && C.alive(u)) { u.acted = false; u.more = 0; u.moved = 0; pop(u, '한 번 더', '#FFE28A', 28); } if (over_()) return; hud(); if (S.side === 'p' && !S.units.some(u => u.side === 'p' && C.alive(u) && !u.acted) && phaseDone) phaseDone(); else keepNow(); }
   async function onTile(x, y) {
     if (mode === 'busy' || S.side !== 'p' || ended) return; const u = x >= 0 && y >= 0 && x < S.w && y < S.h ? C.at(S, x, y) : null;
     if (mode === 'idle') { if (u && u.side === 'p' && !u.acted) return select(u); if (u) { card(u); if (u.side === 'e') { over = { danger: threat(u) }; } else over = {}; } else { card(null); over = {}; } return; }
@@ -362,10 +367,11 @@
   async function orderCast(u) { const hid = u.unseen, id = C.foeCast(S, u); if (!id || hid) return; follow(u); await wait(80); card(u); spiritFx(u, id); await wait(620); }
   async function orderPlan(u) { if (ended || !C.alive(u)) return; const id = C.foeThink(S, u); if (!id) return; follow(u); const q = spotOf(u), [c, rgb] = TINT[id]; Snd.play('radio'); Fx.aura(q.x, q.y, q.h, c, rgb, 0.7); pop(u, `다음 차례: ${C.SPIRITS[id].name}`, '#FFB49E', 30, { ms: 1100 }); card(u); await wait(620); if (B.told) await play(B.told(S, u, id)); }
   async function foeTurn(u) {
+    const n = runs;
     const own = B.enemyUnit && B.enemyUnit(S, u); if (own) { const mv = own.find(e => e.t === 'move'); if (mv) { const v = view(u); v.x = mv.path[0].x; v.y = mv.path[0].y; } await play(own); over_(); return; }
-    const pl = C.aiPlan(S, u); if (!pl) return; const dim = u.unseen; if (dim) { const z = pl.path[pl.path.length - 1]; u.x = z.x; u.y = z.y; const v = view(u); v.x = z.x; v.y = z.y; if (B.moved) await play(B.moved(S, u, pl.path.slice(1))); if (S.fog && root.Kit) root.Kit.sight(S); if (pl.target) { u.unseen = 0; look(u.x, u.y); await wait(150); } else { over_(); return; } } else { follow(u); await wait(70); await stepTo(u, pl.path); } if (pl.target) { const t = get(pl.target), w = u.weapons.find(x => x.id === pl.w); over = { target: [t.id] }; card(t); await wait(130); const r = t.side === 'p' && !t.still ? await guardAsk(u, t, w) : null; over = {}; await engage(u, t, w, r); } if (over_()) return; await wait(40);
+    const pl = C.aiPlan(S, u); if (!pl) return; const dim = u.unseen; if (dim) { const z = pl.path[pl.path.length - 1]; u.x = z.x; u.y = z.y; const v = view(u); v.x = z.x; v.y = z.y; if (B.moved) await play(B.moved(S, u, pl.path.slice(1))); if (S.fog && root.Kit) root.Kit.sight(S); if (pl.target) { u.unseen = 0; look(u.x, u.y); await wait(150); } else { over_(); return; } } else { follow(u); await wait(70); if (left(n)) return never(); await stepTo(u, pl.path); } if (left(n)) return never(); if (pl.target) { const t = get(pl.target), w = u.weapons.find(x => x.id === pl.w); over = { target: [t.id] }; card(t); await wait(130); const r = t.side === 'p' && !t.still ? await guardAsk(u, t, w) : null; if (left(n)) return never(); over = {}; await engage(u, t, w, r); } if (over_()) return; await wait(40);
   }
-  async function enemyPhase() { for (const u of S.units.slice()) { if (u.side !== 'e' || !C.alive(u) || ended) continue; if (u.next) await orderCast(u); for (let i = 0; i < (u.acts || 1) && C.alive(u) && (!i || !u.stun); i++) { if (i) { follow(u); Snd.play('engine'); pop(u, '한 번 더 움직인다', '#FFD9A0', 26); await wait(260); } await foeTurn(u); if (ended) return; } await orderPlan(u); } }
+  async function enemyPhase() { const n = runs; for (const u of S.units.slice()) { if (left(n)) return never(); if (u.side !== 'e' || !C.alive(u) || ended) continue; if (u.next) await orderCast(u); for (let i = 0; i < (u.acts || 1) && C.alive(u) && (!i || !u.stun); i++) { if (i) { follow(u); Snd.play('engine'); pop(u, '한 번 더 움직인다', '#FFD9A0', 26); await wait(260); } await foeTurn(u); if (left(n)) return never(); if (ended) return; } await orderPlan(u); } }
 
   function mount() {
     const box = el('div', 'battle look-' + B.look); box.innerHTML = '<canvas class="field"></canvas><div class="goal"></div><div class="top"><span class="turn"></span><button class="act end">턴 마치기</button><button class="act ghost opt" aria-label="설정">설정</button></div><div class="card"></div><div class="cmd"></div><div class="fore2"></div><div class="talk"></div><div class="toasts"></div>'; $('#game').replaceChildren(box); cv = box.querySelector('canvas'); g = cv.getContext('2d');
@@ -384,19 +390,29 @@
   const keys = e => { if (!cv || !cv.isConnected) return; if (e.key === 'Escape') stepBack(); const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { cam.tx += k[0] * 70; cam.ty += k[1] * 60; clampCam(); } };
   addEventListener('keydown', keys);
 
+  // 끝난 전투의 큰 그림을 놓아준다. 같은 전투를 다시 할 때는 그대로 쓴다
+  let last = 0; const free = () => { for (const c of [ground, ruined, ...Object.values(propTint)]) if (c) c.width = c.height = 0; ground = ruined = null; for (const k in propTint) delete propTint[k]; root.UI.tidy(); };
   const mounted = () => dom && dom.box.isConnected;
-  async function run(ep, sv, seed) {
-    cancelAnimationFrame(raf); save = sv; B = root.Battles[ep]; S = B.create(save, seed || (Date.now() & 0xffffff), save.pick); S.save = save; D.link(S, save); V = {}; over = {}; sel = null; hover = null; ended = null; phaseDone = null; Fx.reset(); root.Coach.start(ep); fx = { shake: 0, white: 0, boom: [], puffs: [], text: [] }; mode = 'busy'; cam = { x: 0, y: 0, tx: 0, ty: 0, s: 1 };
-    mount(); const wt = el('div', 'fetching', '지도를 펴는 중'); dom.box.append(wt); await ready(assets()); wt.remove(); if (!mounted()) return { end: { lose: '' }, gone: 1 }; await document.fonts.load('700 24px Plex').catch(() => { }); paintGround(); fit(); root.Cutin.ahead(S.units, B.look, bust); const lead = S.units.find(u => u.side === 'p'); look(lead.x, lead.y - (S.ep === 1 ? 4 : 0), true); cancelAnimationFrame(raf); draw();
-    Snd.wind(!lookOf().crop && !lookOf().inside, dark() ? 0.07 : 0.045); Snd.music({ 1: 'mock', 2: 'night', 3: 'fight' }[ep] || B.music || 'fight', 'b'); hud(); const G = B.goal(S); await banner(root.Stories[ep].title, G.main, 'big'); await play(B.intro(S));
+  // was: 담아 둔 전투(Store.held). 있으면 그 자리에서 잇는다
+  async function run(ep, sv, seed, was) {
+    const me = ++runs, live = async p => { const r = await p; return left(me) ? never() : r; };
+    cancelAnimationFrame(raf); if (last !== ep) free(); last = ep; save = sv; B = root.Battles[ep]; S = B.create(save, seed || (Date.now() & 0xffffff), save.pick); S.save = save; D.link(S, save);
+    if (was) try { C.unpack(S, was.s); } catch (e) { console.warn('싸우던 전투를 되살리지 못해 처음부터 연다', e); was = null; S = B.create(save, Date.now() & 0xffffff, save.pick); S.save = save; D.link(S, save); }
+    if (!was) { save.fight = Date.now().toString(36); Store.drop(); }
+    V = {}; over = {}; sel = null; hover = null; ended = null; phaseDone = null; Fx.reset(); root.Coach.start(ep, was && was.coach); fx = { shake: 0, white: 0, boom: [], puffs: [], text: [] }; mode = 'busy'; cam = { x: 0, y: 0, tx: 0, ty: 0, s: 1 };
+    mount(); const wt = el('div', 'fetching', '지도를 펴는 중'); dom.box.append(wt); await live(ready(assets())); wt.remove(); await live(document.fonts.load('700 24px Plex').catch(() => { }));
+    if (was) { const now = S.terr; S.terr = was.base.map(r => r.split('')); paintGround(); S.terr = now; for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) if (terr0[y][x] !== now[y][x]) paintTile(x, y); } else paintGround();
+    fit(); root.Cutin.ahead(S.units, B.look, bust); const lead = S.units.find(u => u.side === 'p' && C.alive(u)); look(lead.x, lead.y - (S.ep === 1 ? 4 : 0), true); cancelAnimationFrame(raf); draw();
+    Snd.wind(!lookOf().crop && !lookOf().inside, dark() ? 0.07 : 0.045); Snd.music(S.tune || { 1: 'mock', 2: 'night', 3: 'fight' }[ep] || B.music || 'fight', 'b'); hud(); if (!was) { const G = B.goal(S); await live(banner(root.Stories[ep].title, G.main, 'big')); await live(play(B.intro(S))); }
     while (!ended) {
-      mode = 'busy'; C.startPhase(S, 'p'); hud(); const cont = S.flags.phase === 'B' && S.turn === 8; await banner(S.turn + '턴', ''); await play(B.turn(S)); syncViews(); if (over_()) break; hud(); await playerPhase(); if (ended) break;
-      mode = 'busy'; hud(); if (B.beforeEnemy) { await play(B.beforeEnemy(S)); syncViews(); if (over_()) break; } C.startPhase(S, 'e'); hud(); if (S.units.some(u => u.side === 'e' && C.alive(u))) { await enemyPhase(); if (ended) break; } S.turn++; over_();
+      mode = 'busy'; if (was) { hud(); await live(banner(S.turn + '턴', '이어서 싸운다')); was = null; } else { C.startPhase(S, 'p'); hud(); await live(banner(S.turn + '턴', '')); await live(play(B.turn(S))); }
+      syncViews(); if (over_()) break; hud(); keepNow(1); await live(playerPhase()); if (ended) break;
+      mode = 'busy'; hud(); if (B.beforeEnemy) { await live(play(B.beforeEnemy(S))); syncViews(); if (over_()) break; } C.startPhase(S, 'e'); hud(); if (S.units.some(u => u.side === 'e' && C.alive(u))) { await live(enemyPhase()); if (ended) break; } S.turn++; over_();
     }
-    mode = 'busy'; hud(); const end = ended; if (end.win) { Snd.music(null); if (B.outro) { ended = null; await play(B.outro(S)); ended = end; } await banner('전투 종료', '', 'big'); } else { Snd.music('night'); await banner('여기까지', end.lose, 'big lose'); }
+    mode = 'busy'; hud(); const end = ended; if (!end.win) Store.drop(); if (end.win) { Snd.music(null); if (B.outro) { ended = null; await live(play(B.outro(S))); ended = end; } await live(banner('전투 종료', '', 'big')); } else { Snd.music('night'); await live(banner('여기까지', end.lose, 'big lose')); }
     for (const u of S.units) if (u.side === 'p' && !u.guest && !u.foot && u.pilot !== 'none') { if (!end.win) break; save.lv[u.pilot] = Math.max(save.lv[u.pilot] || 1, u.lv); save.exp[u.pilot] = u.exp; }
     const grew = end.win ? D.keep(save, S) : null;
-    cancelAnimationFrame(raf); Snd.wind(false); const out = { end, grew, result: end.win ? B.result(S) : null, turn: S.turn }; S = null; return out;
+    cancelAnimationFrame(raf); Snd.wind(false); const out = { end, grew, result: end.win ? B.result(S) : null, turn: S.turn }; S = null; if (end.win) { free(); last = 0; } return out;
   }
   root.Battle = { run, debug: () => ({ S, mode, cam, onTile, screen, look, view, kill: id => fall(get(id)), strike: (a, b, o) => mapStrike(get(a), get(b), { w: get(a).weapons.find(w => w.id === o.w || !o.w).id, hit: true, dmg: 1234, ...o }), spiritFx: (a, id) => spiritFx(get(a), id), levelUp: l => levelUp(l), play, sel: sel && sel.id, command, get ended() { return ended; } }) };
 })(window);

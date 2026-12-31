@@ -1,7 +1,7 @@
 // 빛 무대로 연출하는 필살기. 지금은 「노란 선」 하나다. 그리기는 lumen.js, 시간과 카메라 도구는 cutin.js의 것을 쓴다
 (function (root) {
   'use strict';
-  const X = root.Stagecraft, { Snd, Settings, pic } = root.UI, FR = root.Frames, Cel = root.Cel, { W, H, INK } = Cel; if (!X) return;
+  const X = root.Stagecraft, { Snd, Settings } = root.UI, FR = root.Frames, Cel = root.Cel, { pic, W, H, INK } = Cel; if (!X) return;
   const { EASE, tween, hold, camTo, follow, shake, stop, flash, pose, level, over } = X;
   const K12 = i => ['kick12', i], R8 = i => ['run8', i], has = (img, p) => !!FR.pose[img + '_' + p];
   const have = (d, n) => ((root.Assets || {})[d] || []).includes(n), road = (s, p) => 'road_' + s + (p === 'salt' ? '' : '_' + p);

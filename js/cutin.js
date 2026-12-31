@@ -2,7 +2,7 @@
 // 그림은 cel.js가, 파편은 particles.js가 그린다. 규칙 계산은 이미 끝나 있고 여기서는 결과를 보여 주기만 한다
 (function (root) {
   'use strict';
-  const { $, el, pic, Snd, Settings, ready, ahead, calm, Bmp } = root.UI, D = root.Data, Cel = root.Cel, { W, H, INK, FR, rnd, text, taper } = Cel;
+  const { $, el, Snd, Settings, ready, ahead, calm, Bmp } = root.UI, D = root.Data, Cel = root.Cel, { pic, W, H, INK, FR, rnd, text, taper } = Cel;
 
   /* ───────── 기체마다 쓰는 동작: [그림, 칸 번호] ───────── */
   const cyc = n => [0, 1, 2, 3].map(i => [n, i]);
@@ -270,7 +270,7 @@
   /* ───────── 재생 ───────── */
   const FXS = ['boom', 'hit', 'muzzle', 'dust', 'salt', 'chaff', 'smoke', 'splat', 'debris'];
   // 한 사람과 한 무기의 그림
-  const BIG = /_(fin|kick12|run8)$/, posesOf = (img, big) => Object.keys(FR.pose).filter(k => k.slice(0, k.lastIndexOf('_')) === img && (big || !BIG.test(k))), withLight = out => { if (root.Lit && root.Lit.can()) for (const k of [...out]) if (k.startsWith('pose/')) out.add('light/pose_' + k.slice(5)); return out; };
+  const BIG = /_(fin|kick12|run8)$/, posesOf = (img, big) => Object.keys(FR.pose).filter(k => k.slice(0, k.lastIndexOf('_')) === img && (big || !BIG.test(k))), withLight = out => { if (root.Lit && root.Lit.can()) for (const k of [...out]) if (k.startsWith('pose/')) out.add('light/pose_' + k.slice(5)); if (root.Lit && root.Lit.can()) out.add('light/fx_debris'); return out; };
   const unitPics = (p, out) => { for (const k of posesOf(p.img)) out.add('pose/' + k); out.add('bust/' + p.bust); if (has('bust', p.bust + '_down')) out.add('bust/' + p.bust + '_down'); if (p.cock) out.add('pilot/' + p.cock); if (kit(p.img).insert) out.add('shot/' + kit(p.img).insert); };
   const weaponPics = (w, im, out) => { if (w.fin && root.Finish && root.Finish.can({ img: im }, w)) for (const p of root.Finish.pics(im, w)) out.add(p); if (w.joint && root.Lit && root.Lit.can()) for (const k of posesOf(im, 1)) if (BIG.test(k)) out.add('pose/' + k); if (w.fx === 'show' && w.fin) for (let i = 1; i < 4; i++) out.add('shot/' + w.fin + i); if (w.joint) out.add('shot/' + jointPic(w, im)); if (w.fx === 'line') { for (let i = 1; i < 6; i++) out.add('shot/line' + i + (look === 'barley' ? 'b' : '')); if (root.Blaze) for (const p of root.Blaze.pics('line', im, place)) out.add(p); } if (w.fx === 'pile') for (let i = 1; i < 5; i++) out.add('shot/pile' + i); if (w.fx === 'light' && w.fin) for (let i = 1; i < 6; i++) out.add('shot/light' + i); if (im === 'beacon' && w.type === 'melee') out.add('shot/palm1'); if (w.fx === 'cannon' && (im === 'boar' || im === 'heron')) out.add(im === 'boar' ? 'shot/mortar1' : 'shot/heron1' + (look === 'barley' ? 'b' : '')); };
   const setPlace = lk => { place = Cel.PLACES[lk] ? lk : 'salt'; look = Cel.placeOf(place).f; if (!has('bt', 'bt_' + place)) place = { barley: 'barley', night: 'night' }[look] || place; };
@@ -280,7 +280,8 @@
     if (Settings.cutin === 'off') return; setPlace(lk); const out = placePics(), us = units.map(u => [u, u.img || (D.MECHS[u.mech] || {}).img || 'none']);
     for (const [u, im] of us) { const b = bustOf(u); unitPics({ img: im, bust: b, cock: u.pilot ? cockpit(u.pilot, b || u.pilot) : '' }, out); } for (const [u, im] of us) for (const w of u.weapons || []) weaponPics(w, im, out);
     withLight(out); const all = [...out].filter(k => { const [d, n] = k.split('/'); return has(d, n); }), mine = new Set(us.filter(([u]) => u.side === 'p').map(([, im]) => im)), first = all.filter(k => /^(fx|bt)\//.test(k) || (k.startsWith('pose/') && mine.has(k.slice(5, k.lastIndexOf('_')))));
-    return ahead('battle', all).then(() => Bmp.load(first)).then(() => Cel.dress(coats(us.filter(([u]) => u.side === 'p').map(([u, im]) => ({ img: im, color: u.color }))))).then(() => { if (root.Lit && root.Lit.can()) root.Lumen.warm(['bt/bt_' + place, ...(Cel.groundPic(place) ? ['bt/gt_' + Cel.groundPic(place)] : [])], Cel.pic); }); // 그래픽 카드 준비를 첫 공격 전에 끝낸다
+    const G = Bmp.gen, get = Bmp.on ? Promise.all([0, 1, 2, 3].map(async i => { for (let k = i; k < all.length && G === Bmp.gen; k += 4) await Bmp.fetch(all[k]).catch(() => { }); })) : ahead('battle', all);
+    return get.then(() => { if (G !== Bmp.gen) throw 0; return Bmp.load(first); }).then(() => Cel.dress(coats(us.filter(([u]) => u.side === 'p').map(([u, im]) => ({ img: im, color: u.color }))))).then(() => { if (root.Lit && root.Lit.can()) root.Lumen.warm(['bt/bt_' + place, ...(Cel.groundPic(place) ? ['bt/gt_' + Cel.groundPic(place)] : [])], Cel.pic); }).catch(e => { if (e) console.warn('전투 그림을 미리 준비하지 못했다', e); }); // 그래픽 카드 준비를 첫 공격 전에 끝낸다
   }
   const coats = (us, L) => us.filter(u => u.color).flatMap(u => posesOf(u.img, L).filter(k => !L || L.includes('pose/' + k)).map(k => [k, u.color]));
   function needs(res) {
@@ -293,10 +294,10 @@
     for (const id of [...new Set(res.steps.flatMap(s => { const w = S.units.find(x => x.id === s.a).weapons.find(x => x.id === s.w); return [s.a, s.d, ...(w && w.joint ? [w.mate.id] : [])]; }))]) { const u = S.units.find(x => x.id === id), b = bustOf(u); P[id] = { u: { ...u, show: before[id], lag: before[id] }, side: u.side === 'e' ? 'e' : 'p', img: u.img || (D.MECHS[u.mech] || {}).img || 'none', bust: b, pilot: u.pilot, cock: u.pilot ? cockpit(u.pilot, b || u.pilot) : '', color: u.color, boss: u.boss && u.pilot === 'requis', paint: [] }; }
     const tap = () => { skipOne = true; }, key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { skipOne = true; if (e.key === 'Escape') skipAll = true; } } }; addEventListener('keydown', key, true); const arm = setTimeout(() => host.addEventListener('click', tap), 160);
     try {
-      const L = needs(res); await ready(L); await Promise.all([Bmp.load(L), Cel.dress(coats(Object.values(P), L))]); sc = Object.assign(Cel.blank(), { look, place }); Cel.use(cv.getContext('2d'), sc); clock.waiters = []; warm = root.Lit && root.Lit.can() ? L.filter(k => /^(cel|bt|light)\//.test(k) || (k.startsWith('pose/') && !Object.values(P).some(p => p.color && k.startsWith('pose/' + p.img + '_')))).sort((a, b) => /^(cel|bt)/.test(b) - /^(cel|bt)/.test(a)).slice(0, 40) : []; if (!clock.manual) { clock.last = performance.now(); cancelAnimationFrame(clock.raf); clock.raf = requestAnimationFrame(loop); }
+      const L = needs(res); Bmp.pin = new Set(L); await Bmp.load(L); await ready(L.filter(k => !Bmp.get(k))); await Cel.dress(coats(Object.values(P), L)); sc = Object.assign(Cel.blank(), { look, place }); Cel.use(cv.getContext('2d'), sc); clock.waiters = []; warm = root.Lit && root.Lit.can() ? L.filter(k => /^(cel|bt|light)\//.test(k) || (k.startsWith('pose/') && !Object.values(P).some(p => p.color && k.startsWith('pose/' + p.img + '_')))).sort((a, b) => /^(cel|bt)/.test(b) - /^(cel|bt)/.test(a)).slice(0, 40) : []; if (!clock.manual) { clock.last = performance.now(); cancelAnimationFrame(clock.raf); clock.raf = requestAnimationFrame(loop); }
       for (let i = 0; i < res.steps.length && !skipAll; i++) { await strike(res.steps[i], i); P[res.steps[i].d].u.show = res.steps[i].to; }
     } catch (e) { console.error('전투 장면을 그리지 못했다', e); } // 연출이 실패해도 전투는 이어진다
-    cancelAnimationFrame(clock.raf); clearTimeout(arm); removeEventListener('keydown', key, true); host.classList.add('out'); await new Promise(r => setTimeout(r, 160)); host.remove();
+    cancelAnimationFrame(clock.raf); clearTimeout(arm); removeEventListener('keydown', key, true); Bmp.pin = new Set(); host.classList.add('out'); await new Promise(r => setTimeout(r, 160)); host.remove(); cv.width = cv.height = 0;
   }
   // 빛 무대로 연출하는 필살기(blaze.js)가 쓰는 도구
   root.Stagecraft = { EASE, clock, over, frame, tween, hold, camTo, follow, shake, stop, flash, pose, dodge, halted, panels, insert, THREE, shoutOn, title, noteOf, zoom, level, word, get place() { return place; }, get fast() { return fast; }, get sc() { return sc; }, get look() { return look; }, get calm() { return calm(); } };

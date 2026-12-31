@@ -197,5 +197,5 @@
   function whiten() { g.fillStyle = sc.whiteC || '#FFFFFF'; g.globalAlpha = Math.min(1, sc.white); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   const project = (x, y) => [W / 2 + sc.dir * (x - sc.cam.x) * sc.cam.z, H / 2 + (y - sc.cam.y) * sc.cam.z];
 
-  root.Cel = { pic, W, H, INK, FR, rnd, blank, PLACES, placeOf, groundPic, use(ctx, scene) { g = ctx; sc = scene; }, render, project, spot, text, taper, dress, focusLines, speedLines };
+  root.Cel = { pic, tidy() { for (const k in made) { made[k].width = made[k].height = 0; delete made[k]; } }, W, H, INK, FR, rnd, blank, PLACES, placeOf, groundPic, use(ctx, scene) { g = ctx; sc = scene; }, render, project, spot, text, taper, dress, focusLines, speedLines };
 })(window);
