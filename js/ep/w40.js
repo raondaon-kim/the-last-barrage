@@ -101,6 +101,7 @@ Kit.add('w40', {
 헌터: 저는 다시 빵 창고를 지키겠습니다. 페리가 먼저 와서 기다리고 있었습니다.
 리드: 잘 돌아왔어요. 8월에는 운하 공사를 시작해요. 첫 삽은 하버스엔드에서 떠요!`,
   battle: {
+    late: 0,
     look: 'harbor', ground: 'gw40', base: ',', music: 'harbor', item: 'breech', soft: 1, dmg: 0.9,
     map: [
       'WWWWWWWWWWWWWWWWWWWW',

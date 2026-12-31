@@ -100,6 +100,7 @@ Kit.add('w35', {
 리드: 제가 정하지 않을게요. 여기 사는 사람들이 정해야 해요.
 탤리: 그럼 마을 사람들을 다 모을게요. 투표로 정해요.`,
   battle: {
+    late: 0, easy: 1,
     look: 'snow', ground: 'gw35', base: 's', music: 'snow', item: 'libcard', soft: 1,
     map: [
       'ssss############ssss',

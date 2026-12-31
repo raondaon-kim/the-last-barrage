@@ -112,6 +112,7 @@ Kit.add('d41', {
 퀼: 점령지에서 보급 열차가 습격당했습니다. 이번에도 농부들입니다.
 리드: 저항 세력이다. 점령지로 병력을 더 보낸다. 나도 간다.`,
   battle: {
+    late: 0,
     look: 'city', ground: 'gd41', base: ',', music: 'parade', item: 'report41', soft: 1, lv: -1,
     map: [
       '###,,,,,###,,,,,,###',

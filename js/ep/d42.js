@@ -112,6 +112,7 @@ Kit.add('d42', {
 리드: 우리 병사가 죽지 않으면 아무도 떠나지 않을 거다.
 에코(down): …사람들이 왜 떠났는지 정말 모르는구나.`,
   battle: {
+    late: 0,
     look: 'barley', ground: 'gd42', base: ',', music: 'night', item: 'bellrope', soft: 1,
     map: [
       'tt,,,,,,,,,,,,,,,,tt',

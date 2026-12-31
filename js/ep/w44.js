@@ -135,7 +135,7 @@ Kit.add('w44', {
     preload: ['tower'],
     setup(S, k) {
       const P = { reed: [8, 6], echo: [10, 5] }, Q = [[7, 4], [12, 4], [7, 6], [12, 6], [9, 3], [10, 7]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      const t = k.spawn(S, 'mast', 'none', 'tower', 'n', T.x, T.y, { hpK: { story: 3, normal: 2.3, hard: 3.5 }[S.diff] }); t.name = '송신소'; S.camp = CAMP.map(() => EACH);
+      const t = k.spawn(S, 'mast', 'none', 'tower', 'n', T.x, T.y, { hpK: { story: 3, normal: 3.4, hard: 6.2 }[S.diff] }); t.name = '송신소'; S.camp = CAMP.map(() => EACH);
     },
     rules: [
       Kit.R.keep('mast', '송신소가 부서져 방송이 끊겼다', { hud: '송신소' }),

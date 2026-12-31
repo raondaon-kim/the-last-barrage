@@ -12,32 +12,53 @@
   // 지도 글자 → 땅. 지도에 없는 표시(숫자와 큰 글자)는 자리 이름으로 쓰고 밑의 땅은 base로 채운다
   function parse(map, base, mark) { const spots = {}; const rows = map.map((r, y) => [...r].map((c, x) => { if (mark.includes(c)) { (spots[c] = spots[c] || []).push([x, y]); return base; } return c; }).join('')); return { rows, spots }; }
 
+  const TIPS = [
+    ['wolverine2', '에코: 저 큰 로봇은 아이언 울버린이야. 옆에 있는 적이 쓰러질 것 같으면 대신 맞아 줘.\n에코: 대신 맞는 건 한 턴에 한 번뿐이야. 아이언 울버린부터 치거나, 혼자 떨어져 있는 적을 노려!'],
+    ['sandpiper2', '에코: 방패를 든 로봇은 헤비 샌드파이퍼야. 옆에 있는 적을 한 턴에 한 번 대신 막아 줘.\n에코: 자기 HP가 절반 아래로 떨어지면 방어도 해. 그것도 한 턴에 한 번이야. 여럿이 이어서 치자!'],
+    ['jackal2', '에코: 검은 자칼이 있어. 블랙 자칼은 옆에 있는 적이 공격할 때 같이 쏴. 한 턴에 두 번이나 해.\n에코: 적하고 붙어 있는 블랙 자칼부터 쓰러뜨리자!'],
+    ['cormorant2', '에코: 킹 코모런트가 왔어. 빠르고, HP가 적은 사람부터 노려.\n에코: 다친 사람은 뒤로 빠져!'],
+  ];
+  const TOLD = {
+    aim: '에코: 적 지휘관이 다음 차례에 필중을 쓸 거야! 그러면 공격이 반드시 맞아!\n에코: 그 전에 쓰러뜨리자! 못 쓰러뜨리면 멀리 떨어지거나 방어해!',
+    guard: '에코: 적 지휘관이 다음 차례에 철벽을 쓸 거야! 그러면 우리 공격의 피해가 절반이 돼!\n에코: 지금 공격하자! 철벽을 쓴 다음에는 다른 적부터 치는 게 좋아!',
+    might: '에코: 적 지휘관이 다음 차례에 열혈을 쓸 거야! 공격 한 번이 1.5배로 아파!\n에코: HP가 적은 사람은 지휘관한테서 떨어져!',
+  };
   function add(key, o) {
     const b = o.battle, base = b.base || '.', { rows, spots } = parse(b.map, base, b.marks || '123456789'), rules = b.rules || [], no = D.order(key);
     const each = (S, f, ...a) => rules.flatMap(r => (r[f] ? r[f](S, ...a) || [] : []));
     const flagsOf = S => ({ ...S.save.flags, ...S.flags, diff: S.diff });
     const talk = (S, t) => { if (typeof t === 'function') t = t(S, api) || ''; return Array.isArray(t) ? t : t ? T.talk(t, flagsOf(S)) : []; };
     const mk = (S, id, pilot, mech, side, x, y, q = {}) => { if (q.hpK && typeof q.hpK === 'object') q = { ...q, hpK: q.hpK[S.diff] }; const u = D.build(C, S.save, pilot, mech, { id, side, x, y, ...(side === 'p' ? { ...D.gear(S.save, pilot, key), ...(D.crewAt(key, S.save).includes(pilot) ? {} : { up: D.foeUp(key, S.diff) }) } : { lv: Math.max(1, D.expect(key) + (S.diff === 'hard' ? 1 : 0) + (b.lv || 0)), era: side === 'e' ? D.era(key) * (b.era || 1) : D.era(key), up: D.foeUp(key, S.diff, side) }), ...q }); for (const f in q) if (!(f in u)) u[f] = q[f]; return u; }; // 화마다 붙이는 칸(귀, 나라, 할 일)도 잃지 않는다
-    const spawn = (S, id, pilot, mech, side, x, y, q) => { const c = free(S, x, y), u = mk(S, id, pilot, mech, side, c.x, c.y, q); if (S.look0) u.dir = u.side === 'e' ? -1 : 1; S.units.push(u); return u; };
+    const spawn = (S, id, pilot, mech, side, x, y, q) => { const c = free(S, x, y), u = mk(S, id, pilot, mech, side, c.x, c.y, q); if (S.look0) u.dir = u.side === 'e' ? -1 : 1; S.units.push(u); if (S.ready) lead(S, [u]); return u; };
     let uid = 0;
     // 다음 지도로 넘어간다: 땅을 갈고, 적을 지우고, 살아 있는 우리 편을 새 출발 칸에 세운다
     const stage = (S, i, ev) => { const g = b.stages[i], q = parse(g.map, g.base || base, b.marks || '123456789'); S.stage = i + 1; S.ground = g.ground; S.terr = q.rows.map(r => r.split('')); S.spots = q.spots; S.units = S.units.filter(u => u.side !== 'e' && C.alive(u)); const st = q.spots['1'] || [[1, 1]]; S.units.forEach(u => { u.x = -9; }); S.units.sort((a, c) => (c.id === 'reed') - (a.id === 'reed')).forEach((u, n) => { const [x, y] = st[n] || st[st.length - 1], c = free(S, x, y); u.x = c.x; u.y = c.y; }); for (const f of [...(g.foes || []), ...(S.diff !== 'story' ? g.norm || [] : [])]) foe(S, f); if (S.diff === 'hard') for (const f of g.hard || []) foe(S, f); return [{ t: 'stage', text: g.text, sub: g.sub }, ...(ev || [])]; };
-    const foe = (S, f) => { const [mech, pilot, at, q] = f, [x, y] = typeof at === 'string' ? S.spot(at) : at; return spawn(S, (q && q.id) || 'e' + ++uid, pilot, mech, (q && q.side) || 'e', x, y, { ai: 'seek', ...q }); };
+    // 30화 뒤에는 정규군의 기체가 차츰 후기형으로 바뀐다. b.late로 화마다 비율을 정할 수 있고 0이면 그대로다
+    const renew = (S, mech, pilot, q) => { const to = D.LATE[mech], r = b.late != null ? b.late : D.lateRate(no); if (!to || !r || (b.old || []).includes(pilot) || q && (q.old || q.side && q.side !== 'e')) return mech; S.lateN = (S.lateN == null ? 0.999 - r : S.lateN) + r; if (S.lateN < 0.999) return mech; S.lateN -= 1; return to; };
+    // 지휘관은 정신 커맨드를 쓴다. 한 전투에 쓰는 횟수는 정해져 있고(S.orders) 이름 있는 대장이 먼저 가져간다
+    const lead = (S, l) => { for (const u of l) if (S.orders > 0 && u.side === 'e' && !u.still && !u.foot && u.weapons.length && !u.casts && (u.boss || u.pilot === 'commander' || u.pilot === 'stern')) { u.casts = u.boss || S.wits < 2 ? S.orders : 1; S.orders -= u.casts; } };
+    // 이름 있는 대장도 지휘관도 없는 부대에서는 두 번째 턴에 가장 튼튼한 정규군 한 대가 지휘를 맡는다. 무인기와 말을 걸 상대는 빼놓는다
+    const chief = S => { if (S.turn !== 2 || S.orders < 1 || S.units.some(u => u.side === 'e' && (u.casts > 0 || u.cast))) return; const u = S.units.filter(u => u.side === 'e' && C.alive(u) && /^(nighter|haven|vet|guardman|gunner|ranger|scout|elder)$/.test(u.pilot) && !u.still && !u.foot && !u.calm && !u.quiet && !u.unseen && !u.gentle && u.ai !== 'hold' && u.weapons.length).sort((p, q) => q.mhp - p.mhp)[0]; if (u) { u.casts = 1; u.chief = 1; S.orders--; } };
+    const foe = (S, f) => { const [mech0, pilot, at, q] = f, mech = renew(S, mech0, pilot, q), [x, y] = typeof at === 'string' ? S.spot(at) : at; return spawn(S, (q && q.id) || 'e' + ++uid, pilot, mech, (q && q.side) || 'e', x, y, { ai: 'seek', ...q }); };
 
     function create(save, seed, pick) {
-      uid = 0; const S = C.mkState({ ep: key, map: rows, diff: save.diff, seed, units: [] }); S.save = save; S.flags = {}; S.rules = rules; S.used = {};
+      uid = 0; const S = C.mkState({ ep: key, map: rows, diff: save.diff, seed, units: [] }); S.save = save; S.flags = {}; S.rules = rules; S.used = {}; S.wits = b.easy ? 0 : C.witsAt(no, S.diff); S.orders = S.wits;
       const cnt = {}; S.spots = spots; S.spot = c => { const l = S.spots[c[0]] || [[1, 1]], i = c.length > 1 ? +c.slice(1) : (cnt[c] = (cnt[c] == null ? -1 : cnt[c]) + 1); return l[i % l.length]; };
       const crew = D.party(save, key, pick), st = spots[b.start || '1'] || []; crew.forEach((p, i) => { const [x, y] = st[i] || st[st.length - 1] || [1, 1], c = free(S, x, y); S.units.push(mk(S, p, p, D.mechOf(p, key), 'p', c.x, c.y)); });
       if (b.setup) b.setup(S, api); each(S, 'init', api);
       for (const f of [...(b.foes || []), ...(S.diff !== 'story' ? b.norm || [] : [])]) foe(S, f); if (S.diff === 'hard') for (const f of b.hard || []) foe(S, f); if (S.diff === 'story' && b.foes) { const cut = S.units.filter(u => u.side === 'e' && !u.boss && !u.key); if (cut.length > 4) for (const u of cut.slice(-Math.floor(cut.length / 5))) S.units.splice(S.units.indexOf(u), 1); }
-      S.wave = 0; return S;
+      lead(S, S.units.slice().sort((p, q) => (q.boss ? 1 : 0) - (p.boss ? 1 : 0))); S.ready = 1; S.wave = 0; return S;
     }
-    function turn(S) { S.fresh = []; const n0 = S.units.length, ev = [...each(S, 'turn', api)]; if (b.on && b.on[S.turn]) ev.push(...talk(S, b.on[S.turn])); if (b.turn) ev.push(...(b.turn(S, api) || [])); if (S.turn > 1 && S.units.length > n0) { const u = S.units[S.units.length - 1]; if (u.side === 'e') ev.unshift({ t: 'look', id: u.id }); } return ev; }
+    // 새 기체를 처음 만나면 에코가 어떻게 싸우는지 알려 준다. 한 번 말한 것은 다시 말하지 않는다
+    const tell = (S, k, t) => { const e = get(S, 'echo'), F = S.save.flags; if (F['tip_' + k] || !e || !C.alive(e) || e.side !== 'p') return []; F['tip_' + k] = 1; return T.talk(t, flagsOf(S)); };
+    const tips = S => { if (!S.wits) return []; for (const [m, t] of TIPS) { const u = !S.save.flags['tip_' + m] && S.units.find(u => u.mech === m && u.side === 'e' && C.alive(u) && !u.calm && !u.unseen); if (!u) continue; const l = tell(S, m, t); if (l.length) return [{ t: 'look', id: u.id }, ...l]; } return []; };
+    function turn(S) { S.fresh = []; const n0 = S.units.length, ev = [...each(S, 'turn', api)]; if (b.on && b.on[S.turn]) ev.push(...talk(S, b.on[S.turn])); if (b.turn) ev.push(...(b.turn(S, api) || [])); if (S.turn > 1 && S.units.length > n0) { const u = S.units[S.units.length - 1]; if (u.side === 'e') ev.unshift({ t: 'look', id: u.id }); } chief(S); ev.push(...tips(S)); return ev; }
     const check = S => { if (b.check) { const r = b.check(S, api); if (r) return r; } let win = false, wait = false; for (const r of rules) { const v = r.check && r.check(S, api); if (!v) continue; if (v.lose) return v; if (v.win) win = true; if (v.wait) wait = true; } if (!wait && win) return { win: true }; const L = get(S, 'reed'); return L && !L.gone && L.hp <= 0 && !b.mortal ? { lose: '리드가 쓰러졌다' } : null; };
     function result(S) { const q = b.result ? b.result(S, api) || {} : {}, f = { ...(q.flags || {}) }; for (const r of rules) if (r.result) Object.assign(f, r.result(S, api)); const base = 2; return { parts: base + Math.ceil(S.parts) + (q.parts || 0), note: q.note || (typeof b.win === 'string' ? b.win : ''), flags: f, item: q.item || b.item, dead: q.dead || [] }; }
     const api = {
       stage, stages: b.stages, id: key, key, look: b.look, tree: b.tree, ground: b.ground, music: b.music || 'fight', wind: b.wind, C, D, free, spawn, foe, mk, talk, get, foes, ours, MAP: rows, spots, rules, tall: b.tall, dmg: b.dmg, soft: b.soft, preload: b.preload || [], foesList: b.foes || [], gift: b.gift || b.item, gift2: b.gift2,
       create, turn, check, result, intro: S => [...each(S, 'intro', api), ...talk(S, b.intro)], outro: S => talk(S, b.outro),
+      told: (S, u, id) => tell(S, 'sp_' + id, TOLD[id]),
       beforeEnemy: S => [...each(S, 'before', api), ...(b.before ? b.before(S, api) || [] : [])],
       enemyUnit: (S, u) => { if (u.stun > 0) { u.stun--; return [{ t: 'pop', id: u.id, text: u.stunWord || '멈칫', c: '#CFE3FF' }]; } for (const r of rules) { const v = r.enemy && r.enemy(S, u, api); if (v) return v; } return b.enemy ? b.enemy(S, u, api) : null; },
       menu: (S, u) => [...each(S, 'menu', u, api), ...(b.menu ? b.menu(S, u, api) || [] : [])],

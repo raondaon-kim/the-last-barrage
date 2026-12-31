@@ -134,7 +134,7 @@ Kit.add('w38', {
     setup(S, k) {
       const P = { reed: [7, 7], echo: [10, 7] }; for (const u of S.units) if (P[u.id]) [u.x, u.y] = P[u.id];
       const L = k.D.expect('w38') + 1; for (const [id, x, y] of [['chase', 10, 4], ['quill', 7, 4]]) { const u = k.spawn(S, id, id, k.D.mechOf(id, 'w38'), 'p', x, y, { lv: L }); u.guest = 1; }
-      const h = k.spawn(S, 'hut', 'none', 'tent', 'n', 9, 7, { hpK: { story: 2, normal: 4.2, hard: 2.7 }[S.diff] }); h.name = '관측소'; h.prop = 'bench'; S.bk = 0;
+      const h = k.spawn(S, 'hut', 'none', 'tent', 'n', 9, 7, { hpK: { story: 2, normal: 4.2, hard: 2.9 }[S.diff] }); h.name = '관측소'; h.prop = 'bench'; S.bk = 0;
     },
     rules: [
       Kit.R.survive(8, { k: '버틸 턴' }), Kit.R.keep('hut', '관측소가 무너졌다', { hud: '관측소' }),

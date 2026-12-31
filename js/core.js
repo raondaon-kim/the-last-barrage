@@ -71,7 +71,7 @@
       mhp: Math.round(mech.hp * E * (1 + 0.08 * (up.hp || 0) + (fx.hpP || 0) / 100)), arm: Math.round(mech.arm * E) + 80 * (up.arm || 0) + (fx.arm || 0), mob: mech.mob + 2 * (up.mob || 0) + (fx.mob || 0), men: mech.en + (fx.en || 0), mv: mech.mv + (fx.mv || 0) + (o.hab && o.hab.run >= 2 ? 1 : 0), size: mech.size,
       weapons: mech.weapons.map(w => { const far = w.type === 'shoot' && w.max > 1; return { ...w, pow: Math.round(w.pow * E) + 100 * (up.wpn || 0) + ((w.fin ? fx.finPow : w.type === 'melee' ? fx.melPow : fx.shoPow) || 0), max: w.max + (far ? (fx.rng || 0) + (o.hab && o.hab.far >= 3 ? 1 : 0) : 0), heavy: w.heavy && !fx.light ? 1 : 0, ammo: w.ammo ? Math.round(w.ammo * (1 + (fx.ammoP || 0) / 100)) : 0, left: w.ammo ? Math.round(w.ammo * (1 + (fx.ammoP || 0) / 100)) : 0 }; }),
       msp: pilot.sp + grow * 2 + (fx.sp || 0), spirits: pilot.spirits || [], will: (o.will || 100) + (fx.will || 0), fx, hab: o.hab || {}, rt: o.route || '', used: {}, cov: 0, prop: mech.prop, buff: {}, focus: 0, acted: false, moved: 0, sup: 1,
-      ai: o.ai || 'seek', foot: !!mech.foot, still: !!mech.still, mover: !!mech.mover, boss: !!o.boss, tag: o.tag,
+      ai: o.ai || 'seek', cover: mech.cover || 0, pack: mech.pack || 0, wary: mech.wary || 0, hunt: mech.hunt || 0, casts: 0, foot: !!mech.foot, still: !!mech.still, mover: !!mech.mover, boss: !!o.boss, tag: o.tag,
     };
     u.hp = o.hp || u.mhp; u.en = u.men; u.sp = u.msp;
     return u;
@@ -156,10 +156,31 @@
   const bond = (S, a, b, n) => { if (!a || !b || a === b || a.side !== 'p' || b.side !== 'p') return; const k = [a.pilot, b.pilot].sort().join('+'); (S.bonds = S.bonds || {})[k] = (S.bonds[k] || 0) + n; };
   function addWill(u, v) { u.will = clamp(u.will + v, 50, 150 + (u.fx && u.fx.maxWill || 0)); }
 
+  /* ───────── 30화 뒤 적의 새 행동 ───────── */
+  // 적이 얼마나 영리하게 싸우나. 0이면 30화까지와 같다. 이야기 난이도는 끝까지 0이다
+  const witsAt = (order, diff) => order <= 30 || diff === 'story' ? 0 : (order <= 40 ? 1 : 2) + (diff === 'hard' ? 1 : 0);
+  // 옆에 붙은 엄호 기체가 대신 맞는다: 쓰러질 공격이거나 대장이 맞을 때, 기체마다 한 턴에 한 번
+  function coverer(S, a, d, w, o) {
+    if (!S.wits || d.side !== 'e' || d.still || d.foot || d.calm) return null; const q = near(S, d, 1).filter(v => v.cover && v.cov < v.cover && !v.calm && !v.unseen && !v.quiet && !(v.stun > 0) && v.hp > v.mhp * 0.25).sort((p, q) => q.hp - p.hp)[0];
+    return q && (d.boss || damage(S, a, d, w, { resp: o.resp, support: o.kind === 'support' }) >= d.hp) ? q : null;
+  }
+  // 적의 대응. HP가 절반 아래로 떨어진 기체는 방어하면 살 수 있을 때 방어한다. 한 턴에 한 번
+  function foeResp(S, d, a, w) {
+    const cw = counterWeapon(S, d, a) ? 'counter' : null; if (!S.wits || d.side !== 'e' || !(d.wary || d.boss) || d.grd || d.still || d.calm || d.hp > d.mhp / 2) return cw;
+    const s = !w.joint && supporter(S, a, d), all = resp => damage(S, a, d, w, { resp }) + (s ? damage(S, s.u, d, s.w, { resp, support: 1 }) : 0); return all(null) >= d.hp && all('guard') < d.hp ? 'guard' : cw;
+  }
+  // 지휘관의 정신: 이번 차례 끝에 알리고(foeThink), 다음 차례에 쓴다(foeCast)
+  function foeCast(S, u) { const id = u.next; if (!id || !alive(u) || u.calm || u.stun > 0) return null; delete u.next; u.casts--; (u.cast = u.cast || {})[id] = 1; u.buff[id] = 1; return id; }
+  function foeThink(S, u) {
+    if (!S.wits || !(u.casts > 0) || u.next || !alive(u) || u.calm || u.quiet || u.unseen) return null; const did = u.cast || {}, T = foes(S, u).filter(t => !t.still);
+    if (!T.some(t => dist(t, u) <= u.mv + 5)) return null; const id = u.hp < u.mhp * 0.75 && !did.guard ? 'guard' : !did.aim ? 'aim' : !did.might ? 'might' : null; if (id) u.next = id; return id;
+  }
+
   function strike(S, a, d, w, o) {
     // 옆 사람이 대신 맞는다: 이대로면 쓰러질 때만 나선다
     let shield = null; const own = d; if (d.side === 'p' && !d.still) { const q = near(S, d, 1).find(v => hv(v, 'shield') && v.cov < (v.rt === 'w' && hv(v, 'shield') > 1 ? 2 : 1) && !v.foot && !v.still); if (q && damage(S, a, d, w, { resp: o.resp, support: o.kind === 'support' }) >= d.hp && q.hp > q.mhp * 0.15) { shield = q; q.cov++; d = q; } }
     if (d.ward && !shield) { const q = S.units.filter(v => v.side === 'p' && alive(v) && !v.still && !v.foot && dist(v, d) === 1 && v.cov < d.ward && v.hp > v.mhp * 0.2).sort((p, q) => q.hp / q.mhp - p.hp / p.mhp)[0]; if (q) { shield = q; q.cov++; d = q; } }
+    if (!shield && o.kind !== 'counter') { const q = coverer(S, a, d, w, o); if (q) { shield = q; q.cov++; d = q; } }
     const rate = hitRate(S, a, d, w, shield ? null : o.resp), hit = S.r() * 100 < trueRate(rate), crit = hit && S.r() * 100 < critRate(a, d, w);
     const st = { kind: o.kind, a: a.id, d: d.id, w: w.id, rate, hit, crit, dmg: 0, resp: shield ? 'guard' : o.resp, from: d.hp, shield: shield ? own.id : null, joint: w.joint };
     if (hit) { st.dmg = damage(S, a, d, w, { crit, resp: shield ? 'guard' : o.resp, support: o.kind === 'support', counter: o.kind === 'counter' }); d.hp = Math.max(0, d.hp - st.dmg); if (d.hp <= 0 && !d.used.save && (d.fx.save || hv(d, 'last') >= 3)) { d.used.save = 1; d.hp = Math.min(st.from, Math.round(d.mhp * 0.1)); st.saved = d.fx.save ? 'item' : 'habit'; } addWill(a, 2); addWill(d, 1); }
@@ -197,6 +218,7 @@
   const learn = (u, v) => Math.max(0.2, Math.min(2, 1 + 0.16 * ((v.lv || 1) - u.lv)));
   function resolve(S, a, d, w, resp, noSup) {
     const out = [], cw = resp === 'counter' ? counterWeapon(S, d, a) : null;
+    if (resp === 'guard' && d.side === 'e') d.grd = 1;
     const s = !noSup && !w.joint && supporter(S, a, d); if (s) bond(S, a, s.u, 2); if (w.joint) bond(S, a, w.mate, 1); if (a.side === 'p') near(S, a, 1).forEach(v => bond(S, a, v, 1));
     if (s) { s.u.sup--; out.push(strike(S, s.u, d, s.w, { kind: 'support', resp: resp === 'guard' ? 'guard' : null })); }
     if (alive(d) && !(S.flags.mock && d.hp <= 1)) out.push(strike(S, a, d, w, { kind: 'main', resp: resp === 'counter' ? null : resp }));
@@ -234,7 +256,7 @@
     S.side = side;
     S.units.forEach(u => {
       if (u.side !== side) return;
-      u.acted = false; u.moved = 0; u.more = 0; u.cov = 0; u.sup = 1 + (u.fx.sup || 0) + (hv(u, 'support') && u.rt === 'w' ? 1 : 0); u.focus = 0; u.last = u.buff; u.buff = {}; for (const k of ['wit', 'luck', 'might']) if (u.last[k]) u.buff[k] = 1; /* "다음에" 듣는 정신은 쓰일 때까지 남는다 */ u.en = Math.min(u.men, u.en + 5 + (u.fx.enRegen || 0)); if (u.fx.regen && S.turn > 1) u.hp = Math.min(u.mhp, u.hp + Math.round(u.mhp * u.fx.regen / 100)); if (u.fx.spRegen && S.turn > 1) u.sp = Math.min(u.msp, u.sp + u.fx.spRegen); if (hv(u, 'alone') && u.rt === 'w' && S.turn > 1) near(S, u, 2).forEach(v => addWill(v, 1));
+      u.acted = false; u.moved = 0; u.more = 0; u.cov = 0; u.grd = 0; u.sup = 1 + (S.wits && u.pack ? u.pack : 0) + (u.fx.sup || 0) + (hv(u, 'support') && u.rt === 'w' ? 1 : 0); u.focus = 0; u.last = u.buff; u.buff = {}; for (const k of ['wit', 'luck', 'might']) if (u.last[k]) u.buff[k] = 1; /* "다음에" 듣는 정신은 쓰일 때까지 남는다 */ u.en = Math.min(u.men, u.en + 5 + (u.fx.enRegen || 0)); if (u.fx.regen && S.turn > 1) u.hp = Math.min(u.mhp, u.hp + Math.round(u.mhp * u.fx.regen / 100)); if (u.fx.spRegen && S.turn > 1) u.sp = Math.min(u.msp, u.sp + u.fx.spRegen); if (hv(u, 'alone') && u.rt === 'w' && S.turn > 1) near(S, u, 2).forEach(v => addWill(v, 1));
     });
     S.units.forEach(u => { if (u.side !== side) u.focus = 0; });
   }
@@ -246,6 +268,7 @@
     for (const c of cells) {
       const moved = c.x !== u.x || c.y !== u.y;
       if (o.avoid && o.avoid(c)) continue;
+      const pal = S.wits && u.side === 'e' && S.units.some(q => q !== u && alive(q) && q.side === 'e' && dist(q, c) === 1 && (u.cover || q.cover || q.pack && q.sup > 0)); // 엄호할 동료, 함께 칠 동료 곁에 선다
       for (const t of T) {
         const dd = dist(c, t);
         for (const w of u.weapons) {
@@ -253,7 +276,8 @@
           const p = hitRate(S, u, t, w) / 100, dm = damage(S, u, t, w); let v = Math.min(dm, t.hp) * p;
           if (dm >= t.hp) v += 1500 * p;
           if (S.diff === 'story') v = 3000 - dist(u, t) * 60 - t.focus * 400 + p;
-          if (S.diff === 'normal' && u.side === 'e') v -= t.focus * 260;
+          if (S.diff === 'normal' && u.side === 'e') v -= t.focus * [260, 140, -60][S.wits || 0]; // 보통은 나눠 치다가, 뒤로 갈수록 한 사람을 함께 노린다
+          if (S.wits && u.side === 'e') { v += (1 - t.hp / t.mhp) * ((S.diff === 'normal' && S.wits > 1 ? 500 : 0) + (u.hunt ? 500 : 0)); if (pal) v += 150; }
           if (S.diff === 'hard') v += (1 - t.hp / t.mhp) * 900;
           if (t.still) v *= u.ai === 'raid' ? 1.6 : 0.5;
           if (w.fin) v -= 200; if (w.joint) v -= 400; if (t.fx && t.fx.quiet && !t.moved && T.length > 1) v -= 900; if (t.mover) v *= u.ai === 'raid' ? 1.5 : 0.7;
@@ -266,12 +290,12 @@
     if (u.ai === 'hold' && !u.angry) return null;
     const g = (u.ai === 'raid' && T.some(t => t.still || t.mover) ? T.filter(t => t.still || t.mover) : T).slice().sort((a, b) => dist(a, u) - dist(b, u))[0];
     const far = reach(S, u, 60), end = far.filter(n => dist(n, g) <= 1).sort((a, b) => a.c - b.c)[0] || far.sort((a, b) => dist(a, g) - dist(b, g) || a.c - b.c)[0];
-    const near = new Set(cells.map(c => c.y * S.w + c.x)); let n = end;
-    while (n && !(near.has(n.y * S.w + n.x))) n = n.p;
+    const around = new Set(cells.map(c => c.y * S.w + c.x)); let n = end;
+    while (n && !(around.has(n.y * S.w + n.x))) n = n.p;
     const c = n && cells.find(c => c.x === n.x && c.y === n.y);
     return c ? { path: pathTo(c) } : null;
   }
 
-  const api = { merge, near, hv, bond, count, TERR, SIZE, SPIRITS, clamp, dist, alive, rng, mkUnit, mkState, at, terr, foes, reach, pathTo, blocked, inRange, usable, hitRate, trueRate, damage, critRate, strike, counterWeapon, supporter, resolve, castable, cast, soak, startPhase, aiPlan, addWill };
+  const api = { merge, near, hv, bond, count, TERR, SIZE, SPIRITS, clamp, dist, alive, rng, mkUnit, mkState, at, terr, foes, reach, pathTo, blocked, inRange, usable, hitRate, trueRate, damage, critRate, strike, counterWeapon, supporter, witsAt, coverer, foeResp, foeCast, foeThink, resolve, castable, cast, soak, startPhase, aiPlan, addWill };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);

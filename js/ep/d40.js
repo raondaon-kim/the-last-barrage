@@ -114,6 +114,7 @@ Kit.add('d40', {
 리드: 수도로 돌아간다. 4월에 승전 행렬이 있다.
 에코(down): …그래. 이 종이는 내가 가지고 있을게.`,
   battle: {
+    late: 0, easy: 1,
     look: 'snow', ground: 'gd40', base: 's', music: 'snow', item: 'postlog',
     map: [
       'RRRRssssssRRR',

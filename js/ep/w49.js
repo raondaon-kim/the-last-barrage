@@ -165,12 +165,12 @@ Kit.add('w49', {
       'vvvvvvvvvvvvvvvvvvvv'],
     marks: '1', start: '1',
     party: { must: ['reed', 'echo', 'quill'], n: 3, only: ['reed', 'echo', 'quill'] },
-    foes: [['frigate', 'chase', [14, 4], { id: 'chase', name: '체이스', boss: 1, lock: 'reed', hpK: 2.6, up: { hp: 3, arm: 3, mob: 4, wpn: 3 } }]],
+    foes: [['frigate', 'chase', [14, 4], { id: 'chase', name: '체이스', boss: 1, lock: 'reed', hpK: 2.6 }]],
     props: [{ img: 'streetlamp', x: 5, y: 2 }, { img: 'streetlamp', x: 11, y: 2 }, { img: 'streetlamp', x: 17, y: 2 }],
     setup(S) { S.qs = QS(S.save.flags); S.qi = 0; S.nextAsk = 2; S.heart = 0; S.ask = 0; S.need = 4; S.sea = null; S.letters = 0; S.shot = 0; const c = Kit.get(S, 'echo'); if (c) { c.x = c.y = -9; const f = Kit.free(S, 1, 4); c.x = f.x; c.y = f.y; } },
     rules: [
       { // 묻고 대답하기
-        turn: S => { const c = Kit.get(S, 'chase'); if (!c || !Core.alive(c)) return []; S.shot = 0; c.tag = `마음 ${S.heart}/${S.need}`; if (S.turn < S.nextAsk || S.qi >= S.qs.length || S.ask) return []; S.ask = 1; S.hint = 0; return [{ t: 'look', id: 'chase' }, ...Kit.talk(S.qs[S.qi].q)]; },
+        turn: S => { const c = Kit.get(S, 'chase'); if (!c || !Core.alive(c)) return []; S.shot = 0; c.tag = `마음 ${S.heart}/${S.need}`; const ev = []; if (S.turn === 3 && S.diff !== 'story') { c.acts = 2; ev.push({ t: 'look', id: 'chase' }, { t: 'sound', id: 'engine' }, { t: 'pop', id: 'chase', text: '한 턴에 두 번 움직인다', c: '#FF9C86' }, ...Kit.talk('*체이스: 해 뜨기 전에 끝낼 거야! 이제 안 봐준다!\n에코: 체이스가 이제 한 턴에 두 번 움직여! 퀼, 편지를 읽어서 멈추게 해 줘!')); } if (S.turn < S.nextAsk || S.qi >= S.qs.length || S.ask) return ev; S.ask = 1; S.hint = 0; return [...ev, { t: 'look', id: 'chase' }, ...Kit.talk(S.qs[S.qi].q)]; },
         menu: (S, u) => { const c = Kit.get(S, 'chase'), out = []; if (!S.ask || !c) return out; if (u.id === 'reed' && near3(u, c) && !S.shot) S.qs[S.qi].a.forEach((a, i) => out.push({ id: 'ans:' + i, label: a[0], desc: S.hint && !a[1] ? '에코: 그 말은 안 통할 거야' : S.hint ? '에코: 그 대답이 좋겠어' : '체이스에게 대답한다', ico: 'candle' })); if (u.id === 'echo' && Core.dist(u, c) <= 5 && !S.hint) out.push({ id: 'ear', label: '체이스의 목소리를 듣는다', desc: '어떤 대답이 통할지 에코가 알려 준다', ico: 'mic' }); return out; },
         act: (S, u, id) => { const c = Kit.get(S, 'chase'); if (id === 'ear') { S.hint = 1; return [{ t: 'pop', id: 'chase', text: '목소리가 떨린다', c: '#CFE3FF' }, ...(Kit.once(S, 'ear') ? Kit.talk('에코: 체이스 목소리가 떨려. 이기려고 묻는 게 아니라 정말 궁금한 거야. 솔직하게 대답해!') : [])]; } if (!id.startsWith('ans:')) return null;
           const a = S.qs[S.qi].a[+id.slice(4)], ev = Kit.talk(a[2]); if (a[1]) { S.heart++; S.qi++; S.ask = 0; S.nextAsk = S.turn + 2; Core.addWill(c, -6); c.tag = `마음 ${S.heart}/${S.need}`; ev.push({ t: 'pop', id: 'chase', text: '마음이 움직였다', c: '#BFE8C8' }); } else { S.flags.wrong = (S.flags.wrong || 0) + 1; Core.addWill(c, 8); ev.push({ t: 'pop', id: 'chase', text: '투지 +8', c: '#F2B8A0' }); if (S.qs.length - S.qi > S.need - S.heart) { S.qi++; S.ask = 0; S.nextAsk = S.turn + 2; } } return ev; },
@@ -198,7 +198,7 @@ Kit.add('w49', {
 *체이스: 퀼, 네가 보여 줬어? …좋아. 그럼 내가 묻는 말에 대답해 봐.
 에코: 체이스가 물으면 3칸 안까지 다가가서 대답해! 우리가 공격한 차례에는 말을 안 들어!
 퀼: 저는 편지를 읽겠습니다. 들으시는 동안에는 총장님이 움직이지 못하십니다.`,
-    goal: S => ['해 뜨기 전에 체이스의 물음에 솔직하게 4번 대답한다', '리드가 체이스의 3칸 안에 있어야 대답할 수 있다. 우리가 공격한 차례에는 대답할 수 없다. 에코는 어떤 대답이 통할지 알려 주고, 퀼은 편지를 읽어 체이스를 멈춘다. 체이스의 HP가 25% 이하가 되거나 해가 뜨면 설득에 실패한다. 에코가 쓰러지면 진다'],
+    goal: S => ['해 뜨기 전에 체이스의 물음에 솔직하게 4번 대답한다', (S.diff === 'story' ? '' : '체이스는 3턴부터 한 턴에 두 번 움직인다. ') + '리드가 체이스의 3칸 안에 있어야 대답할 수 있다. 우리가 공격한 차례에는 대답할 수 없다. 에코는 어떤 대답이 통할지 알려 주고, 퀼은 편지를 읽어 체이스를 멈춘다. 체이스의 HP가 25% 이하가 되거나 해가 뜨면 설득에 실패한다. 에코가 쓰러지면 진다'],
     result: S => ({ parts: S.flags.chaseLive === 'yes' ? 7 : 3, note: S.flags.chaseLive === 'yes' ? `체이스를 설득했다. 틀린 대답 ${S.flags.wrong || 0}번` : '체이스를 설득하지 못했다', dead: S.flags.chaseLive === 'yes' ? [] : ['chase'], flags: { chaseLive: S.flags.chaseLive || 'no' } }),
     outro: S => S.flags.chaseLive === 'yes' ? `
 *체이스: …그만하자. 이제 안 싸울래.

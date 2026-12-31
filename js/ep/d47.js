@@ -138,6 +138,7 @@ Kit.add('d47', {
 탤리: 다행이에요. 이 골짜기 사람들은 이제 목마르지 않을 거예요.
 탤리: 비컨의 등대 불도 켜 둘게요. 물이 필요한 사람이 보고 찾아오게요.`,
   battle: {
+    late: 0,
     look: 'dusk', ground: 'gd47', base: 'm', music: 'elegy', item: 'empties',
     map: [
       'kkkkkkkkkkkkkkkkkkkk',

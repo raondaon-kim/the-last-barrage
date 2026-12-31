@@ -102,6 +102,7 @@ Kit.add('d43', {
 에코(down): (리드는 이 이름을 보지 않아. 아무도 안 죽었다고 믿고 있어.)
 에코: (둑 점검관 페이지한테서도 연락이 왔어. 둑에 금이 늘고 있대. 리드에게 알려야 해.)`,
   battle: {
+    late: 0, easy: 1,
     look: 'snow', ground: 'gd43', base: ',', music: 'snow', item: 'dollname',
     map: [
       '^^,,,,,,,,,,,,,,3,^^',

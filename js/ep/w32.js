@@ -130,7 +130,7 @@ Kit.add('w32', {
     preload: ['folk', 'depot'],
     setup(S, k) {
       const P = { reed: [9, 6], echo: [10, 6], newt: [9, 3] }, Q = [[7, 5], [12, 6], [10, 8], [8, 8]]; let i = 0; for (const u of S.units) if (u.side === 'p') [u.x, u.y] = P[u.id] || Q[i++] || [u.x, u.y];
-      const d = k.spawn(S, 'bread', 'none', 'depot', 'n', 9, 5, { hpK: { story: 1.6, normal: 0.3, hard: 2 }[S.diff] }); d.name = '빵 창고';
+      const d = k.spawn(S, 'bread', 'none', 'depot', 'n', 9, 5, { hpK: { story: 1.6, normal: 0.9, hard: 2.4 }[S.diff] }); d.name = '빵 창고';
       S.crowd = [['blue1', '헤이븐 출신 주민', 'h', 6, 3], ['blue2', '헤이븐 출신 주민', 'h', 6, 6], ['red1', '카르덴 출신 주민', 'c', 13, 3], ['red2', '카르덴 출신 주민', 'c', 13, 7]].map(([id, n, t, x, y]) => { const u = k.spawn(S, id, 'none', 'folk', 'p', x, y, { hpK: { story: 2.8, normal: 1.4, hard: 3 }[S.diff] }); u.name = n; u.nat = t; u.mv = 5; u.guest = 1; u.mover = 0; return u; });
     },
     rules: [

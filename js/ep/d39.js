@@ -112,6 +112,7 @@ Kit.add('d39', {
 스카이(down): 제 기계는 기밀이 됐어요. 아무한테도 말하지 말래요.
 스카이: 그래도 저는 계속 만들 거예요. 이 우물에 꼭 물이 나오게 할게요.`,
   battle: {
+    late: 0, easy: 1,
     look: 'plateau', ground: 'gd39', base: ',', music: 'wind', item: 'wcard',
     map: [
       ',,,,,,,,,,,,,,,,,,,',

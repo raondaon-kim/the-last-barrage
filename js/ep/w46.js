@@ -95,6 +95,7 @@ Kit.add('w46', {
 탤리: 네! 오늘은 이렇게 적을래요.
 @ write 등대 일지에 적는다 | 바다가 돌아왔음. 내일부터 배가 지나갈 것임.`,
   battle: {
+    late: 0, easy: 1,
     look: 'barley', ground: 'gw46', base: 'b', music: 'field', item: 'log',
     map: [
       ',,,,,,,,,,,,,,,,,,,,',

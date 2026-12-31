@@ -149,6 +149,7 @@ Kit.add('d35', {
 
 에코: 4월에는 솔트필드에 훈련 학교가 문을 열어. 이번에는 레이더가 있으니까 꼭 지킬 거야.`,
   battle: {
+    late: 0, easy: 1,
     look: 'stubble', ground: 'gd35', base: ',', music: 'elegy', item: 'oillamp', soft: 1, tree: ['pine', 'pines'],
     map: [
       'tt,,bbbbbbb,,,,,,,tt',

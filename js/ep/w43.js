@@ -98,6 +98,7 @@ Kit.add('w43', {
 리드: 물이 나오는 걸 보면 케인도 믿을 거야. 그때까지 계속 파자.
 에코: 그 전에 운하를 공격할지도 몰라. 조심해야 해.`,
   battle: {
+    late: 0,
     look: 'canal', ground: 'gw43', base: ',', music: 'field', item: 'ring', soft: 1, dmg: 0.85,
     map: [
       ',,,2,,,,,2,,,,,2,,,,',

@@ -3,6 +3,9 @@
 const W = 20, WIRE = [['w1', '첫째 연결선', 16, 2], ['w2', '둘째 연결선', 16, 8], ['w3', '셋째 연결선', 18, 4], ['w4', '넷째 연결선', 18, 6]], sec = S => Math.max(0, S.max - (S.turn - 1) * 4);
 const SAID = ['*체이스: "이번 한 번만이다." 4월에 의사당 계단에서 네가 한 말이야.\n에코: …맞아, 리드. 네가 그렇게 말했어.', '*체이스: "확인이 끝나면 알린다." 너는 둑이 위험한 것도 그렇게 말하고 숨겼어.', '*체이스: "모르는 사람에게 맡길 수 없다." 그래서 나도 이 대포를 아무한테도 안 알렸어.', '*체이스: "13명을 구하려고 17명을 잃을 수는 없다." 센트리도 너하고 똑같이 계산해.\n리드: 나는 그 계산을 버리고 구하러 갔어! 너도 버려!', '*체이스: "둑이 먼저다." 너는 둑이 먼저, 나는 국경이 먼저야. 뭐가 달라? 안 그래?', '*체이스: "겨누기만 하는 것은 괜찮다." 나는 네가 허락한 일을 하는 거야!\n리드: 그 말은 내가 틀렸어! 지금 취소할게!'];
 const live = S => S.wire.filter(w => !w.off), mirOf = (S, id) => S.units.find(u => u.mir === id && u.hp > 0 && !u.gone);
+const hide = S => { const e = Kit.get(S, 'echo'); if (e && e.eyed) { e.eyed = 0; if (!e.loud) e.unseen = 1; } return []; };
+// 경비대 두 대가 에코를 찾으러 온다: 이야기는 없음, 보통은 3턴, 어려움은 2턴
+function hunt(S) { if (S.diff === 'story' || S.turn !== (S.diff === 'hard' ? 2 : 3)) return []; const l = [['sandpiper2', 'guardman', 12, 8], ['cormorant2', 'guardman', 13, 3]].map(([m, p, x, y]) => { const u = Battles.d49.foe(S, [m, p, [x, y], { name: '체이스 경비대', key: 0 }]); u.seekr = 1; u.tag = '에코를 찾는 중'; u.tagC = '#FF9C86'; return u; }); return [{ t: 'look', id: l[0].id }, ...Kit.talk('*체이스 경비대: 연결선 쪽을 뒤져라! 두 칸 안이면 보인다!\n에코: 경비대가 나를 찾으러 왔어! 두 칸 안에 들어오면 들켜! 가까이 못 오게 막아 줘!')]; }
 Kit.add('d49', {
   title: '겨누는 사람', en: 'The Man Who Aims', when: '조약 99년 12월', where: '빅타이드 포대', thumb: 'bigtide_gun',
   mood: { before: 'elegy', after: 'elegy', prep: 'final' },
@@ -146,6 +149,13 @@ Kit.add('d49', {
       let n = 0; for (const u of mine) { if (u.id === 'echo') continue; const b = u.id === 'reed', x = W - 1 - u.x, f = k.foe(S, b ? ['frigate', 'chase', [x, u.y], { id: 'chase2', name: '체이스', boss: 1, key: 1, ai: 'hold', hpK: { story: 2.4, normal: 3.5, hard: 4 }[S.diff] }] : ['cormorant', 'stern', [x, u.y], { name: ['체이스 부대 1', '체이스 부대 2', '체이스 부대 3'][n++], key: 1, ai: 'hold', hpK: 1.7 }]); f.x = x; f.y = u.y; f.mir = u.id; f.tag = '따라 하는 상대: ' + (b ? '리드' : u.name || Data.PILOTS[u.id].name); f.tagC = '#CFE3FF'; }
     },
     rules: [
+      { // 경비대가 에코를 찾으러 온다. 두 칸 안에 들어오면 들키고, 네 칸 넘게 떨어지면 따돌린다. 에코가 보이는 것은 경비대뿐이다
+        uses: ['sandpiper2', 'cormorant2'],
+        turn: S => [...hide(S), ...hunt(S)],
+        before: S => { const e = Kit.get(S, 'echo'); if (!e || !e.found || S.units.some(u => u.seekr && Core.alive(u) && Core.dist(u, e) <= 4)) return []; e.found = 0; return [{ t: 'pop', id: 'echo', text: '따돌렸다', c: '#CFE6D6' }]; },
+        enemy: (S, u) => {
+          const e = Kit.get(S, 'echo'); hide(S); if (!u.seekr || !e || e.hp <= 0 || !e.unseen) return null; if (e.found) { e.unseen = 0; e.eyed = 1; u.lock = 'echo'; return null; }
+          const w = live(S).sort((a, b) => Core.dist(a, u) - Core.dist(b, u))[0], ev = w ? Kit.walk(S, u, { x: w.x - 2, y: w.y }, u.mv) : []; /* 연결선 칸을 막고 서지는 않는다 */ if (Core.dist(u, e) <= 2) { e.found = 1; ev.push({ t: 'pop', id: 'echo', text: '들켰다', c: '#FF9C86' }, ...(Kit.once(S, 'found') ? Kit.talk('*체이스 경비대: 찾았다! 에코가 여기 있다!\n에코: 들켰어! 네 칸 넘게 떨어지면 따돌릴 수 있어! 누가 좀 막아 줘!') : [])); } return ev; } },
       { uses: ['cormorant', 'frigate'], turn: S => {
           const ev = []; for (const w of S.wire) { if (w.cut) continue; const m = S.units.find(u => u.mir && u.hp > 0 && !u.gone && u.x === w.bx && u.y === w.y); if (m && !w.brk) { w.brk = 1; S.brake--; ev.push({ t: 'look', id: m.id }, { t: 'sound', id: 'clank' }, { t: 'pop', id: m.id, text: '제동기를 풀었다', c: '#FF9C86' }, ...(Kit.once(S, 'brk') ? Kit.talk('*체이스: 너희가 연결선 앞에 서 있으면, 우리는 반대편에서 제동기를 풀 수 있어!\n에코: 제동기는 대포를 붙잡고 있는 장치야. 네 개 중 셋이 풀리면 우리가 져!\n에코: 연결선은 내가 뽑을게. 나를 따라 하는 적은 없어!') : [])); } }
           const e = Kit.get(S, 'echo'); if (e.loud && e.loud < S.turn) { e.loud = 0; e.unseen = 1; }
@@ -158,7 +168,7 @@ Kit.add('d49', {
         act: (S, u, id) => { if (id !== 'cut') return null; const w = live(S).find(w => w.x === u.x && w.y === u.y); w.off = w.cut = 1; const L = 4 - live(S).length; return [{ t: 'sound', id: 'cut' }, { t: 'done', x: w.x, y: w.y }, ...Kit.talk(['에코: 연결선 하나를 뽑았어! 이제 세 개 남았어!', '*체이스: 연결선이 또 끊겼어! 누가 뽑았는지 찾아!\n에코: 이제 두 개 남았어!', '*체이스: 에코, 너는 왜 늘 리드 편만 들어!\n에코: 네 편이기도 해. 그래서 막는 거야. 하나 남았어!', '에코: 네 개 다 뽑았어! 이제 센트리는 빅타이드를 못 쏴!'][L - 1])]; },
         hud: S => [{ k: '조준까지', v: sec(S) + '초' }, { k: '뽑은 연결선', v: `${4 - live(S).length}/4` }, { k: '남은 제동기', v: S.brake + '/4' }],
         marks: S => [...live(S).map(w => ({ kind: 'spot', x: w.x, y: w.y, n: '연결선', near: 0 })), ...S.wire.filter(w => !w.brk && !w.cut).map(w => ({ kind: 'spot', x: w.bx, y: w.y, n: '제동기', soft: 1 }))],
-        check: S => { const c = Kit.get(S, 'chase2'); return !live(S).length || c.hp <= 0 ? { win: 1 } : S.brake <= 1 ? { lose: '제동기 세 개가 풀려서 빅타이드가 국경 쪽으로 다 돌았다' } : sec(S) <= 0 ? { lose: '시간이 지나서 빅타이드가 국경을 겨누었다' } : null; } },
+        check: S => { const c = Kit.get(S, 'chase2'), e = Kit.get(S, 'echo'); if (e && e.hp <= 0) return { lose: '에코가 쓰러졌다' }; return !live(S).length || c.hp <= 0 ? { win: 1 } : S.brake <= 1 ? { lose: '제동기 세 개가 풀려서 빅타이드가 국경 쪽으로 다 돌았다' } : sec(S) <= 0 ? { lose: '시간이 지나서 빅타이드가 국경을 겨누었다' } : null; } },
       Kit.R.boss('chase2', { half: '*체이스: 네가 왼쪽으로 피할 줄 알았어! 우리는 훈련을 같이 받았잖아!\n리드: 나도 너를 잘 알아! 너 지금 무서워서 이러는 거지!\n*체이스: …안 무서워! 나는 이번에는 안 도망쳐!' }),
     ],
     intro: `
@@ -168,7 +178,7 @@ Kit.add('d49', {
 *체이스: 40초 안에 결정하는 기계가 있으면 솔트필드 같은 일은 다시 안 생겨!
 리드: 그 기계는 우리 편도 쏴! 8월에 다 봤잖아!
 에코: 연결선 네 개는 오른쪽에 있어. 왼쪽에 있는 우리 제동기도 지켜야 해!`,
-    goal: ['빅타이드의 연결선 네 개를 모두 뽑거나, 체이스를 쓰러뜨린다', '체이스의 부대는 우리가 움직이면 반대편에서 똑같이 움직인다. 우리 편이 연결선 칸에서 뽑지 않고 턴을 넘기면, 반대편의 적이 우리 제동기를 푼다. 제동기 네 개 가운데 셋이 풀리면 진다. 에코를 따라 하는 적은 없고, 먼저 쏘지 않으면 들키지도 않는다. 남은 시간은 턴마다 4초씩 줄고, 0초가 되면 진다'],
+    goal: S => ['빅타이드의 연결선 네 개를 모두 뽑거나, 체이스를 쓰러뜨린다', '체이스의 부대는 우리가 움직이면 반대편에서 똑같이 움직인다. 우리 편이 연결선 칸에서 뽑지 않고 턴을 넘기면, 반대편의 적이 우리 제동기를 푼다. 제동기 네 개 가운데 셋이 풀리면 진다. 에코를 따라 하는 적은 없고, 먼저 쏘지 않으면 들키지도 않는다. ' + (S.diff === 'story' ? '' : `${S.diff === 'hard' ? 2 : 3}턴에 경비대 두 대가 에코를 찾으러 온다. 두 칸 안에 들어오면 들키고 네 칸 넘게 떨어지면 따돌린다. `) + '에코가 쓰러지면 진다. 남은 시간은 턴마다 4초씩 줄고, 0초가 되면 진다'],
     result: S => { const y = S.save.flags.bridge === 'with'; return { parts: S.brake === 4 ? 6 : 3, note: `남은 제동기 ${S.brake} / 4`, dead: y ? [] : ['chase'], flags: { chaseLive: y ? 'yes' : 'no' } }; },
     outro: `*체이스: …또 내가 졌네. 너한테는 늘 져.
 에코: 센트리는 이제 빅타이드를 못 쏴! 체이스, 너 다쳤어. 빨리 내려와!

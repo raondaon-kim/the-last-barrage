@@ -116,6 +116,7 @@ Kit.add('w33', {
 에코(down): 아니. 화가 나. 그런데 캐시가 불쌍하기도 해서 더 힘들어.
 리드: 천천히 생각해. 내가 옆에 있을게.`,
   battle: {
+    old: ['raider'],
     look: 'salt', ground: 'gw33', base: '.', music: 'harbor', item: 'loaf', wind: 1,
     map: [
       '....h......3......h.......',
